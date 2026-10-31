@@ -1,0 +1,18 @@
+{
+  "source_repo": "bc-checklist (local suite folder; planned public URL https://github.com/ASM-21/bc-checklist)",
+  "source_commit": "740a2469086475281e3e04965e71dfbc49eed87c",
+  "source_status": "Status: STAGE 3 COMPLETE",
+  "tag": null,
+  "planned_tag": null,
+  "published": false,
+  "copied_utc": "2026-10-31T17:50:53Z",
+  "copied_by": "suite orchestrator (orchestrator/feed_sibling_inputs.py)",
+  "files_sha256": {
+    "schemas/owned.schema.json": "4b4bd29e23b71510ffb4735509d916c3e0daa9b0db1181e3a96417890716ed6c",
+    "docs/DATA_MODEL.md": "583e9f6d5e3533ca0c2007e44fd471007c7df845e9d557f5105145185741ae67"
+  },
+  "notes": [
+    "bc-checklist's Stage 3 audit (3c6c89e) says do not ship yet for reasons outside its code (stale unit list, phone checks); owned.json itself passed the audit after fix 76bf306 (exports only forms the unit list has).",
+    "Optional input per the bc-counters spec. owned.json is produced in the player's browser; bc-counters must accept it as a file the player chooses and never send it anywhere."
+  ]
+}
