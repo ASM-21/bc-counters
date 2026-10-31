@@ -1,0 +1,570 @@
+{
+  "$id": "https://github.com/ASM-21/bc-calc/schemas/result.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "What bc-calc returns for one calculation: the value, how it was obtained, how well it is verified, and every step so a reader can redo it by hand.",
+  "properties": {
+    "basis": {
+      "description": "source: read directly from an input; derived: computed from sources; modeled: an expectation or heuristic.",
+      "enum": [
+        "source",
+        "derived",
+        "modeled"
+      ],
+      "examples": [
+        "derived"
+      ],
+      "type": "string",
+      "x-unit": null
+    },
+    "bc_calc_version": {
+      "description": "Version of bc-calc that produced the result.",
+      "examples": [
+        "0.1.0"
+      ],
+      "type": "string",
+      "x-unit": null
+    },
+    "expected": {
+      "anyOf": [
+        {
+          "additionalProperties": false,
+          "description": "Expected value for probabilistic abilities, or null when none apply.",
+          "examples": [
+            null
+          ],
+          "properties": {
+            "basis": {
+              "description": "Always modeled for expected values.",
+              "enum": [
+                "modeled"
+              ],
+              "examples": [
+                "modeled"
+              ],
+              "type": "string",
+              "x-unit": null
+            },
+            "probability_pct": {
+              "description": "The probability used, in percent.",
+              "examples": [
+                5
+              ],
+              "type": "number",
+              "x-unit": "pct"
+            },
+            "steps": {
+              "description": "Steps of the expected-value calculation.",
+              "examples": [
+                []
+              ],
+              "items": {
+                "additionalProperties": false,
+                "description": "One step of the calculation, in order.",
+                "examples": [
+                  {
+                    "formula_id": "level_multiplier",
+                    "inputs": {
+                      "level": 1
+                    },
+                    "label": "Level multiplier",
+                    "note": null,
+                    "output": 1.0
+                  }
+                ],
+                "properties": {
+                  "formula_id": {
+                    "description": "Formula registry id (see docs/FORMULAS.md).",
+                    "examples": [
+                      "level_multiplier"
+                    ],
+                    "type": "string",
+                    "x-unit": null
+                  },
+                  "inputs": {
+                    "description": "Inputs of this step, by name. Values are numbers, strings or booleans.",
+                    "examples": [
+                      {
+                        "level": 30
+                      }
+                    ],
+                    "type": "object",
+                    "x-unit": null
+                  },
+                  "label": {
+                    "description": "Plain-language name of the step.",
+                    "examples": [
+                      "Level multiplier"
+                    ],
+                    "type": "string",
+                    "x-unit": null
+                  },
+                  "note": {
+                    "description": "Optional remark, for example which reading was used.",
+                    "examples": [
+                      null
+                    ],
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "x-unit": null
+                  },
+                  "output": {
+                    "description": "The step's result.",
+                    "examples": [
+                      6.8,
+                      280
+                    ],
+                    "type": [
+                      "number",
+                      "string",
+                      "boolean",
+                      "null"
+                    ],
+                    "x-unit": null
+                  }
+                },
+                "required": [
+                  "label",
+                  "formula_id",
+                  "inputs",
+                  "output",
+                  "note"
+                ],
+                "type": "object",
+                "x-unit": null
+              },
+              "type": "array",
+              "x-unit": null
+            },
+            "value": {
+              "description": "Expected (average) value.",
+              "examples": [
+                11.5
+              ],
+              "type": "number",
+              "x-unit": "see unit"
+            }
+          },
+          "required": [
+            "value",
+            "basis",
+            "probability_pct",
+            "steps"
+          ],
+          "type": "object",
+          "x-unit": null
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Expected value for probabilistic abilities, or null when none apply.",
+      "examples": [
+        null
+      ],
+      "x-unit": null
+    },
+    "independence_unproven": {
+      "description": "True when status is cross-checked but the agreeing sources are not shown to be independent of each other (shown to people as cross-checked*). Always false for other statuses. Added in result schema 1.1.0.",
+      "examples": [
+        true,
+        false
+      ],
+      "type": "boolean",
+      "x-unit": null
+    },
+    "input_source": {
+      "anyOf": [
+        {
+          "additionalProperties": false,
+          "description": "Where the query's inputs were read from (CLAUDE.md A2). Set by the bc-dataset loader; null or absent for inputs typed by hand.",
+          "examples": [
+            null
+          ],
+          "properties": {
+            "builder_version": {
+              "description": "Version of the dataset builder, when known.",
+              "examples": [
+                "0.1.0",
+                null
+              ],
+              "type": [
+                "string",
+                "null"
+              ],
+              "x-unit": null
+            },
+            "column_independence_unproven": {
+              "additionalProperties": {
+                "type": "boolean"
+              },
+              "description": "The same columns as column_status. True when bc-dataset labels the column cross-checked but its sources are not shown to be independent of each other (shown to people as cross-checked*). bc-dataset 1.0.0 cross-checks its columns with BCU and battlecatsinfo, so every cross-checked column is true unless a later release says otherwise in a per-column independence_unproven field (docs/DECISIONS.md D41). Added in query and result schema 1.1.0.",
+              "examples": [
+                {
+                  "unit_form_stats.hp": true
+                }
+              ],
+              "type": "object",
+              "x-unit": null
+            },
+            "column_status": {
+              "additionalProperties": {
+                "enum": [
+                  "verified-in-game",
+                  "cross-checked",
+                  "single-source",
+                  "unverified"
+                ],
+                "type": "string"
+              },
+              "description": "Each dataset column used, as table.column, with the suite verification label bc-dataset gives it in its _columns table.",
+              "examples": [
+                {
+                  "unit_form_stats.hp": "cross-checked"
+                }
+              ],
+              "type": "object",
+              "x-unit": null
+            },
+            "dataset": {
+              "description": "Name of the dataset the inputs were read from.",
+              "examples": [
+                "bc-dataset"
+              ],
+              "type": "string",
+              "x-unit": null
+            },
+            "dataset_repo": {
+              "description": "Repository of that dataset.",
+              "examples": [
+                "https://github.com/ASM-21/bc-dataset"
+              ],
+              "type": "string",
+              "x-unit": null
+            },
+            "dataset_schema_version": {
+              "description": "schema_version of the dataset's tables.",
+              "examples": [
+                "1.0.0"
+              ],
+              "type": "string",
+              "x-unit": null
+            },
+            "game_version": {
+              "description": "Game version of the data, as the dataset publishes it.",
+              "examples": [
+                "14.7.0"
+              ],
+              "type": "string",
+              "x-unit": null
+            },
+            "origin": {
+              "description": "File or folder name the tables were read from (no directories, so results stay comparable between machines).",
+              "examples": [
+                "bc-dataset-en-14.7.0.zip",
+                "bc-dataset-sample-en"
+              ],
+              "type": "string",
+              "x-unit": null
+            },
+            "partial": {
+              "description": "True when a table has fewer rows than the dataset's _versions table lists, for example a committed sample.",
+              "examples": [
+                false,
+                true
+              ],
+              "type": "boolean",
+              "x-unit": null
+            },
+            "region": {
+              "description": "Region code of the data.",
+              "enum": [
+                "en",
+                "jp",
+                "kr",
+                "tw"
+              ],
+              "examples": [
+                "en"
+              ],
+              "type": "string",
+              "x-unit": null
+            },
+            "retrieved_utc": {
+              "description": "When the dataset fetched its upstream, ISO 8601 UTC.",
+              "examples": [
+                "2026-10-22T21:43:35Z",
+                null
+              ],
+              "type": [
+                "string",
+                "null"
+              ],
+              "x-unit": "utc"
+            },
+            "source_commit": {
+              "description": "Upstream commit the dataset was built from.",
+              "examples": [
+                "ce139aac2d644ecca895e90fc1151f8f1729ae74"
+              ],
+              "type": [
+                "string",
+                "null"
+              ],
+              "x-unit": null
+            },
+            "source_name": {
+              "description": "The dataset's own upstream source.",
+              "examples": [
+                "BCData (fieryhenry), GitHub copy"
+              ],
+              "type": [
+                "string",
+                "null"
+              ],
+              "x-unit": null
+            },
+            "source_repo": {
+              "description": "Repository of that upstream source.",
+              "examples": [
+                "https://github.com/fieryhenry/BCData"
+              ],
+              "type": [
+                "string",
+                "null"
+              ],
+              "x-unit": null
+            },
+            "tables": {
+              "additionalProperties": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "description": "Each dataset table read, with the SHA-256 of its CSV file as read.",
+              "examples": [
+                {
+                  "units": "0000000000000000000000000000000000000000000000000000000000000000"
+                }
+              ],
+              "type": "object",
+              "x-unit": null
+            }
+          },
+          "required": [
+            "dataset",
+            "dataset_repo",
+            "region",
+            "game_version",
+            "dataset_schema_version",
+            "builder_version",
+            "source_name",
+            "source_repo",
+            "source_commit",
+            "retrieved_utc",
+            "origin",
+            "partial",
+            "tables",
+            "column_status"
+          ],
+          "type": "object",
+          "x-unit": null
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Where the query's inputs were read from (CLAUDE.md A2). Set by the bc-dataset loader; null or absent for inputs typed by hand.",
+      "examples": [
+        null
+      ],
+      "x-unit": null
+    },
+    "notes": {
+      "description": "Plain remarks, such as abilities that were ignored and why, and anything the caller stated.",
+      "examples": [
+        []
+      ],
+      "items": {
+        "type": "string"
+      },
+      "type": "array",
+      "x-unit": null
+    },
+    "quantity": {
+      "description": "What was computed.",
+      "enum": [
+        "level_multiplier",
+        "cat_hp",
+        "cat_attack",
+        "enemy_hp",
+        "enemy_attack",
+        "attack_interval",
+        "hit_damage",
+        "burst",
+        "dps",
+        "damage_taken"
+      ],
+      "examples": [
+        "cat_hp"
+      ],
+      "type": "string",
+      "x-unit": null
+    },
+    "schema_version": {
+      "description": "Version of this schema, SemVer.",
+      "examples": [
+        "1.0.0"
+      ],
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "type": "string",
+      "x-unit": null
+    },
+    "status": {
+      "description": "Weakest verification status among the formulas used (CLAUDE.md A3). Always one of the four A3 values; see independence_unproven for the asterisk.",
+      "enum": [
+        "verified-in-game",
+        "cross-checked",
+        "single-source",
+        "unverified"
+      ],
+      "examples": [
+        "cross-checked"
+      ],
+      "type": "string",
+      "x-unit": null
+    },
+    "status_note": {
+      "description": "One-line plain explanation of the status.",
+      "examples": [
+        "Two independent sources agree; their independence is not proven (open question Q2)."
+      ],
+      "type": "string",
+      "x-unit": null
+    },
+    "steps": {
+      "description": "Ordered steps.",
+      "examples": [
+        []
+      ],
+      "items": {
+        "additionalProperties": false,
+        "description": "One step of the calculation, in order.",
+        "examples": [
+          {
+            "formula_id": "level_multiplier",
+            "inputs": {
+              "level": 1
+            },
+            "label": "Level multiplier",
+            "note": null,
+            "output": 1.0
+          }
+        ],
+        "properties": {
+          "formula_id": {
+            "description": "Formula registry id (see docs/FORMULAS.md).",
+            "examples": [
+              "level_multiplier"
+            ],
+            "type": "string",
+            "x-unit": null
+          },
+          "inputs": {
+            "description": "Inputs of this step, by name. Values are numbers, strings or booleans.",
+            "examples": [
+              {
+                "level": 30
+              }
+            ],
+            "type": "object",
+            "x-unit": null
+          },
+          "label": {
+            "description": "Plain-language name of the step.",
+            "examples": [
+              "Level multiplier"
+            ],
+            "type": "string",
+            "x-unit": null
+          },
+          "note": {
+            "description": "Optional remark, for example which reading was used.",
+            "examples": [
+              null
+            ],
+            "type": [
+              "string",
+              "null"
+            ],
+            "x-unit": null
+          },
+          "output": {
+            "description": "The step's result.",
+            "examples": [
+              6.8,
+              280
+            ],
+            "type": [
+              "number",
+              "string",
+              "boolean",
+              "null"
+            ],
+            "x-unit": null
+          }
+        },
+        "required": [
+          "label",
+          "formula_id",
+          "inputs",
+          "output",
+          "note"
+        ],
+        "type": "object",
+        "x-unit": null
+      },
+      "type": "array",
+      "x-unit": null
+    },
+    "unit": {
+      "description": "Unit of value.",
+      "examples": [
+        "hp",
+        "damage",
+        "frames",
+        "damage_per_sec",
+        "multiplier"
+      ],
+      "type": "string",
+      "x-unit": null
+    },
+    "value": {
+      "description": "The result. For probabilistic abilities this is the guaranteed value (no proc).",
+      "examples": [
+        700,
+        25.3
+      ],
+      "type": "number",
+      "x-unit": "see unit"
+    }
+  },
+  "required": [
+    "schema_version",
+    "quantity",
+    "value",
+    "unit",
+    "basis",
+    "status",
+    "independence_unproven",
+    "status_note",
+    "steps",
+    "expected",
+    "notes",
+    "input_source",
+    "bc_calc_version"
+  ],
+  "title": "Calculation result",
+  "type": "object"
+}

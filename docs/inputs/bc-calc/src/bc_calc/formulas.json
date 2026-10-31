@@ -1,0 +1,1817 @@
+{
+  "formulas": [
+    {
+      "basis": "derived",
+      "equation": "frames_per_second = 30",
+      "id": "frame_rate",
+      "independence_unproven": true,
+      "inputs": [],
+      "limits": [
+        "Both sources state it only indirectly."
+      ],
+      "open_questions": [
+        "Q10"
+      ],
+      "output_unit": "frames per second",
+      "rounding": "none",
+      "sources": [
+        {
+          "commit": "8920447e73bea56289a2da5a2a9294e24ff08c67",
+          "licence": "unverified",
+          "lines": "49",
+          "name": "Battle Cats Ultimate (BCU_java_util_common)",
+          "note": "Converts a time limit in minutes to frames as minutes * 60 * 30; indirect.",
+          "path": "util/stage/EStage.java",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsultimate/BCU_java_util_common"
+        },
+        {
+          "commit": "4baf8c1b468230a14f9350d646f60d888e3fe75d",
+          "licence": "MIT",
+          "lines": "538-540",
+          "name": "battlecatsinfo",
+          "note": "DPS = 30 * attack / attack frequency in frames; indirect.",
+          "path": "template/js/unit.mjs",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsinfo/battlecatsinfo.github.io"
+        }
+      ],
+      "statement": "The game runs at 30 frames per second, so 30 frames are one second.",
+      "status": "cross-checked",
+      "title": "Frame rate",
+      "wiki_check": "A wiki page on attack timing could state the frame rate directly."
+    },
+    {
+      "basis": "derived",
+      "equation": "L = base_level + plus_level",
+      "id": "level_total",
+      "independence_unproven": true,
+      "inputs": [
+        {
+          "description": "Level reached with XP.",
+          "name": "base_level",
+          "unit": "level"
+        },
+        {
+          "description": "The +N part.",
+          "name": "plus_level",
+          "unit": "level"
+        }
+      ],
+      "limits": [
+        "Levels above 200 are refused: 20 growth values cover 200 levels."
+      ],
+      "open_questions": [],
+      "output_unit": "level",
+      "rounding": "none",
+      "sources": [
+        {
+          "commit": "8920447e73bea56289a2da5a2a9294e24ff08c67",
+          "licence": "unverified",
+          "lines": "41",
+          "name": "Battle Cats Ultimate (BCU_java_util_common)",
+          "note": null,
+          "path": "util/unit/EForm.java",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsultimate/BCU_java_util_common"
+        },
+        {
+          "commit": "4baf8c1b468230a14f9350d646f60d888e3fe75d",
+          "licence": "MIT",
+          "lines": "1457-1462",
+          "name": "battlecatsinfo",
+          "note": null,
+          "path": "template/js/unit.mjs",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsinfo/battlecatsinfo.github.io"
+        }
+      ],
+      "statement": "Stats scale with base level and plus level added together.",
+      "status": "cross-checked",
+      "title": "Level used for scaling",
+      "wiki_check": "The Miraheze pages Level-up and Treasure could confirm this, which would also settle Q2 for it; a disagreement would turn it unverified."
+    },
+    {
+      "basis": "derived",
+      "equation": "m(L) = 1 - g[0]/100 + sum over blocks k of g[k] * (levels of L in block k) / 100",
+      "id": "level_multiplier",
+      "independence_unproven": true,
+      "inputs": [
+        {
+          "description": "Base plus plus level.",
+          "name": "L",
+          "unit": "level"
+        },
+        {
+          "description": "The unit's 20 growth values (one unitlevel.csv row).",
+          "name": "g",
+          "unit": "pct"
+        }
+      ],
+      "limits": [
+        "When g[0] is not 20 the two sources disagree, and bc-calc raises ReadingsDisagree."
+      ],
+      "open_questions": [
+        "Q8"
+      ],
+      "output_unit": "multiplier",
+      "rounding": "none (kept exact; see the rounding of the stats that use it)",
+      "sources": [
+        {
+          "commit": "8920447e73bea56289a2da5a2a9294e24ff08c67",
+          "licence": "unverified",
+          "lines": "66-80",
+          "name": "Battle Cats Ultimate (BCU_java_util_common)",
+          "note": "Starts at 1 - g[0]/100.",
+          "path": "util/unit/UnitLevel.java",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsultimate/BCU_java_util_common"
+        },
+        {
+          "commit": "4baf8c1b468230a14f9350d646f60d888e3fe75d",
+          "licence": "MIT",
+          "lines": "2504-2512",
+          "name": "battlecatsinfo",
+          "note": "Starts at 0.8.",
+          "path": "template/js/unit.mjs",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsinfo/battlecatsinfo.github.io"
+        },
+        {
+          "commit": "ce139aac2d644ecca895e90fc1151f8f1729ae74",
+          "licence": "unverified",
+          "lines": null,
+          "name": "BCData (GitHub copy)",
+          "note": "All 830 rows start with 20 at this commit, so both starts agree on that data.",
+          "path": "14.7.0en/DataLocal/unitlevel.csv",
+          "tier": "S1",
+          "url": "https://github.com/fieryhenry/BCData"
+        },
+        {
+          "commit": null,
+          "licence": "CC BY-SA 4.0",
+          "lines": null,
+          "name": "Battle Cats Wiki (Miraheze), Level-up",
+          "note": "Stats at level n = round(Initial Stat x (n + 4) / 5) for the first levels, then per-10-level scaling with reduction points; its worked examples (Metal, Vaulter, Ramen and Gacha Cat) match this rule (tests/wiki/).",
+          "path": "Level-up, section Calculating Stats",
+          "tier": "S3",
+          "url": "https://battlecats.miraheze.org/w/index.php?title=Level-up&oldid=437316"
+        }
+      ],
+      "statement": "Each level adds the unit's growth percentage for its block of 10 levels; level 1 gives 1 when the first growth value is 20.",
+      "status": "cross-checked",
+      "title": "Level multiplier",
+      "wiki_check": "Read 2026-10-23 through Andrew's browser (docs/RECON.md section 9). The Level-up page agrees with BCU, including the start: level 1 gives the initial stat. Its reduction-point table could not be captured. Shown as cross-checked* (D40): nothing yet shows that the wiki's text was worked out independently of Battle Cats Ultimate's code; evidence from the page history that it was would restore plain cross-checked."
+    },
+    {
+      "basis": "derived",
+      "equation": "round_half_up(x) = floor(x + 1/2)",
+      "id": "rule_round_half_up",
+      "independence_unproven": true,
+      "inputs": [
+        {
+          "description": "base stat times level multiplier",
+          "name": "x",
+          "unit": null
+        }
+      ],
+      "limits": [
+        "The two sources use different float precision; bc-calc raises ReadingsDisagree when that changes the result."
+      ],
+      "open_questions": [
+        "Q9"
+      ],
+      "output_unit": null,
+      "rounding": "round half up",
+      "sources": [
+        {
+          "commit": "8920447e73bea56289a2da5a2a9294e24ff08c67",
+          "licence": "unverified",
+          "lines": "1510-1511",
+          "name": "Battle Cats Ultimate (BCU_java_util_common)",
+          "note": "Math.round on a 32-bit float.",
+          "path": "battle/entity/Entity.java",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsultimate/BCU_java_util_common"
+        },
+        {
+          "commit": "8920447e73bea56289a2da5a2a9294e24ff08c67",
+          "licence": "unverified",
+          "lines": "75",
+          "name": "Battle Cats Ultimate (BCU_java_util_common)",
+          "note": null,
+          "path": "battle/attack/AtkModelEntity.java",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsultimate/BCU_java_util_common"
+        },
+        {
+          "commit": "4baf8c1b468230a14f9350d646f60d888e3fe75d",
+          "licence": "MIT",
+          "lines": "472-475",
+          "name": "battlecatsinfo",
+          "note": "Math.round(x + Number.EPSILON) on a 64-bit double.",
+          "path": "template/js/common.mjs",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsinfo/battlecatsinfo.github.io"
+        },
+        {
+          "commit": null,
+          "licence": "CC BY-SA 4.0",
+          "lines": null,
+          "name": "Battle Cats Wiki (Miraheze), Level-up",
+          "note": "Uses round(...) before the treasure step, in the same order as BCU. It does not state a rule for .5, but its Ramen Cat level-95 working rounds 17,902.5 up (44,757 HP), which fits round half up and not round half to even (tests/wiki/W0011.json).",
+          "path": "Level-up, section Calculating Stats",
+          "tier": "S3",
+          "url": "https://battlecats.miraheze.org/w/index.php?title=Level-up&oldid=437316"
+        }
+      ],
+      "statement": "The base stat times the level multiplier is rounded to the nearest whole number, halves going up.",
+      "status": "cross-checked",
+      "title": "Rule: round half up",
+      "wiki_check": "Read 2026-10-23 through Andrew's browser (docs/RECON.md section 9). The Level-up page confirms the order (round, then the treasure step). One worked example sits on a .5 value and rounds it up. That is the wiki's own arithmetic, not an in-game observation, so the asterisk stays and Q9 stays open."
+    },
+    {
+      "basis": "derived",
+      "equation": "truncate(x) = whole part of x, toward zero",
+      "id": "rule_truncate",
+      "independence_unproven": true,
+      "inputs": [
+        {
+          "description": "level-scaled stat times treasure factor",
+          "name": "x",
+          "unit": null
+        }
+      ],
+      "limits": [
+        "Precision differences raise ReadingsDisagree, as for rule_round_half_up."
+      ],
+      "open_questions": [
+        "Q9"
+      ],
+      "output_unit": null,
+      "rounding": "truncate toward zero",
+      "sources": [
+        {
+          "commit": "8920447e73bea56289a2da5a2a9294e24ff08c67",
+          "licence": "unverified",
+          "lines": "1510-1511",
+          "name": "Battle Cats Ultimate (BCU_java_util_common)",
+          "note": "(int) cast.",
+          "path": "battle/entity/Entity.java",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsultimate/BCU_java_util_common"
+        },
+        {
+          "commit": "8920447e73bea56289a2da5a2a9294e24ff08c67",
+          "licence": "unverified",
+          "lines": "75",
+          "name": "Battle Cats Ultimate (BCU_java_util_common)",
+          "note": "(int) cast.",
+          "path": "battle/attack/AtkModelEntity.java",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsultimate/BCU_java_util_common"
+        },
+        {
+          "commit": "4baf8c1b468230a14f9350d646f60d888e3fe75d",
+          "licence": "MIT",
+          "lines": "1376-1386",
+          "name": "battlecatsinfo",
+          "note": "~~ (truncation).",
+          "path": "template/js/unit.mjs",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsinfo/battlecatsinfo.github.io"
+        },
+        {
+          "commit": "4baf8c1b468230a14f9350d646f60d888e3fe75d",
+          "licence": "MIT",
+          "lines": "1468-1490",
+          "name": "battlecatsinfo",
+          "note": "~~ (truncation).",
+          "path": "template/js/unit.mjs",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsinfo/battlecatsinfo.github.io"
+        },
+        {
+          "commit": null,
+          "licence": "CC BY-SA 4.0",
+          "lines": null,
+          "name": "Battle Cats Wiki (Miraheze), Level-up",
+          "note": "floor( round(...) x TB ): the treasure step rounds down; for the non-negative values here that equals truncation.",
+          "path": "Level-up, section Treasure Bonuses",
+          "tier": "S3",
+          "url": "https://battlecats.miraheze.org/w/index.php?title=Level-up&oldid=437316"
+        }
+      ],
+      "statement": "The level-scaled stat times the treasure factor is cut down to a whole number (the fraction is dropped).",
+      "status": "cross-checked",
+      "title": "Rule: truncate after the treasure factor",
+      "wiki_check": "Read 2026-10-23 through Andrew's browser (docs/RECON.md section 9). Confirmed by the Level-up page for the treasure step. Shown as cross-checked* (D40): nothing yet shows that the wiki's text was worked out independently of Battle Cats Ultimate's code; evidence from the page history that it was would restore plain cross-checked."
+    },
+    {
+      "basis": "derived",
+      "equation": "f(t) = 1 + 0.005 * t = 1 + t/200",
+      "id": "treasure_factor",
+      "independence_unproven": true,
+      "inputs": [
+        {
+          "description": "Treasure value, 0 to 300.",
+          "name": "t",
+          "unit": "treasure"
+        }
+      ],
+      "limits": [
+        "The upper bound 300 is BCU's default maximum only (single-source)."
+      ],
+      "open_questions": [
+        "Q11"
+      ],
+      "output_unit": "multiplier",
+      "rounding": "none",
+      "sources": [
+        {
+          "commit": "8920447e73bea56289a2da5a2a9294e24ff08c67",
+          "licence": "unverified",
+          "lines": "147-149",
+          "name": "Battle Cats Ultimate (BCU_java_util_common)",
+          "note": "Attack.",
+          "path": "battle/Treasure.java",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsultimate/BCU_java_util_common"
+        },
+        {
+          "commit": "8920447e73bea56289a2da5a2a9294e24ff08c67",
+          "licence": "unverified",
+          "lines": "263-265",
+          "name": "Battle Cats Ultimate (BCU_java_util_common)",
+          "note": "Health.",
+          "path": "battle/Treasure.java",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsultimate/BCU_java_util_common"
+        },
+        {
+          "commit": "4baf8c1b468230a14f9350d646f60d888e3fe75d",
+          "licence": "MIT",
+          "lines": "350-355",
+          "name": "battlecatsinfo",
+          "note": null,
+          "path": "template/js/unit.mjs",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsinfo/battlecatsinfo.github.io"
+        },
+        {
+          "commit": null,
+          "licence": "CC BY-SA 4.0",
+          "lines": null,
+          "name": "Battle Cats Wiki (Miraheze), Level-up",
+          "note": "TB = 1.5, 2.0 or 2.5 at 100%, 200% or 300%.",
+          "path": "Level-up, section Treasure Bonuses",
+          "tier": "S3",
+          "url": "https://battlecats.miraheze.org/w/index.php?title=Level-up&oldid=437316"
+        },
+        {
+          "commit": null,
+          "licence": "CC BY-SA 4.0",
+          "lines": null,
+          "name": "Battle Cats Wiki (Miraheze), Treasure",
+          "note": "Each set at 100% gives up to +50% initial HP or attack; three chapters add up to +150%.",
+          "path": "Treasure, section Legendary Cat Shield / Sword",
+          "tier": "S3",
+          "url": "https://battlecats.miraheze.org/w/index.php?title=Treasure&oldid=502488"
+        }
+      ],
+      "statement": "Each treasure point adds 0.5% attack (attack treasure) or health (health treasure); 300 points give 2.5 times.",
+      "status": "cross-checked",
+      "title": "Attack and health treasure factor",
+      "wiki_check": "Read 2026-10-23 through Andrew's browser (docs/RECON.md section 9). Confirmed by the Level-up and Treasure pages at 100%, 200% and 300%; a treasure value of t percent gives 1 + t/200. Shown as cross-checked* (D40): nothing yet shows that the wiki's text was worked out independently of Battle Cats Ultimate's code; evidence from the page history that it was would restore plain cross-checked."
+    },
+    {
+      "basis": "derived",
+      "equation": "hp = truncate(round_half_up(base_hp * m(L)) * f(health_treasure))",
+      "id": "cat_hp",
+      "independence_unproven": true,
+      "inputs": [
+        {
+          "description": "Health in the stat file.",
+          "name": "base_hp",
+          "unit": "hp"
+        },
+        {
+          "description": "Level multiplier.",
+          "name": "m(L)",
+          "unit": "multiplier"
+        },
+        {
+          "description": "Health treasure factor.",
+          "name": "f",
+          "unit": "multiplier"
+        }
+      ],
+      "limits": [
+        "No combos, orbs or talents (not v1)."
+      ],
+      "open_questions": [
+        "Q9",
+        "Q12",
+        "Q13"
+      ],
+      "output_unit": "hp",
+      "rounding": "round half up, then truncate",
+      "sources": [
+        {
+          "commit": "8920447e73bea56289a2da5a2a9294e24ff08c67",
+          "licence": "unverified",
+          "lines": "1508-1513",
+          "name": "Battle Cats Ultimate (BCU_java_util_common)",
+          "note": null,
+          "path": "battle/entity/Entity.java",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsultimate/BCU_java_util_common"
+        },
+        {
+          "commit": "4baf8c1b468230a14f9350d646f60d888e3fe75d",
+          "licence": "MIT",
+          "lines": "1376-1386",
+          "name": "battlecatsinfo",
+          "note": null,
+          "path": "template/js/unit.mjs",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsinfo/battlecatsinfo.github.io"
+        },
+        {
+          "commit": null,
+          "licence": "CC BY-SA 4.0",
+          "lines": null,
+          "name": "Battle Cats Wiki (Miraheze), Level-up",
+          "note": "floor( round(Initial Stat x level factor) x TB ); HP worked examples for Metal, Vaulter, Ramen and Gacha Cat (tests/wiki/).",
+          "path": "Level-up, section Treasure Bonuses",
+          "tier": "S3",
+          "url": "https://battlecats.miraheze.org/w/index.php?title=Level-up&oldid=437316"
+        }
+      ],
+      "statement": "Cat health at a level: base health times the level multiplier, rounded half up, then times the health treasure factor, truncated.",
+      "status": "cross-checked",
+      "title": "Cat health",
+      "wiki_check": "Read 2026-10-23 through Andrew's browser (docs/RECON.md section 9). Confirmed by the Level-up page and its HP worked examples. Shown as cross-checked* (D40): nothing yet shows that the wiki's text was worked out independently of Battle Cats Ultimate's code; evidence from the page history that it was would restore plain cross-checked."
+    },
+    {
+      "basis": "derived",
+      "equation": "atk = truncate(round_half_up(base_atk * m(L)) * f(attack_treasure))",
+      "id": "cat_attack",
+      "independence_unproven": true,
+      "inputs": [
+        {
+          "description": "Attack of the hit in the stat file.",
+          "name": "base_atk",
+          "unit": "damage"
+        },
+        {
+          "description": "Level multiplier.",
+          "name": "m(L)",
+          "unit": "multiplier"
+        },
+        {
+          "description": "Attack treasure factor.",
+          "name": "f",
+          "unit": "multiplier"
+        }
+      ],
+      "limits": [
+        "No combos, orbs or talents (not v1)."
+      ],
+      "open_questions": [
+        "Q9",
+        "Q12",
+        "Q13"
+      ],
+      "output_unit": "damage",
+      "rounding": "round half up, then truncate",
+      "sources": [
+        {
+          "commit": "8920447e73bea56289a2da5a2a9294e24ff08c67",
+          "licence": "unverified",
+          "lines": "75-81",
+          "name": "Battle Cats Ultimate (BCU_java_util_common)",
+          "note": null,
+          "path": "battle/attack/AtkModelEntity.java",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsultimate/BCU_java_util_common"
+        },
+        {
+          "commit": "4baf8c1b468230a14f9350d646f60d888e3fe75d",
+          "licence": "MIT",
+          "lines": "1468-1490",
+          "name": "battlecatsinfo",
+          "note": null,
+          "path": "template/js/unit.mjs",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsinfo/battlecatsinfo.github.io"
+        },
+        {
+          "commit": null,
+          "licence": "CC BY-SA 4.0",
+          "lines": null,
+          "name": "Battle Cats Wiki (Miraheze), Level-up",
+          "note": "The same rule for attack; Gacha Cat AP worked examples (tests/wiki/).",
+          "path": "Level-up, section Treasure Bonuses",
+          "tier": "S3",
+          "url": "https://battlecats.miraheze.org/w/index.php?title=Level-up&oldid=437316"
+        }
+      ],
+      "statement": "Attack of each hit at a level: base attack times the level multiplier, rounded half up, then times the attack treasure factor, truncated.",
+      "status": "cross-checked",
+      "title": "Cat attack per hit",
+      "wiki_check": "Read 2026-10-23 through Andrew's browser (docs/RECON.md section 9). Confirmed by the Level-up page and its attack (AP) worked examples. Shown as cross-checked* (D40): nothing yet shows that the wiki's text was worked out independently of Battle Cats Ultimate's code; evidence from the page history that it was would restore plain cross-checked."
+    },
+    {
+      "basis": "derived",
+      "equation": "mag = pct / 100",
+      "id": "enemy_magnification",
+      "independence_unproven": false,
+      "inputs": [
+        {
+          "description": "Stage magnification in percent.",
+          "name": "pct",
+          "unit": "pct"
+        }
+      ],
+      "limits": [
+        "battlecatsinfo takes the multiplier as an input (hpM, atkM); how it converts the stage percent was not read.",
+        "Crown multipliers other than 100% are not supported."
+      ],
+      "open_questions": [
+        "Q5"
+      ],
+      "output_unit": "multiplier",
+      "rounding": "none",
+      "sources": [
+        {
+          "commit": "8920447e73bea56289a2da5a2a9294e24ff08c67",
+          "licence": "unverified",
+          "lines": "79-80",
+          "name": "Battle Cats Ultimate (BCU_java_util_common)",
+          "note": "multiple * crown * 0.01f.",
+          "path": "util/stage/EStage.java",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsultimate/BCU_java_util_common"
+        }
+      ],
+      "statement": "A stage magnification given in percent multiplies the enemy's stat by percent/100.",
+      "status": "single-source",
+      "title": "Stage magnification as a multiplier",
+      "wiki_check": "The wiki's stage pages could confirm how magnification percent applies."
+    },
+    {
+      "basis": "derived",
+      "equation": "hp = truncate(base_hp * mag)  [BCU]   =   truncate(round_half_up(base_hp * mag))  [battlecatsinfo]",
+      "id": "enemy_hp",
+      "independence_unproven": true,
+      "inputs": [
+        {
+          "description": "Enemy base health.",
+          "name": "base_hp",
+          "unit": "hp"
+        },
+        {
+          "description": "Health magnification.",
+          "name": "mag",
+          "unit": "multiplier"
+        }
+      ],
+      "limits": [
+        "Raises ReadingsDisagree when base_hp * mag has a fractional part of one half or more.",
+        "Aliens, starred aliens and crowns other than 100% raise UnsupportedMechanic."
+      ],
+      "open_questions": [
+        "Q4",
+        "Q5"
+      ],
+      "output_unit": "hp",
+      "rounding": "truncate (BCU) or round half up (battlecatsinfo); answered only when equal",
+      "sources": [
+        {
+          "commit": "8920447e73bea56289a2da5a2a9294e24ff08c67",
+          "licence": "unverified",
+          "lines": "1491",
+          "name": "Battle Cats Ultimate (BCU_java_util_common)",
+          "note": null,
+          "path": "battle/entity/Entity.java",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsultimate/BCU_java_util_common"
+        },
+        {
+          "commit": "8920447e73bea56289a2da5a2a9294e24ff08c67",
+          "licence": "unverified",
+          "lines": "115-117",
+          "name": "Battle Cats Ultimate (BCU_java_util_common)",
+          "note": null,
+          "path": "util/unit/Enemy.java",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsultimate/BCU_java_util_common"
+        },
+        {
+          "commit": "4baf8c1b468230a14f9350d646f60d888e3fe75d",
+          "licence": "MIT",
+          "lines": "484-486",
+          "name": "battlecatsinfo",
+          "note": null,
+          "path": "template/js/unit.mjs",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsinfo/battlecatsinfo.github.io"
+        },
+        {
+          "commit": "4baf8c1b468230a14f9350d646f60d888e3fe75d",
+          "licence": "MIT",
+          "lines": "140-142",
+          "name": "battlecatsinfo",
+          "note": "hpM, atkM and stageM are the stage percents divided by 100 (Q19, closed).",
+          "path": "template/js/enemy_stat_table.mjs",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsinfo/battlecatsinfo.github.io"
+        }
+      ],
+      "statement": "Enemy health on a stage: base health times the magnification. BCU truncates; battlecatsinfo rounds half up. bc-calc answers only when both give the same number.",
+      "status": "cross-checked",
+      "title": "Enemy health under magnification",
+      "wiki_check": "The wiki or an in-game golden case with an odd base health and a non-round magnification would settle Q4."
+    },
+    {
+      "basis": "derived",
+      "equation": "atk = round_half_up(base_atk * mag)",
+      "id": "enemy_attack",
+      "independence_unproven": true,
+      "inputs": [
+        {
+          "description": "Enemy base attack of the hit.",
+          "name": "base_atk",
+          "unit": "damage"
+        },
+        {
+          "description": "Attack magnification.",
+          "name": "mag",
+          "unit": "multiplier"
+        }
+      ],
+      "limits": [
+        "Aliens, starred aliens and crowns other than 100% raise UnsupportedMechanic."
+      ],
+      "open_questions": [
+        "Q4",
+        "Q5"
+      ],
+      "output_unit": "damage",
+      "rounding": "round half up",
+      "sources": [
+        {
+          "commit": "8920447e73bea56289a2da5a2a9294e24ff08c67",
+          "licence": "unverified",
+          "lines": "51",
+          "name": "Battle Cats Ultimate (BCU_java_util_common)",
+          "note": null,
+          "path": "battle/attack/AtkModelEntity.java",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsultimate/BCU_java_util_common"
+        },
+        {
+          "commit": "8920447e73bea56289a2da5a2a9294e24ff08c67",
+          "licence": "unverified",
+          "lines": "20-21",
+          "name": "Battle Cats Ultimate (BCU_java_util_common)",
+          "note": null,
+          "path": "battle/attack/AtkModelEnemy.java",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsultimate/BCU_java_util_common"
+        },
+        {
+          "commit": "4baf8c1b468230a14f9350d646f60d888e3fe75d",
+          "licence": "MIT",
+          "lines": "775-786",
+          "name": "battlecatsinfo",
+          "note": null,
+          "path": "template/js/unit.mjs",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsinfo/battlecatsinfo.github.io"
+        },
+        {
+          "commit": "4baf8c1b468230a14f9350d646f60d888e3fe75d",
+          "licence": "MIT",
+          "lines": "140-142",
+          "name": "battlecatsinfo",
+          "note": "hpM, atkM and stageM are the stage percents divided by 100 (Q19, closed).",
+          "path": "template/js/enemy_stat_table.mjs",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsinfo/battlecatsinfo.github.io"
+        }
+      ],
+      "statement": "Enemy attack per hit on a stage: base attack times the magnification, rounded half up (both sources).",
+      "status": "cross-checked",
+      "title": "Enemy attack under magnification",
+      "wiki_check": "As for enemy_hp."
+    },
+    {
+      "basis": "derived",
+      "equation": "t = max over shared traits of fruit(trait); 0 for traits without fruit",
+      "id": "fruit_value",
+      "independence_unproven": false,
+      "inputs": [
+        {
+          "description": "Fruit treasure value per trait, 0 to 300.",
+          "name": "fruit",
+          "unit": "treasure"
+        }
+      ],
+      "limits": [
+        "The maximum rule is BCU's; battlecatsinfo cannot confirm it because it keeps a single value."
+      ],
+      "open_questions": [
+        "Q11"
+      ],
+      "output_unit": "treasure",
+      "rounding": "none",
+      "sources": [
+        {
+          "commit": "8920447e73bea56289a2da5a2a9294e24ff08c67",
+          "licence": "unverified",
+          "lines": "336-357",
+          "name": "Battle Cats Ultimate (BCU_java_util_common)",
+          "note": "Maximum over shared traits, for red, floating, black, metal, angel, alien, zombie (bc-dataset names; BCU calls floating float).",
+          "path": "battle/Treasure.java",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsultimate/BCU_java_util_common"
+        },
+        {
+          "commit": "4baf8c1b468230a14f9350d646f60d888e3fe75d",
+          "licence": "MIT",
+          "lines": "120",
+          "name": "battlecatsinfo",
+          "note": "Same seven traits have treasure; battlecatsinfo keeps one fruit value for all of them.",
+          "path": "template/js/unit.mjs",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsinfo/battlecatsinfo.github.io"
+        }
+      ],
+      "statement": "The fruit treasure used is the highest fruit value among the traits the cat targets that the enemy has. Traits without a fruit treasure count as 0.",
+      "status": "single-source",
+      "title": "Fruit treasure that applies",
+      "wiki_check": "The wiki Treasure page could confirm which fruit applies when an enemy has two traits."
+    },
+    {
+      "basis": "derived",
+      "equation": "1.5 * (1 + (0.2/3) * t/100) = 1.5 + t/1000",
+      "id": "strong_attack",
+      "independence_unproven": true,
+      "inputs": [
+        {
+          "description": "Fruit treasure value that applies.",
+          "name": "t",
+          "unit": "treasure"
+        }
+      ],
+      "limits": [
+        "Raises ReadingsDisagree for a cat with more than one of Strong, Massive and Insane Damage (Q18)."
+      ],
+      "open_questions": [
+        "Q18"
+      ],
+      "output_unit": "multiplier",
+      "rounding": "none",
+      "sources": [
+        {
+          "commit": "8920447e73bea56289a2da5a2a9294e24ff08c67",
+          "licence": "unverified",
+          "lines": "483-514",
+          "name": "Battle Cats Ultimate (BCU_java_util_common)",
+          "note": "getOrbGood without orbs.",
+          "path": "battle/entity/EUnit.java",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsultimate/BCU_java_util_common"
+        },
+        {
+          "commit": "8920447e73bea56289a2da5a2a9294e24ff08c67",
+          "licence": "unverified",
+          "lines": "111-114",
+          "name": "Battle Cats Ultimate (BCU_java_util_common)",
+          "note": "Applied when a trait is shared.",
+          "path": "battle/entity/EEnemy.java",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsultimate/BCU_java_util_common"
+        },
+        {
+          "commit": "4baf8c1b468230a14f9350d646f60d888e3fe75d",
+          "licence": "MIT",
+          "lines": "368-370, 1672-1679",
+          "name": "battlecatsinfo",
+          "note": null,
+          "path": "template/js/unit.mjs",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsinfo/battlecatsinfo.github.io"
+        },
+        {
+          "commit": null,
+          "licence": "CC BY-SA 4.0",
+          "lines": null,
+          "name": "Battle Cats Wiki (Miraheze), Special Abilities",
+          "note": "1.5x damage dealt; 1.8x with fruit treasures. Only the values without and with full fruit treasures.",
+          "path": "Special Abilities, section Strong Against",
+          "tier": "S3",
+          "url": "https://battlecats.miraheze.org/w/index.php?title=Special_Abilities&oldid=512855"
+        },
+        {
+          "commit": null,
+          "licence": "CC BY-SA 4.0",
+          "lines": null,
+          "name": "Battle Cats Wiki (Miraheze), Treasure",
+          "note": "Fruit at 100% moves the factor between those two values.",
+          "path": "Treasure, section fruit treasures",
+          "tier": "S3",
+          "url": "https://battlecats.miraheze.org/w/index.php?title=Treasure&oldid=502488"
+        }
+      ],
+      "statement": "A cat with Strong Against does 1.5 times damage to an enemy with a trait it targets, plus up to 0.3 more with fruit treasures.",
+      "status": "cross-checked",
+      "title": "Strong Against: attack factor",
+      "wiki_check": "Read 2026-10-23 through Andrew's browser (docs/RECON.md section 9). The wiki gives the factor without fruit and with full fruit only, which matches; it does not give values for partial fruit, so the asterisk stays."
+    },
+    {
+      "basis": "derived",
+      "equation": "3 + (1/3) * t/100 = 3 + t/300",
+      "id": "massive_attack",
+      "independence_unproven": true,
+      "inputs": [
+        {
+          "description": "Fruit treasure value that applies.",
+          "name": "t",
+          "unit": "treasure"
+        }
+      ],
+      "limits": [
+        "As for strong_attack."
+      ],
+      "open_questions": [
+        "Q18"
+      ],
+      "output_unit": "multiplier",
+      "rounding": "none",
+      "sources": [
+        {
+          "commit": "8920447e73bea56289a2da5a2a9294e24ff08c67",
+          "licence": "unverified",
+          "lines": "448-481",
+          "name": "Battle Cats Ultimate (BCU_java_util_common)",
+          "note": "getOrbMassive without orbs.",
+          "path": "battle/entity/EUnit.java",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsultimate/BCU_java_util_common"
+        },
+        {
+          "commit": "8920447e73bea56289a2da5a2a9294e24ff08c67",
+          "licence": "unverified",
+          "lines": "116-119",
+          "name": "Battle Cats Ultimate (BCU_java_util_common)",
+          "note": null,
+          "path": "battle/entity/EEnemy.java",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsultimate/BCU_java_util_common"
+        },
+        {
+          "commit": "4baf8c1b468230a14f9350d646f60d888e3fe75d",
+          "licence": "MIT",
+          "lines": "374-376, 1672-1679",
+          "name": "battlecatsinfo",
+          "note": null,
+          "path": "template/js/unit.mjs",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsinfo/battlecatsinfo.github.io"
+        },
+        {
+          "commit": null,
+          "licence": "CC BY-SA 4.0",
+          "lines": null,
+          "name": "Battle Cats Wiki (Miraheze), Special Abilities",
+          "note": "3x; 4x with fruit treasures. Only the values without and with full fruit treasures.",
+          "path": "Special Abilities, section Massive Damage",
+          "tier": "S3",
+          "url": "https://battlecats.miraheze.org/w/index.php?title=Special_Abilities&oldid=512855"
+        },
+        {
+          "commit": null,
+          "licence": "CC BY-SA 4.0",
+          "lines": null,
+          "name": "Battle Cats Wiki (Miraheze), Treasure",
+          "note": "Fruit at 100% moves the factor between those two values.",
+          "path": "Treasure, section fruit treasures",
+          "tier": "S3",
+          "url": "https://battlecats.miraheze.org/w/index.php?title=Treasure&oldid=502488"
+        }
+      ],
+      "statement": "A cat with Massive Damage does 3 times damage to an enemy with a trait it targets, plus up to 1 more with fruit treasures.",
+      "status": "cross-checked",
+      "title": "Massive Damage: attack factor",
+      "wiki_check": "Read 2026-10-23 through Andrew's browser (docs/RECON.md section 9). The wiki gives the factor without fruit and with full fruit only, which matches; it does not give values for partial fruit, so the asterisk stays."
+    },
+    {
+      "basis": "derived",
+      "equation": "5 + (1/3) * t/100 = 5 + t/300",
+      "id": "insane_attack",
+      "independence_unproven": true,
+      "inputs": [
+        {
+          "description": "Fruit treasure value that applies.",
+          "name": "t",
+          "unit": "treasure"
+        }
+      ],
+      "limits": [
+        "As for strong_attack."
+      ],
+      "open_questions": [
+        "Q18"
+      ],
+      "output_unit": "multiplier",
+      "rounding": "none",
+      "sources": [
+        {
+          "commit": "8920447e73bea56289a2da5a2a9294e24ff08c67",
+          "licence": "unverified",
+          "lines": "394-396",
+          "name": "Battle Cats Ultimate (BCU_java_util_common)",
+          "note": null,
+          "path": "battle/Treasure.java",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsultimate/BCU_java_util_common"
+        },
+        {
+          "commit": "8920447e73bea56289a2da5a2a9294e24ff08c67",
+          "licence": "unverified",
+          "lines": "121-124",
+          "name": "Battle Cats Ultimate (BCU_java_util_common)",
+          "note": null,
+          "path": "battle/entity/EEnemy.java",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsultimate/BCU_java_util_common"
+        },
+        {
+          "commit": "4baf8c1b468230a14f9350d646f60d888e3fe75d",
+          "licence": "MIT",
+          "lines": "374-376, 1672-1679",
+          "name": "battlecatsinfo",
+          "note": null,
+          "path": "template/js/unit.mjs",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsinfo/battlecatsinfo.github.io"
+        },
+        {
+          "commit": null,
+          "licence": "CC BY-SA 4.0",
+          "lines": null,
+          "name": "Battle Cats Wiki (Miraheze), Special Abilities",
+          "note": "5x; 6x with fruit treasures. Only the values without and with full fruit treasures.",
+          "path": "Special Abilities, section Insane Damage",
+          "tier": "S3",
+          "url": "https://battlecats.miraheze.org/w/index.php?title=Special_Abilities&oldid=512855"
+        },
+        {
+          "commit": null,
+          "licence": "CC BY-SA 4.0",
+          "lines": null,
+          "name": "Battle Cats Wiki (Miraheze), Treasure",
+          "note": "Fruit at 100% moves the factor between those two values.",
+          "path": "Treasure, section fruit treasures",
+          "tier": "S3",
+          "url": "https://battlecats.miraheze.org/w/index.php?title=Treasure&oldid=502488"
+        }
+      ],
+      "statement": "A cat with Insane Damage does 5 times damage to an enemy with a trait it targets, plus up to 1 more with fruit treasures.",
+      "status": "cross-checked",
+      "title": "Insane Damage: attack factor",
+      "wiki_check": "Read 2026-10-23 through Andrew's browser (docs/RECON.md section 9). The wiki gives the factor without fruit and with full fruit only, which matches; it does not give values for partial fruit, so the asterisk stays."
+    },
+    {
+      "basis": "derived",
+      "equation": "0.5 - (0.1/3) * t/100 = 0.5 - t/3000",
+      "id": "strong_defense",
+      "independence_unproven": true,
+      "inputs": [
+        {
+          "description": "Fruit treasure value that applies.",
+          "name": "t",
+          "unit": "treasure"
+        }
+      ],
+      "limits": [
+        "Raises ReadingsDisagree for a cat with more than one of Strong, Resistant and Insanely Tough (Q18)."
+      ],
+      "open_questions": [
+        "Q18"
+      ],
+      "output_unit": "multiplier",
+      "rounding": "none",
+      "sources": [
+        {
+          "commit": "8920447e73bea56289a2da5a2a9294e24ff08c67",
+          "licence": "unverified",
+          "lines": "359-392",
+          "name": "Battle Cats Ultimate (BCU_java_util_common)",
+          "note": null,
+          "path": "battle/Treasure.java",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsultimate/BCU_java_util_common"
+        },
+        {
+          "commit": "8920447e73bea56289a2da5a2a9294e24ff08c67",
+          "licence": "unverified",
+          "lines": "319-323",
+          "name": "Battle Cats Ultimate (BCU_java_util_common)",
+          "note": null,
+          "path": "battle/entity/EUnit.java",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsultimate/BCU_java_util_common"
+        },
+        {
+          "commit": "4baf8c1b468230a14f9350d646f60d888e3fe75d",
+          "licence": "MIT",
+          "lines": "371-373, 1512-1522",
+          "name": "battlecatsinfo",
+          "note": "Divides effective health by (0.5 - t/3000).",
+          "path": "template/js/unit.mjs",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsinfo/battlecatsinfo.github.io"
+        },
+        {
+          "commit": null,
+          "licence": "CC BY-SA 4.0",
+          "lines": null,
+          "name": "Battle Cats Wiki (Miraheze), Special Abilities",
+          "note": "0.5x damage taken; 0.4x with fruit treasures. Only the values without and with full fruit treasures.",
+          "path": "Special Abilities, section Strong Against",
+          "tier": "S3",
+          "url": "https://battlecats.miraheze.org/w/index.php?title=Special_Abilities&oldid=512855"
+        },
+        {
+          "commit": null,
+          "licence": "CC BY-SA 4.0",
+          "lines": null,
+          "name": "Battle Cats Wiki (Miraheze), Treasure",
+          "note": "Fruit at 100% moves the factor between those two values.",
+          "path": "Treasure, section fruit treasures",
+          "tier": "S3",
+          "url": "https://battlecats.miraheze.org/w/index.php?title=Treasure&oldid=502488"
+        }
+      ],
+      "statement": "A cat with Strong Against takes half damage from an enemy with a trait it targets, down to 0.4 with fruit treasures.",
+      "status": "cross-checked",
+      "title": "Strong Against: share of damage taken",
+      "wiki_check": "Read 2026-10-23 through Andrew's browser (docs/RECON.md section 9). The wiki gives the factor without fruit and with full fruit only, which matches; it does not give values for partial fruit, so the asterisk stays."
+    },
+    {
+      "basis": "derived",
+      "equation": "0.25 - (0.05/3) * t/100  [BCU]; 1 / (4 + t/300)  [battlecatsinfo]; equal at t = 0 and t = 300 only",
+      "id": "resistant_defense",
+      "independence_unproven": true,
+      "inputs": [
+        {
+          "description": "Fruit treasure value that applies.",
+          "name": "t",
+          "unit": "treasure"
+        }
+      ],
+      "limits": [
+        "Fruit values other than 0 and 300 raise ReadingsDisagree (Q17)."
+      ],
+      "open_questions": [
+        "Q17",
+        "Q18"
+      ],
+      "output_unit": "multiplier",
+      "rounding": "none",
+      "sources": [
+        {
+          "commit": "8920447e73bea56289a2da5a2a9294e24ff08c67",
+          "licence": "unverified",
+          "lines": "419-448",
+          "name": "Battle Cats Ultimate (BCU_java_util_common)",
+          "note": null,
+          "path": "battle/Treasure.java",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsultimate/BCU_java_util_common"
+        },
+        {
+          "commit": "8920447e73bea56289a2da5a2a9294e24ff08c67",
+          "licence": "unverified",
+          "lines": "325-329",
+          "name": "Battle Cats Ultimate (BCU_java_util_common)",
+          "note": null,
+          "path": "battle/entity/EUnit.java",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsultimate/BCU_java_util_common"
+        },
+        {
+          "commit": "4baf8c1b468230a14f9350d646f60d888e3fe75d",
+          "licence": "MIT",
+          "lines": "377-379, 1512-1522",
+          "name": "battlecatsinfo",
+          "note": "Multiplies effective health by (4 + t/300).",
+          "path": "template/js/unit.mjs",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsinfo/battlecatsinfo.github.io"
+        },
+        {
+          "commit": null,
+          "licence": "CC BY-SA 4.0",
+          "lines": null,
+          "name": "Battle Cats Wiki (Miraheze), Special Abilities",
+          "note": "1/4 damage taken; 1/5 with fruit treasures. Only the values without and with full fruit treasures.",
+          "path": "Special Abilities, section Resistant",
+          "tier": "S3",
+          "url": "https://battlecats.miraheze.org/w/index.php?title=Special_Abilities&oldid=512855"
+        },
+        {
+          "commit": null,
+          "licence": "CC BY-SA 4.0",
+          "lines": null,
+          "name": "Battle Cats Wiki (Miraheze), Treasure",
+          "note": "Fruit at 100% moves the factor between those two values.",
+          "path": "Treasure, section fruit treasures",
+          "tier": "S3",
+          "url": "https://battlecats.miraheze.org/w/index.php?title=Treasure&oldid=502488"
+        }
+      ],
+      "statement": "A cat that is Resistant takes a quarter of the damage from an enemy with a trait it targets, down to a fifth with full fruit treasures.",
+      "status": "cross-checked",
+      "title": "Resistant: share of damage taken",
+      "wiki_check": "Read 2026-10-23 through Andrew's browser (docs/RECON.md section 9). The wiki gives the factor without fruit and with full fruit only, which matches; it does not give values for partial fruit, so the asterisk stays and Q17 stays open."
+    },
+    {
+      "basis": "derived",
+      "equation": "1/6 - (1/126) * t/100  [BCU]; 1 / (6 + t/300)  [battlecatsinfo]; equal at t = 0 and t = 300 only",
+      "id": "insanely_tough_defense",
+      "independence_unproven": true,
+      "inputs": [
+        {
+          "description": "Fruit treasure value that applies.",
+          "name": "t",
+          "unit": "treasure"
+        }
+      ],
+      "limits": [
+        "Fruit values other than 0 and 300 raise ReadingsDisagree (Q17)."
+      ],
+      "open_questions": [
+        "Q17",
+        "Q18"
+      ],
+      "output_unit": "multiplier",
+      "rounding": "none",
+      "sources": [
+        {
+          "commit": "8920447e73bea56289a2da5a2a9294e24ff08c67",
+          "licence": "unverified",
+          "lines": "450-452",
+          "name": "Battle Cats Ultimate (BCU_java_util_common)",
+          "note": null,
+          "path": "battle/Treasure.java",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsultimate/BCU_java_util_common"
+        },
+        {
+          "commit": "8920447e73bea56289a2da5a2a9294e24ff08c67",
+          "licence": "unverified",
+          "lines": "331-334",
+          "name": "Battle Cats Ultimate (BCU_java_util_common)",
+          "note": null,
+          "path": "battle/entity/EUnit.java",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsultimate/BCU_java_util_common"
+        },
+        {
+          "commit": "4baf8c1b468230a14f9350d646f60d888e3fe75d",
+          "licence": "MIT",
+          "lines": "377-379, 1512-1522",
+          "name": "battlecatsinfo",
+          "note": "Multiplies effective health by (6 + t/300).",
+          "path": "template/js/unit.mjs",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsinfo/battlecatsinfo.github.io"
+        },
+        {
+          "commit": null,
+          "licence": "CC BY-SA 4.0",
+          "lines": null,
+          "name": "Battle Cats Wiki (Miraheze), Special Abilities",
+          "note": "1/6 damage taken; 1/7 with fruit treasures. Only the values without and with full fruit treasures.",
+          "path": "Special Abilities, section Insanely Tough",
+          "tier": "S3",
+          "url": "https://battlecats.miraheze.org/w/index.php?title=Special_Abilities&oldid=512855"
+        },
+        {
+          "commit": null,
+          "licence": "CC BY-SA 4.0",
+          "lines": null,
+          "name": "Battle Cats Wiki (Miraheze), Treasure",
+          "note": "Fruit at 100% moves the factor between those two values.",
+          "path": "Treasure, section fruit treasures",
+          "tier": "S3",
+          "url": "https://battlecats.miraheze.org/w/index.php?title=Treasure&oldid=502488"
+        }
+      ],
+      "statement": "A cat that is Insanely Tough takes a sixth of the damage from an enemy with a trait it targets, down to a seventh with full fruit treasures.",
+      "status": "cross-checked",
+      "title": "Insanely Tough: share of damage taken",
+      "wiki_check": "Read 2026-10-23 through Andrew's browser (docs/RECON.md section 9). The wiki gives the factor without fruit and with full fruit only, which matches; it does not give values for partial fruit, so the asterisk stays and Q17 stays open."
+    },
+    {
+      "basis": "derived",
+      "equation": "damage = truncate(damage * factor), once per factor, in order",
+      "id": "damage_multiplier_step",
+      "independence_unproven": false,
+      "inputs": [
+        {
+          "description": "Damage before the step.",
+          "name": "damage",
+          "unit": "damage"
+        },
+        {
+          "description": "The multiplier.",
+          "name": "factor",
+          "unit": "multiplier"
+        }
+      ],
+      "limits": [
+        "battlecatsinfo multiplies these as floats for display, so it cannot confirm the order or the truncation."
+      ],
+      "open_questions": [
+        "Q9"
+      ],
+      "output_unit": "damage",
+      "rounding": "truncate toward zero after each step",
+      "sources": [
+        {
+          "commit": "8920447e73bea56289a2da5a2a9294e24ff08c67",
+          "licence": "unverified",
+          "lines": "86-157",
+          "name": "Battle Cats Ultimate (BCU_java_util_common)",
+          "note": null,
+          "path": "battle/entity/EEnemy.java",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsultimate/BCU_java_util_common"
+        },
+        {
+          "commit": "8920447e73bea56289a2da5a2a9294e24ff08c67",
+          "licence": "unverified",
+          "lines": "298-365",
+          "name": "Battle Cats Ultimate (BCU_java_util_common)",
+          "note": null,
+          "path": "battle/entity/EUnit.java",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsultimate/BCU_java_util_common"
+        }
+      ],
+      "statement": "Damage is cut to a whole number after each multiplier, in the order Strong, Massive, Insane, then critical (attack) or Strong, Resistant, Insanely Tough (defense).",
+      "status": "single-source",
+      "title": "Rule: truncate after each damage multiplier",
+      "wiki_check": "An in-game golden case where truncation order matters would settle it; the wiki may describe it."
+    },
+    {
+      "basis": "derived",
+      "equation": "damage = truncate(damage * 200/100)",
+      "id": "critical_hit",
+      "independence_unproven": true,
+      "inputs": [
+        {
+          "description": "Damage before the critical step.",
+          "name": "damage",
+          "unit": "damage"
+        }
+      ],
+      "limits": [
+        "Critical immunity and other enemy abilities raise UnsupportedMechanic.",
+        "BCU computes the critical step in doubles as (int)(damage * 0.01 * 200), which gives one less than double for some damage values (29, 58, 116, 205 and others; about 2% of values from 1 to 2,000,000). bc-calc raises ReadingsDisagree there (Q9)."
+      ],
+      "open_questions": [],
+      "output_unit": "damage",
+      "rounding": "truncate",
+      "sources": [
+        {
+          "commit": "8920447e73bea56289a2da5a2a9294e24ff08c67",
+          "licence": "unverified",
+          "lines": "282-283",
+          "name": "Battle Cats Ultimate (BCU_java_util_common)",
+          "note": "Critical multiplier set to 200 (percent).",
+          "path": "battle/attack/AtkModelEntity.java",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsultimate/BCU_java_util_common"
+        },
+        {
+          "commit": "8920447e73bea56289a2da5a2a9294e24ff08c67",
+          "licence": "unverified",
+          "lines": "2495-2517",
+          "name": "Battle Cats Ultimate (BCU_java_util_common)",
+          "note": null,
+          "path": "battle/entity/Entity.java",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsultimate/BCU_java_util_common"
+        },
+        {
+          "commit": "4baf8c1b468230a14f9350d646f60d888e3fe75d",
+          "licence": "MIT",
+          "lines": "1636-1642",
+          "name": "battlecatsinfo",
+          "note": "Maximum mode multiplies by 2.",
+          "path": "template/js/unit.mjs",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsinfo/battlecatsinfo.github.io"
+        },
+        {
+          "commit": null,
+          "licence": "CC BY-SA 4.0",
+          "lines": null,
+          "name": "Battle Cats Wiki (Miraheze), Special Abilities",
+          "note": "\"Critical Hits inflict 2x damage on all targets and ignore the \\\"Metal\\\" ability\".",
+          "path": "Special Abilities, section Critical",
+          "tier": "S3",
+          "url": "https://battlecats.miraheze.org/w/index.php?title=Special_Abilities&oldid=512855"
+        }
+      ],
+      "statement": "A critical hit does double damage.",
+      "status": "cross-checked",
+      "title": "Critical hit",
+      "wiki_check": "Read 2026-10-23 through Andrew's browser (docs/RECON.md section 9). Confirmed by the Special Abilities page. Shown as cross-checked* (D40): nothing yet shows that the wiki's text was worked out independently of Battle Cats Ultimate's code; evidence from the page history that it was would restore plain cross-checked."
+    },
+    {
+      "basis": "derived",
+      "equation": "damage = 1 if damage > 0",
+      "id": "metal_hit",
+      "independence_unproven": true,
+      "inputs": [
+        {
+          "description": "Damage before the step.",
+          "name": "damage",
+          "unit": "damage"
+        }
+      ],
+      "limits": [
+        "Savage blow, waves and surges against Metal are not modeled."
+      ],
+      "open_questions": [],
+      "output_unit": "damage",
+      "rounding": "none",
+      "sources": [
+        {
+          "commit": "8920447e73bea56289a2da5a2a9294e24ff08c67",
+          "licence": "unverified",
+          "lines": "2505-2511",
+          "name": "Battle Cats Ultimate (BCU_java_util_common)",
+          "note": null,
+          "path": "battle/entity/Entity.java",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsultimate/BCU_java_util_common"
+        },
+        {
+          "commit": "4baf8c1b468230a14f9350d646f60d888e3fe75d",
+          "licence": "MIT",
+          "lines": "1560, 1682-1684",
+          "name": "battlecatsinfo",
+          "note": "Option metal: treat a non-critical attack as 1.",
+          "path": "template/js/unit.mjs",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsinfo/battlecatsinfo.github.io"
+        },
+        {
+          "commit": null,
+          "licence": "CC BY-SA 4.0",
+          "lines": null,
+          "name": "Battle Cats Wiki (Miraheze), Special Abilities",
+          "note": "\"take only 1 damage per hit\"; critical hits ignore this.",
+          "path": "Special Abilities, section Metal",
+          "tier": "S3",
+          "url": "https://battlecats.miraheze.org/w/index.php?title=Special_Abilities&oldid=512855"
+        }
+      ],
+      "statement": "Against a Metal enemy, a hit that is not critical does 1 damage.",
+      "status": "cross-checked",
+      "title": "Metal enemies: hits that are not critical",
+      "wiki_check": "Read 2026-10-23 through Andrew's browser (docs/RECON.md section 9). Confirmed by the Special Abilities page. Shown as cross-checked* (D40): nothing yet shows that the wiki's text was worked out independently of Battle Cats Ultimate's code; evidence from the page history that it was would restore plain cross-checked."
+    },
+    {
+      "basis": "derived",
+      "equation": "see damage_multiplier_step, critical_hit and metal_hit",
+      "id": "hit_damage",
+      "independence_unproven": false,
+      "inputs": [],
+      "limits": [
+        "Abilities bc-calc does not model raise UnsupportedMechanic."
+      ],
+      "open_questions": [],
+      "output_unit": "damage",
+      "rounding": "as in the steps",
+      "sources": [
+        {
+          "commit": "8920447e73bea56289a2da5a2a9294e24ff08c67",
+          "licence": "unverified",
+          "lines": "86-157",
+          "name": "Battle Cats Ultimate (BCU_java_util_common)",
+          "note": null,
+          "path": "battle/entity/EEnemy.java",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsultimate/BCU_java_util_common"
+        }
+      ],
+      "statement": "The damage one cat hit does after the trait multipliers and the critical or Metal step, in BCU's order.",
+      "status": "single-source",
+      "title": "Damage of one hit",
+      "wiki_check": null
+    },
+    {
+      "basis": "derived",
+      "equation": "hit k lands at foreswing_k frames; delays between hits are foreswing_1 - foreswing_0 and foreswing_2 - foreswing_1",
+      "id": "hit_timing",
+      "independence_unproven": false,
+      "inputs": [
+        {
+          "description": "Foreswing of hit k.",
+          "name": "foreswing_k",
+          "unit": "frames"
+        }
+      ],
+      "limits": [],
+      "open_questions": [],
+      "output_unit": "frames",
+      "rounding": "none",
+      "sources": [
+        {
+          "commit": "8920447e73bea56289a2da5a2a9294e24ff08c67",
+          "licence": "unverified",
+          "lines": "95-115",
+          "name": "Battle Cats Ultimate (BCU_java_util_common)",
+          "note": null,
+          "path": "battle/data/DefaultData.java",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsultimate/BCU_java_util_common"
+        }
+      ],
+      "statement": "Each hit lands its foreswing frames after the attack starts; the stat file gives the foreswing of each hit counted from the attack start.",
+      "status": "single-source",
+      "title": "When each hit lands",
+      "wiki_check": "The wiki page on attack timing could confirm it."
+    },
+    {
+      "basis": "derived",
+      "equation": "burst = sum of hit damages",
+      "id": "burst_damage",
+      "independence_unproven": false,
+      "inputs": [
+        {
+          "description": "Damage of each hit.",
+          "name": "hit damages",
+          "unit": "damage"
+        }
+      ],
+      "limits": [
+        "Definition used by bc-calc; it says nothing about waves, surges or other extra damage (not v1)."
+      ],
+      "open_questions": [],
+      "output_unit": "damage",
+      "rounding": "none",
+      "sources": [
+        {
+          "commit": "4baf8c1b468230a14f9350d646f60d888e3fe75d",
+          "licence": "MIT",
+          "lines": "538-540",
+          "name": "battlecatsinfo",
+          "note": "DPS uses the total attack of all hits.",
+          "path": "template/js/unit.mjs",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsinfo/battlecatsinfo.github.io"
+        }
+      ],
+      "statement": "The damage of one full attack is the sum of its hits.",
+      "status": "single-source",
+      "title": "Burst damage of one attack",
+      "wiki_check": null
+    },
+    {
+      "basis": "modeled",
+      "equation": "E = (1 - p) * normal + p * critical",
+      "id": "expected_critical",
+      "independence_unproven": true,
+      "inputs": [
+        {
+          "description": "Critical chance in percent.",
+          "name": "p",
+          "unit": "pct"
+        },
+        {
+          "description": "Damage without the critical.",
+          "name": "normal",
+          "unit": "damage"
+        },
+        {
+          "description": "Damage of a critical hit.",
+          "name": "critical",
+          "unit": "damage"
+        }
+      ],
+      "limits": [
+        "An average over many attacks, not a value any single attack shows."
+      ],
+      "open_questions": [],
+      "output_unit": "damage",
+      "rounding": "none (exact average)",
+      "sources": [
+        {
+          "commit": "8920447e73bea56289a2da5a2a9294e24ff08c67",
+          "licence": "unverified",
+          "lines": "70",
+          "name": "Battle Cats Ultimate (BCU_java_util_common)",
+          "note": "Critical chance stored as a percent probability.",
+          "path": "battle/data/DataUnit.java",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsultimate/BCU_java_util_common"
+        },
+        {
+          "commit": "8920447e73bea56289a2da5a2a9294e24ff08c67",
+          "licence": "unverified",
+          "lines": "133",
+          "name": "Battle Cats Ultimate (BCU_java_util_common)",
+          "note": "Abilities (procs) apply only to hits whose ability flag is set.",
+          "path": "battle/attack/AtkModelUnit.java",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsultimate/BCU_java_util_common"
+        },
+        {
+          "commit": "4baf8c1b468230a14f9350d646f60d888e3fe75d",
+          "licence": "MIT",
+          "lines": "1636-1642, 1682-1684",
+          "name": "battlecatsinfo",
+          "note": "Average mode multiplies by (1 + p/100); only hits with abilities enabled.",
+          "path": "template/js/unit.mjs",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsinfo/battlecatsinfo.github.io"
+        }
+      ],
+      "statement": "With a critical chance p on a hit, the average damage of that hit is (1 - p) times normal damage plus p times critical damage. Only hits the form's abilities apply to can be critical.",
+      "status": "cross-checked",
+      "title": "Expected damage with a critical chance",
+      "wiki_check": null
+    },
+    {
+      "basis": "source",
+      "equation": "interval = attack_interval_frames (input)",
+      "id": "attack_interval_supplied",
+      "independence_unproven": false,
+      "inputs": [
+        {
+          "description": "Interval from the caller.",
+          "name": "attack_interval_frames",
+          "unit": "frames"
+        }
+      ],
+      "limits": [
+        "bc-calc cannot check a supplied interval; it is only as good as the caller's own source (for example another tool), which the result's notes say."
+      ],
+      "open_questions": [
+        "Q3"
+      ],
+      "output_unit": "frames",
+      "rounding": "none",
+      "sources": [],
+      "statement": "When the caller gives the attack interval in frames, bc-calc uses it as given. The caller is the source of this number, so the formula has no upstream source of its own: its basis is source and its status single-source.",
+      "status": "single-source",
+      "title": "Attack interval supplied by the caller",
+      "wiki_check": null
+    },
+    {
+      "basis": "derived",
+      "equation": "backswing = attack_animation_frames - last_foreswing_frames",
+      "id": "backswing",
+      "independence_unproven": false,
+      "inputs": [
+        {
+          "description": "Attack animation length.",
+          "name": "attack_animation_frames",
+          "unit": "frames"
+        },
+        {
+          "description": "Foreswing of the last hit.",
+          "name": "last_foreswing_frames",
+          "unit": "frames"
+        }
+      ],
+      "limits": [
+        "battlecatsinfo ships a precomputed backswing; how it computes it was not read."
+      ],
+      "open_questions": [
+        "Q3"
+      ],
+      "output_unit": "frames",
+      "rounding": "none",
+      "sources": [
+        {
+          "commit": "8920447e73bea56289a2da5a2a9294e24ff08c67",
+          "licence": "unverified",
+          "lines": "46-48",
+          "name": "Battle Cats Ultimate (BCU_java_util_common)",
+          "note": null,
+          "path": "battle/data/DefaultData.java",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsultimate/BCU_java_util_common"
+        },
+        {
+          "commit": "8920447e73bea56289a2da5a2a9294e24ff08c67",
+          "licence": "unverified",
+          "lines": "80-83",
+          "name": "Battle Cats Ultimate (BCU_java_util_common)",
+          "note": null,
+          "path": "util/anim/AnimU.java",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsultimate/BCU_java_util_common"
+        },
+        {
+          "commit": "8920447e73bea56289a2da5a2a9294e24ff08c67",
+          "licence": "unverified",
+          "lines": "85-103",
+          "name": "Battle Cats Ultimate (BCU_java_util_common)",
+          "note": "Animation length is the longest part plus 1.",
+          "path": "util/anim/MaAnim.java",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsultimate/BCU_java_util_common"
+        }
+      ],
+      "statement": "The backswing is the part of the attack animation after the last hit.",
+      "status": "single-source",
+      "title": "Backswing",
+      "wiki_check": "The wiki page on attack timing could confirm it."
+    },
+    {
+      "basis": "derived",
+      "equation": "interval = last_foreswing + max(time_between_attacks - 1, backswing)",
+      "id": "attack_interval",
+      "independence_unproven": true,
+      "inputs": [
+        {
+          "description": "Foreswing of the last hit.",
+          "name": "last_foreswing",
+          "unit": "frames"
+        },
+        {
+          "description": "Stat file value times 2.",
+          "name": "time_between_attacks",
+          "unit": "frames"
+        },
+        {
+          "description": "See backswing.",
+          "name": "backswing",
+          "unit": "frames"
+        }
+      ],
+      "limits": [
+        "Needs the attack animation length, which bc-calc's data sources do not have yet; otherwise supply the interval."
+      ],
+      "open_questions": [
+        "Q3"
+      ],
+      "output_unit": "frames",
+      "rounding": "none",
+      "sources": [
+        {
+          "commit": "8920447e73bea56289a2da5a2a9294e24ff08c67",
+          "licence": "unverified",
+          "lines": "41-43, 121-127",
+          "name": "Battle Cats Ultimate (BCU_java_util_common)",
+          "note": null,
+          "path": "battle/data/DefaultData.java",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsultimate/BCU_java_util_common"
+        },
+        {
+          "commit": "4baf8c1b468230a14f9350d646f60d888e3fe75d",
+          "licence": "MIT",
+          "lines": null,
+          "name": "battlecatsinfo",
+          "note": "All 2,177 form rows satisfy this rule at this commit (Stage 1 check).",
+          "path": "data/catstat.tsv",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsinfo/battlecatsinfo.github.io"
+        }
+      ],
+      "statement": "From the start of one attack to the start of the next: the last hit's foreswing, then the longer of (time between attacks minus 1) and the backswing.",
+      "status": "cross-checked",
+      "title": "Attack interval",
+      "wiki_check": "The wiki page on attack timing could confirm the minus 1."
+    },
+    {
+      "basis": "derived",
+      "equation": "tba_frames = stat_file_value * 2",
+      "id": "tba_frames",
+      "independence_unproven": true,
+      "inputs": [
+        {
+          "description": "Column 4 of the unit's stat file.",
+          "name": "stat_file_value",
+          "unit": null
+        }
+      ],
+      "limits": [],
+      "open_questions": [],
+      "output_unit": "frames",
+      "rounding": "none",
+      "sources": [
+        {
+          "commit": "8920447e73bea56289a2da5a2a9294e24ff08c67",
+          "licence": "unverified",
+          "lines": "61-63",
+          "name": "Battle Cats Ultimate (BCU_java_util_common)",
+          "note": null,
+          "path": "battle/data/DefaultData.java",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsultimate/BCU_java_util_common"
+        },
+        {
+          "commit": "4baf8c1b468230a14f9350d646f60d888e3fe75d",
+          "licence": "MIT",
+          "lines": null,
+          "name": "battlecatsinfo",
+          "note": "Basic Cat's time_between_attacks is 30 where the stat file has 15.",
+          "path": "data/catstat.tsv",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsinfo/battlecatsinfo.github.io"
+        }
+      ],
+      "statement": "The stat file stores time between attacks in units of 2 frames.",
+      "status": "cross-checked",
+      "title": "Time between attacks in frames",
+      "wiki_check": "The wiki page on attack timing could confirm it."
+    },
+    {
+      "basis": "derived",
+      "equation": "dps = burst * 30 / interval_frames",
+      "id": "dps",
+      "independence_unproven": false,
+      "inputs": [
+        {
+          "description": "Damage of one attack.",
+          "name": "burst",
+          "unit": "damage"
+        },
+        {
+          "description": "Attack interval.",
+          "name": "interval_frames",
+          "unit": "frames"
+        }
+      ],
+      "limits": [
+        "No walking, knockback, waves, surges or other battle events."
+      ],
+      "open_questions": [
+        "Q10"
+      ],
+      "output_unit": "damage_per_sec",
+      "rounding": "none (exact)",
+      "sources": [
+        {
+          "commit": "4baf8c1b468230a14f9350d646f60d888e3fe75d",
+          "licence": "MIT",
+          "lines": "538-540",
+          "name": "battlecatsinfo",
+          "note": null,
+          "path": "template/js/unit.mjs",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsinfo/battlecatsinfo.github.io"
+        }
+      ],
+      "statement": "Sustained damage per second: burst damage times 30, divided by the attack interval in frames. Assumes the cat attacks without interruption.",
+      "status": "single-source",
+      "title": "Damage per second",
+      "wiki_check": null
+    },
+    {
+      "basis": "derived",
+      "equation": "see enemy_attack, strong_defense, resistant_defense, insanely_tough_defense and damage_multiplier_step",
+      "id": "damage_taken",
+      "independence_unproven": false,
+      "inputs": [],
+      "limits": [
+        "Enemy abilities other than knockback, freeze and slow raise UnsupportedMechanic."
+      ],
+      "open_questions": [],
+      "output_unit": "damage",
+      "rounding": "as in the steps",
+      "sources": [
+        {
+          "commit": "8920447e73bea56289a2da5a2a9294e24ff08c67",
+          "licence": "unverified",
+          "lines": "298-365",
+          "name": "Battle Cats Ultimate (BCU_java_util_common)",
+          "note": null,
+          "path": "battle/entity/EUnit.java",
+          "tier": "S2",
+          "url": "https://github.com/battlecatsultimate/BCU_java_util_common"
+        }
+      ],
+      "statement": "The damage one enemy hit does to the cat after the cat's defensive trait abilities, in BCU's order.",
+      "status": "single-source",
+      "title": "Damage a cat takes from one enemy hit",
+      "wiki_check": null
+    }
+  ],
+  "schema_version": "1.0.0"
+}

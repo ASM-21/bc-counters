@@ -1,0 +1,65 @@
+[project]
+name = "bc-calc"
+version = "0.1.0"
+description = "Open, tested Battle Cats stat, damage and DPS calculator library. Every step explained, every formula sourced and labeled by how well it is verified."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+authors = [{ name = "Andrew Morrissey" }]
+# The library has no runtime dependencies on purpose (CLAUDE.md section 2).
+dependencies = []
+
+[project.scripts]
+bc-calc = "bc_calc.cli:main"
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/bc_calc"]
+
+[dependency-groups]
+# Used by the shared scripts in tools/ (schemas, data dictionary, social preview).
+tools = [
+    "jsonschema>=4.23",
+    "pillow>=11.0",
+    "pyyaml>=6.0",
+]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+]
+
+[tool.uv]
+# bc-calc ships a library, so the project itself is installed (editable).
+package = true
+default-groups = ["dev", "tools"]
+# Resolve only releases at least two weeks old on the day the lock was made.
+# Bump this date on purpose when refreshing the lock (see docs/MAINTAINING.md).
+exclude-newer = "2026-10-05T00:00:00Z"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+extend-exclude = [".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM"]
+ignore = [
+    "S603", # subprocess without shell: arguments are built by the tools, not users
+    "S607", # partial executable path: git and gh are found on PATH on purpose
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S108", "S310"]
+"tools/examples.py" = ["S602"] # documented: console examples run through the shell
+"tools/gen_schemas.py" = ["E501"] # one long description string per schema field
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "src"]
+addopts = "-q --strict-markers"
+markers = [
+    "dev_zip: needs a bc-dataset release zip named by BC_DATASET_RELEASE_ZIP; skipped without it",
+]

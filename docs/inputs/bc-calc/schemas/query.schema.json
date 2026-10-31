@@ -1,0 +1,994 @@
+{
+  "$id": "https://github.com/ASM-21/bc-calc/schemas/query.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Everything one bc-calc calculation needs, as plain data. The same shape is used by the CLI's JSON input, golden cases, reference cases, regression cases and test vectors.",
+  "properties": {
+    "assumptions": {
+      "description": "Things the caller stated because the dataset does not publish them, such as per-hit ability flags or that an enemy has no star and no unmodeled ability (docs/DECISIONS.md D31). Copied into the result's notes.",
+      "examples": [
+        [],
+        [
+          "The caller states that enemy 0 has no star and no ability bc-calc does not model."
+        ]
+      ],
+      "items": {
+        "type": "string"
+      },
+      "type": "array",
+      "x-unit": null
+    },
+    "cat": {
+      "additionalProperties": false,
+      "description": "A cat form's base stats, as plain data. Values come from the unit's stat files or bc-dataset; bc-calc never fills them in from memory.",
+      "examples": [
+        {
+          "abilities": [],
+          "hits": [
+            {
+              "abilities_apply": true,
+              "attack": 8,
+              "foreswing_frames": 8
+            }
+          ],
+          "hp": 100,
+          "target_traits": []
+        }
+      ],
+      "properties": {
+        "abilities": {
+          "description": "Abilities of the form.",
+          "examples": [
+            [
+              {
+                "chance_pct": 5,
+                "name": "critical"
+              }
+            ],
+            []
+          ],
+          "items": {
+            "additionalProperties": false,
+            "description": "One ability of a cat form.",
+            "examples": [
+              {
+                "chance_pct": 5,
+                "name": "critical"
+              }
+            ],
+            "properties": {
+              "chance_pct": {
+                "description": "Chance in percent for a probabilistic ability such as critical; null for abilities that always apply.",
+                "examples": [
+                  5,
+                  null
+                ],
+                "maximum": 100,
+                "minimum": 0,
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "x-unit": "pct"
+              },
+              "name": {
+                "description": "Ability name, as in bc-dataset's unit_form_abilities.ability. bc-calc models: strong_against, massive_damage, insane_damage, resistant, insanely_tough, critical. It ignores knockback, freeze and slow for damage, with a note. Any other name raises UnsupportedMechanic.",
+                "examples": [
+                  "critical",
+                  "strong_against"
+                ],
+                "minLength": 1,
+                "type": "string",
+                "x-unit": null
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "type": "object",
+            "x-unit": null
+          },
+          "type": "array",
+          "x-unit": null
+        },
+        "attack_animation_frames": {
+          "description": "Length of the attack animation in frames. Needed to compute the attack interval. Not in BCData's GitHub copy; null when unknown.",
+          "examples": [
+            18,
+            null
+          ],
+          "minimum": 1,
+          "type": [
+            "integer",
+            "null"
+          ],
+          "x-unit": "frames"
+        },
+        "attack_interval_frames": {
+          "description": "Attack interval in frames supplied by the caller (for example read from another tool). When set, bc-calc uses it as given and labels it basis source.",
+          "examples": [
+            37,
+            null
+          ],
+          "minimum": 1,
+          "type": [
+            "integer",
+            "null"
+          ],
+          "x-unit": "frames"
+        },
+        "form": {
+          "description": "bc-dataset form index, when the form comes from a dataset; null otherwise.",
+          "examples": [
+            0,
+            null
+          ],
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ],
+          "x-unit": null
+        },
+        "growth_pct": {
+          "description": "The unit's 20 level growth values in percent, one per block of 10 levels: bc-dataset's units.growth_pct_lv001_010 to growth_pct_lv191_200 in order (one row of unitlevel.csv). Null when unknown.",
+          "examples": [
+            [
+              20,
+              20,
+              20,
+              20,
+              20,
+              20,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10,
+              10
+            ]
+          ],
+          "items": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "maxItems": 20,
+          "minItems": 20,
+          "type": [
+            "array",
+            "null"
+          ],
+          "x-unit": "pct"
+        },
+        "hits": {
+          "description": "The hits of one attack, in order. One to three entries.",
+          "examples": [
+            [
+              {
+                "abilities_apply": true,
+                "attack": 8,
+                "foreswing_frames": 8
+              }
+            ]
+          ],
+          "items": {
+            "additionalProperties": false,
+            "description": "One hit of the cat's attack.",
+            "examples": [
+              {
+                "abilities_apply": true,
+                "attack": 8,
+                "foreswing_frames": 8
+              }
+            ],
+            "properties": {
+              "abilities_apply": {
+                "description": "Whether the unit's abilities apply to this hit (the per-hit ability flag in the stat file). Optional; true when left out. Null means unknown: bc-dataset does not publish the flag (docs/OPEN_QUESTIONS.md Q21), and a chance-based ability such as critical then raises UnsupportedMechanic. Trait abilities apply to every hit (BCU AtkModelEntity.java line 143).",
+                "examples": [
+                  true,
+                  null
+                ],
+                "type": [
+                  "boolean",
+                  "null"
+                ],
+                "x-unit": null
+              },
+              "attack": {
+                "description": "Base attack of this hit at level 1 with no treasures, as in the unit's stat file.",
+                "examples": [
+                  8,
+                  4400
+                ],
+                "minimum": 0,
+                "type": "integer",
+                "x-unit": "damage"
+              },
+              "foreswing_frames": {
+                "description": "Frames from the start of the attack to this hit (the stat file's foreswing value for this hit, counted from the attack start).",
+                "examples": [
+                  8,
+                  15
+                ],
+                "minimum": 0,
+                "type": "integer",
+                "x-unit": "frames"
+              }
+            },
+            "required": [
+              "attack",
+              "foreswing_frames"
+            ],
+            "type": "object",
+            "x-unit": null
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "type": "array",
+          "x-unit": null
+        },
+        "hp": {
+          "description": "Base health at level 1 with no treasures, as in the unit's stat file.",
+          "examples": [
+            100
+          ],
+          "minimum": 1,
+          "type": "integer",
+          "x-unit": "hp"
+        },
+        "max_level": {
+          "description": "Highest base level for this unit (bc-dataset units.max_level, unitbuy.csv). Used only to validate input; null skips the check.",
+          "examples": [
+            20,
+            null
+          ],
+          "minimum": 1,
+          "type": [
+            "integer",
+            "null"
+          ],
+          "x-unit": "level"
+        },
+        "max_plus_level": {
+          "description": "Highest plus level for this unit (bc-dataset units.max_plus_level, unitbuy.csv). Used only to validate input; null skips the check.",
+          "examples": [
+            90,
+            null
+          ],
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ],
+          "x-unit": "level"
+        },
+        "name": {
+          "description": "Display name, for explanations only. Never used in a calculation.",
+          "examples": [
+            "SYNTHETIC cat",
+            null
+          ],
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-unit": null
+        },
+        "target_traits": {
+          "description": "Traits the form's trait abilities target (bc-dataset unit_form_stats.targets_<name>). Trait names are bc-dataset's: red, floating, black, metal, traitless, angel, alien, zombie, relic, aku, witch, eva, colossus, behemoth, sage (docs/DECISIONS.md I4).",
+          "examples": [
+            [
+              "red",
+              "floating"
+            ],
+            []
+          ],
+          "items": {
+            "enum": [
+              "red",
+              "floating",
+              "black",
+              "metal",
+              "traitless",
+              "angel",
+              "alien",
+              "zombie",
+              "relic",
+              "aku",
+              "witch",
+              "eva",
+              "colossus",
+              "behemoth",
+              "sage"
+            ],
+            "type": "string"
+          },
+          "type": "array",
+          "uniqueItems": true,
+          "x-unit": null
+        },
+        "time_between_attacks_frames": {
+          "description": "Time between attacks in frames, already converted from the stat file (stat file value times 2). Null when unknown.",
+          "examples": [
+            30,
+            null
+          ],
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ],
+          "x-unit": "frames"
+        },
+        "unit_id": {
+          "description": "bc-dataset unit_id, when the form comes from a dataset; null otherwise.",
+          "examples": [
+            0,
+            null
+          ],
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ],
+          "x-unit": null
+        }
+      },
+      "required": [
+        "hp",
+        "hits",
+        "target_traits",
+        "abilities"
+      ],
+      "type": "object",
+      "x-unit": null
+    },
+    "critical": {
+      "description": "For hit_damage: compute the hit as a critical hit.",
+      "examples": [
+        false
+      ],
+      "type": "boolean",
+      "x-unit": null
+    },
+    "enemy": {
+      "additionalProperties": false,
+      "description": "An enemy's base stats, as plain data.",
+      "examples": [
+        {
+          "abilities": [],
+          "hits": [
+            {
+              "attack": 8
+            }
+          ],
+          "hp": 90,
+          "traits": []
+        }
+      ],
+      "properties": {
+        "abilities": {
+          "description": "Names of the enemy's abilities. Any ability that could change the damage it takes or deals in a requested calculation raises UnsupportedMechanic. Null means unknown (bc-dataset does not publish enemy abilities, docs/OPEN_QUESTIONS.md Q23), and every calculation against the enemy then raises.",
+          "examples": [
+            [],
+            [
+              "knockback"
+            ],
+            null
+          ],
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ],
+          "uniqueItems": true,
+          "x-unit": null
+        },
+        "enemy_id": {
+          "description": "bc-dataset enemy_id, when the enemy comes from a dataset; null otherwise.",
+          "examples": [
+            0,
+            null
+          ],
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ],
+          "x-unit": null
+        },
+        "hits": {
+          "description": "The hits of one enemy attack, in order.",
+          "examples": [
+            [
+              {
+                "attack": 8
+              }
+            ]
+          ],
+          "items": {
+            "additionalProperties": false,
+            "description": "One hit of the enemy's attack.",
+            "examples": [
+              {
+                "attack": 8
+              }
+            ],
+            "properties": {
+              "attack": {
+                "description": "Base attack of this hit before magnification.",
+                "examples": [
+                  8
+                ],
+                "minimum": 0,
+                "type": "integer",
+                "x-unit": "damage"
+              }
+            },
+            "required": [
+              "attack"
+            ],
+            "type": "object",
+            "x-unit": null
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "type": "array",
+          "x-unit": null
+        },
+        "hp": {
+          "description": "Base health before stage magnification.",
+          "examples": [
+            90
+          ],
+          "minimum": 1,
+          "type": "integer",
+          "x-unit": "hp"
+        },
+        "name": {
+          "description": "Display name, for explanations only.",
+          "examples": [
+            "SYNTHETIC enemy",
+            null
+          ],
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-unit": null
+        },
+        "star": {
+          "description": "Star value from the enemy's data (t_unit.csv index 69 in BCU's reading; 0 means none). Optional; 0 when left out. Null means unknown (bc-dataset does not publish it, docs/OPEN_QUESTIONS.md Q22), and the enemy's magnified stats then raise UnsupportedMechanic.",
+          "examples": [
+            0,
+            null
+          ],
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ],
+          "x-unit": null
+        },
+        "traits": {
+          "description": "The enemy's traits (bc-dataset enemies.trait_<name>). Trait names are bc-dataset's: red, floating, black, metal, traitless, angel, alien, zombie, relic, aku, witch, eva, colossus, behemoth, sage (docs/DECISIONS.md I4).",
+          "examples": [
+            [
+              "red"
+            ],
+            []
+          ],
+          "items": {
+            "enum": [
+              "red",
+              "floating",
+              "black",
+              "metal",
+              "traitless",
+              "angel",
+              "alien",
+              "zombie",
+              "relic",
+              "aku",
+              "witch",
+              "eva",
+              "colossus",
+              "behemoth",
+              "sage"
+            ],
+            "type": "string"
+          },
+          "type": "array",
+          "uniqueItems": true,
+          "x-unit": null
+        }
+      },
+      "required": [
+        "hp",
+        "hits",
+        "traits"
+      ],
+      "type": "object",
+      "x-unit": null
+    },
+    "hit_index": {
+      "description": "Which hit, counting from 0, for cat_attack, hit_damage and damage_taken.",
+      "examples": [
+        0
+      ],
+      "minimum": 0,
+      "type": "integer",
+      "x-unit": null
+    },
+    "input_source": {
+      "anyOf": [
+        {
+          "additionalProperties": false,
+          "description": "Where the query's inputs were read from (CLAUDE.md A2). Set by the bc-dataset loader; null or absent for inputs typed by hand.",
+          "examples": [
+            null
+          ],
+          "properties": {
+            "builder_version": {
+              "description": "Version of the dataset builder, when known.",
+              "examples": [
+                "0.1.0",
+                null
+              ],
+              "type": [
+                "string",
+                "null"
+              ],
+              "x-unit": null
+            },
+            "column_independence_unproven": {
+              "additionalProperties": {
+                "type": "boolean"
+              },
+              "description": "The same columns as column_status. True when bc-dataset labels the column cross-checked but its sources are not shown to be independent of each other (shown to people as cross-checked*). bc-dataset 1.0.0 cross-checks its columns with BCU and battlecatsinfo, so every cross-checked column is true unless a later release says otherwise in a per-column independence_unproven field (docs/DECISIONS.md D41). Added in query and result schema 1.1.0.",
+              "examples": [
+                {
+                  "unit_form_stats.hp": true
+                }
+              ],
+              "type": "object",
+              "x-unit": null
+            },
+            "column_status": {
+              "additionalProperties": {
+                "enum": [
+                  "verified-in-game",
+                  "cross-checked",
+                  "single-source",
+                  "unverified"
+                ],
+                "type": "string"
+              },
+              "description": "Each dataset column used, as table.column, with the suite verification label bc-dataset gives it in its _columns table.",
+              "examples": [
+                {
+                  "unit_form_stats.hp": "cross-checked"
+                }
+              ],
+              "type": "object",
+              "x-unit": null
+            },
+            "dataset": {
+              "description": "Name of the dataset the inputs were read from.",
+              "examples": [
+                "bc-dataset"
+              ],
+              "type": "string",
+              "x-unit": null
+            },
+            "dataset_repo": {
+              "description": "Repository of that dataset.",
+              "examples": [
+                "https://github.com/ASM-21/bc-dataset"
+              ],
+              "type": "string",
+              "x-unit": null
+            },
+            "dataset_schema_version": {
+              "description": "schema_version of the dataset's tables.",
+              "examples": [
+                "1.0.0"
+              ],
+              "type": "string",
+              "x-unit": null
+            },
+            "game_version": {
+              "description": "Game version of the data, as the dataset publishes it.",
+              "examples": [
+                "14.7.0"
+              ],
+              "type": "string",
+              "x-unit": null
+            },
+            "origin": {
+              "description": "File or folder name the tables were read from (no directories, so results stay comparable between machines).",
+              "examples": [
+                "bc-dataset-en-14.7.0.zip",
+                "bc-dataset-sample-en"
+              ],
+              "type": "string",
+              "x-unit": null
+            },
+            "partial": {
+              "description": "True when a table has fewer rows than the dataset's _versions table lists, for example a committed sample.",
+              "examples": [
+                false,
+                true
+              ],
+              "type": "boolean",
+              "x-unit": null
+            },
+            "region": {
+              "description": "Region code of the data.",
+              "enum": [
+                "en",
+                "jp",
+                "kr",
+                "tw"
+              ],
+              "examples": [
+                "en"
+              ],
+              "type": "string",
+              "x-unit": null
+            },
+            "retrieved_utc": {
+              "description": "When the dataset fetched its upstream, ISO 8601 UTC.",
+              "examples": [
+                "2026-10-22T21:43:35Z",
+                null
+              ],
+              "type": [
+                "string",
+                "null"
+              ],
+              "x-unit": "utc"
+            },
+            "source_commit": {
+              "description": "Upstream commit the dataset was built from.",
+              "examples": [
+                "ce139aac2d644ecca895e90fc1151f8f1729ae74"
+              ],
+              "type": [
+                "string",
+                "null"
+              ],
+              "x-unit": null
+            },
+            "source_name": {
+              "description": "The dataset's own upstream source.",
+              "examples": [
+                "BCData (fieryhenry), GitHub copy"
+              ],
+              "type": [
+                "string",
+                "null"
+              ],
+              "x-unit": null
+            },
+            "source_repo": {
+              "description": "Repository of that upstream source.",
+              "examples": [
+                "https://github.com/fieryhenry/BCData"
+              ],
+              "type": [
+                "string",
+                "null"
+              ],
+              "x-unit": null
+            },
+            "tables": {
+              "additionalProperties": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "description": "Each dataset table read, with the SHA-256 of its CSV file as read.",
+              "examples": [
+                {
+                  "units": "0000000000000000000000000000000000000000000000000000000000000000"
+                }
+              ],
+              "type": "object",
+              "x-unit": null
+            }
+          },
+          "required": [
+            "dataset",
+            "dataset_repo",
+            "region",
+            "game_version",
+            "dataset_schema_version",
+            "builder_version",
+            "source_name",
+            "source_repo",
+            "source_commit",
+            "retrieved_utc",
+            "origin",
+            "partial",
+            "tables",
+            "column_status"
+          ],
+          "type": "object",
+          "x-unit": null
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Where the query's inputs were read from (CLAUDE.md A2). Set by the bc-dataset loader; null or absent for inputs typed by hand.",
+      "examples": [
+        null
+      ],
+      "x-unit": null
+    },
+    "levels": {
+      "additionalProperties": false,
+      "description": "The cat's level. bc-calc adds base and plus levels before scaling, as both sources do.",
+      "examples": [
+        {
+          "base": 30,
+          "plus": 0
+        }
+      ],
+      "properties": {
+        "base": {
+          "description": "Base level (the level reached with XP).",
+          "examples": [
+            30
+          ],
+          "minimum": 1,
+          "type": "integer",
+          "x-unit": "level"
+        },
+        "plus": {
+          "description": "Plus level (the +N part).",
+          "examples": [
+            0,
+            10
+          ],
+          "minimum": 0,
+          "type": "integer",
+          "x-unit": "level"
+        }
+      },
+      "required": [
+        "base",
+        "plus"
+      ],
+      "type": "object",
+      "x-unit": null
+    },
+    "magnification": {
+      "additionalProperties": false,
+      "description": "Stage magnification for an enemy.",
+      "examples": [
+        {
+          "attack_pct": 100,
+          "crown_pct": 100,
+          "hp_pct": 100
+        }
+      ],
+      "properties": {
+        "attack_pct": {
+          "description": "Stage attack magnification in percent (100 = normal).",
+          "examples": [
+            100,
+            400
+          ],
+          "minimum": 1,
+          "type": "integer",
+          "x-unit": "pct"
+        },
+        "crown_pct": {
+          "description": "Crown (star) difficulty multiplier in percent. Only 100 is supported in v1.",
+          "examples": [
+            100
+          ],
+          "minimum": 1,
+          "type": "integer",
+          "x-unit": "pct"
+        },
+        "hp_pct": {
+          "description": "Stage health magnification in percent (100 = normal).",
+          "examples": [
+            100,
+            400
+          ],
+          "minimum": 1,
+          "type": "integer",
+          "x-unit": "pct"
+        }
+      },
+      "required": [
+        "hp_pct",
+        "attack_pct",
+        "crown_pct"
+      ],
+      "type": "object",
+      "x-unit": null
+    },
+    "quantity": {
+      "description": "What to compute.",
+      "enum": [
+        "level_multiplier",
+        "cat_hp",
+        "cat_attack",
+        "enemy_hp",
+        "enemy_attack",
+        "attack_interval",
+        "hit_damage",
+        "burst",
+        "dps",
+        "damage_taken"
+      ],
+      "examples": [
+        "cat_hp",
+        "dps"
+      ],
+      "type": "string",
+      "x-unit": null
+    },
+    "schema_version": {
+      "description": "Version of this schema, SemVer.",
+      "examples": [
+        "1.0.0"
+      ],
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "type": "string",
+      "x-unit": null
+    },
+    "treasures": {
+      "additionalProperties": false,
+      "description": "Treasure values. 300 is the default maximum in Battle Cats Ultimate (single-source, open question Q11).",
+      "examples": [
+        {
+          "attack": 300,
+          "fruit": {},
+          "health": 300
+        }
+      ],
+      "properties": {
+        "attack": {
+          "description": "Attack treasure value, 0 to 300.",
+          "examples": [
+            300,
+            0
+          ],
+          "maximum": 300,
+          "minimum": 0,
+          "type": "integer",
+          "x-unit": "treasure"
+        },
+        "fruit": {
+          "additionalProperties": false,
+          "description": "Fruit treasure values per trait. A missing trait counts as 0.",
+          "examples": [
+            {
+              "red": 300
+            }
+          ],
+          "properties": {
+            "alien": {
+              "description": "Fruit treasure value for the alien trait, 0 to 300.",
+              "examples": [
+                300,
+                0
+              ],
+              "maximum": 300,
+              "minimum": 0,
+              "type": "integer",
+              "x-unit": "treasure"
+            },
+            "angel": {
+              "description": "Fruit treasure value for the angel trait, 0 to 300.",
+              "examples": [
+                300,
+                0
+              ],
+              "maximum": 300,
+              "minimum": 0,
+              "type": "integer",
+              "x-unit": "treasure"
+            },
+            "black": {
+              "description": "Fruit treasure value for the black trait, 0 to 300.",
+              "examples": [
+                300,
+                0
+              ],
+              "maximum": 300,
+              "minimum": 0,
+              "type": "integer",
+              "x-unit": "treasure"
+            },
+            "floating": {
+              "description": "Fruit treasure value for the floating trait, 0 to 300.",
+              "examples": [
+                300,
+                0
+              ],
+              "maximum": 300,
+              "minimum": 0,
+              "type": "integer",
+              "x-unit": "treasure"
+            },
+            "metal": {
+              "description": "Fruit treasure value for the metal trait, 0 to 300.",
+              "examples": [
+                300,
+                0
+              ],
+              "maximum": 300,
+              "minimum": 0,
+              "type": "integer",
+              "x-unit": "treasure"
+            },
+            "red": {
+              "description": "Fruit treasure value for the red trait, 0 to 300.",
+              "examples": [
+                300,
+                0
+              ],
+              "maximum": 300,
+              "minimum": 0,
+              "type": "integer",
+              "x-unit": "treasure"
+            },
+            "zombie": {
+              "description": "Fruit treasure value for the zombie trait, 0 to 300.",
+              "examples": [
+                300,
+                0
+              ],
+              "maximum": 300,
+              "minimum": 0,
+              "type": "integer",
+              "x-unit": "treasure"
+            }
+          },
+          "required": [],
+          "type": "object",
+          "x-unit": null
+        },
+        "health": {
+          "description": "Health (defense) treasure value, 0 to 300.",
+          "examples": [
+            300,
+            0
+          ],
+          "maximum": 300,
+          "minimum": 0,
+          "type": "integer",
+          "x-unit": "treasure"
+        }
+      },
+      "required": [
+        "attack",
+        "health"
+      ],
+      "type": "object",
+      "x-unit": null
+    }
+  },
+  "required": [
+    "schema_version",
+    "quantity"
+  ],
+  "title": "Calculation query",
+  "type": "object"
+}
