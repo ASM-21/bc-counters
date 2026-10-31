@@ -1,0 +1,7 @@
+{
+  "_note": "Each new repo sets repo_name, repo_url, year and description to its own values. ship-check fails while repo_name is still the template's own name.",
+  "description": "Stuck on a Battle Cats stage? Pick the stage and your cats, get ranked lineup suggestions with the reasons. Open, offline, heuristic.",
+  "repo_name": "bc-counters",
+  "repo_url": "https://github.com/ASM-21/bc-counters",
+  "year": 2026
+}
