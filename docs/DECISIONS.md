@@ -1,4 +1,3 @@
-<!-- skeleton -->
 # Decisions
 
 Every choice made without asking, with the conservative default taken and why (CLAUDE.md section 0). Add this repo's decisions under "This repo", newest last, then remove the skeleton marker.
@@ -36,4 +35,28 @@ Made while building the template, 2026-10-19 to 2026-10-21.
 
 ## This repo
 
-Decisions made in this repo's own stages.
+Decisions made in this repo's own stages, newest last. Stage 1 entries are dated 2026-11-01 (UTC).
+
+### Stage 1 choices
+
+- D-1. Stage 1 was restarted from the beginning after a usage-limit stop that came before any commit (orchestrator's instruction). Nothing from the stopped run was reused except scratch files I re-ran.
+- D-2. bc-calc's release reference is 53f5284 (the orchestrator refreshed docs/inputs/bc-calc/ on 2026-11-01; commit 4de3471 here). I read the library in a scratch clone at that commit; the only code change from db4f8ad is in `dataset.py` (reading the per-column independence flag). Nothing is imported from the local bc-calc folder.
+- D-3. GitHub repository search answered in this session through `gh api search/repositories`, so I ran the name and overlap searches myself (docs/RECON.md section 8a) and used the orchestrator's capture of 2026-10-22 only as a cross-reference. Both agree that no Battle Cats project uses bc-counters, bc-lineups or bc-stagehelp.
+- D-4. Labels follow the suite rules: Battle Cats Ultimate plus battlecatsinfo agreeing gives cross-checked with independence_unproven true (shown cross-checked\*), per Andrew's decision of 2026-10-31. The nyanko crate is not used at all (Andrew, 2026-10-23). Third-party consumers of the data (for example CompaNyan's `PARTY_SIZE`) are leads and never count.
+- D-5. The header line of a raw game file (for example `Stage_option.csv` line 1 at BCData ce139aac) is read as S1 for column order and names. The English readings of its Japanese column names are mine and are written as such; they agree with BCU's field order.
+- D-6. The stop condition "the released bc-calc library is not available in docs/inputs/" is judged **not triggered**. The condition exists so that Stage 2 never builds against synthetic stand-ins. bc-calc at 53f5284 is real, passed its Stage 3 audit and gate 2, and its docs and contracts are in docs/inputs/bc-calc/ with hashes. What is missing is only the tag. Before Stage 2 starts, bc-calc must carry the tag v0.1.0 (at 53f5284 or a reviewed later commit) so that bc-counters pins a tag, not a moving commit; bc-counters' dependency line is then `bc-calc @ git+https://github.com/ASM-21/bc-calc@v0.1.0`, which resolves in CI only once bc-calc is public. Until then local development installs that tagged commit into the virtual environment as a package (a normal pip install of a snapshot), never by putting the bc-calc folder on the import path. This needs Andrew's agreement (STAGE1_REPORT decision 2).
+- D-7. The four dev-only bc-dataset zips count as "real tables with hashes" for recon and for building small real fixtures in Stage 2 (subsets cut from them, with PROVENANCE.json, under the size limit). They are never committed whole. CI and the published site must use a published bc-dataset release or a vendored snapshot.
+- D-8. The wiki could not be read. Pages to read are listed under "Needs a browser or a human" in docs/STAGE1_REPORT.md; every wiki-dependent fact stays unverified until then.
+- D-9. No code from CompaNyan, the Loadout Suggester, KBCS or any other overlapping tool is reused: none has a licence (or the licence is non-commercial and share-alike, which does not fit Apache-2.0). They were read only to judge overlap.
+
+### Differences between the sibling inputs and the spec (CLAUDE.md section 8)
+
+- I-1. Spec section 3 and 5 expect lineup restrictions in the threat profile. bc-dataset does not publish restrictions (ID_SCHEME.md feature table), and its map-ID link is unresolved (bc-dataset D-33). The inputs are authoritative: restrictions are UNKNOWN for every stage (OQ-2).
+- I-2. Spec section 5 expects enemy abilities and immunities. bc-dataset publishes neither, nor the enemy star value (OQ-4, OQ-5). bc-calc refuses any damage calculation against a dataset enemy until the caller states its abilities, and refuses enemy HP under magnification until the star value is stated.
+- I-3. Spec section 5 expects effective HP "with magnification". Spawn-line magnification is in the inputs; crown multipliers are not (OQ-6); bc-calc supports only a crown of 100%, and refuses alien and starred enemies (913 of 5,025 en stages spawn at least one alien).
+- I-4. Spec section 5 expects effective damage "from bc-calc". bc-calc has no DPS without an attack animation length, which no input publishes (OQ-7), and it refuses every calculation for a form with an ability it does not model: 789 of 2,062 en forms (docs/RECON.md section 2).
+- I-5. Spec section 6 expects stage search "by chapter". bc-dataset has no main chapters (OQ-11) and does not name its 18 families (OQ-10). Search can use stage names (4,552 of 5,025 en stages have one), stage IDs and family codes.
+- I-6. bc-calc's dataset loader does not read `stages` or `stage_spawns` (docs/inputs/bc-calc/docs/DATASET.md). bc-counters would read those two tables from the bc-dataset release directly, through its own small loader that checks `_versions` hashes the same way.
+- I-7. `unit_form_stats.targets_*` covers 10 traits (red, floating, black, metal, traitless, angel, alien, zombie, relic, aku); witch, eva, colossus, behemoth and sage enemies are countered through killer and slayer abilities, which bc-calc does not model. A threat group of those traits can only be listed as "not modeled".
+- I-8. Spec section 9 says a level override above the cap is an error. bc-checklist's owned.json never clamps levels and treats caps as unverified (its DATA_MODEL.md). bc-dataset's `max_level` and `max_plus_level` are cross-checked\*. Proposed: an override above bc-dataset's cap is an error in the CLI and a refused input in the site, with the cap's status shown; an owned.json level above the cap is reported, not silently clamped.
+- I-9. owned.json carries the `game_version` of the unit list it was checked against, which can differ from the bc-dataset version bc-counters uses (for example 15.6.0 against 14.7.0). Proposed: accept it, list owned forms the dataset lacks, and say so on the results screen.
