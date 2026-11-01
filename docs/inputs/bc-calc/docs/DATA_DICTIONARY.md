@@ -168,6 +168,8 @@ Written by tools/readings_scan.py from one bc-dataset release: how often bc-calc
 | `input_source.source_name` | string or null | yes | yes | none | The dataset's own upstream source. | `"BCData (fieryhenry), GitHub copy"` |
 | `input_source.source_repo` | string or null | yes | yes | none | Repository of that upstream source. | `"https://github.com/fieryhenry/BCData"` |
 | `input_source.tables` | object | yes | no | none | Each dataset table read, with the SHA-256 of its CSV file as read. | `{"units": "0000000000000000000000000000000000000000000000...` |
+| `release_zip` | string | yes | no | none | File name of the bc-dataset release zip scanned. Added in 1.1.0. | `"bc-dataset-en-14.7.0.zip"` |
+| `release_zip_sha256` | string or null | yes | yes | none | SHA-256 of that zip, so a reader can check they scan the same file; null when a folder was scanned. Added in 1.1.0. | `"b94acba26486a9bf2dc7b292a4416307f88acc0169a24c4cf8309815...` |
 | `scanned_utc` | string | yes | no | utc | When the scan ran, ISO 8601 UTC. | `"2026-10-23T13:40:00Z"` |
 | `schema_version` | string | yes | no | none | Version of this schema, SemVer. | `"1.0.0"` |
 | `treasures` | array | yes | no | treasure | Attack and health treasure values scanned. | `[0, 300]` |

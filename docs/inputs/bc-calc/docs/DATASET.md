@@ -14,7 +14,7 @@ bc-dataset publishes one zip per region and game version as a GitHub release ass
 - Every table must be listed in `_versions` with its row count and SHA-256. A table with the listed row count must have the listed hash. A table with fewer rows is a partial sample and every result says so. A table with more rows, a wrong hash, a missing column, mixed regions or versions, or a table schema other than 1.x stops bc-calc with exit code 3.
 - The zip's own hash is not checked: bc-dataset's zips embed their build time, so the hash changes on every rebuild while the tables do not (docs/DECISIONS.md I12).
 
-Every result computed from the dataset carries `input_source`: the dataset, region, game version, upstream source and commit, the file it came from, whether it was partial, the hash of each table read, and bc-dataset's own verification label for each column used (`column_status`), with `column_independence_unproven` true where a `cross-checked` label rests on sources not shown to be independent (all of them in bc-dataset 1.0.0; docs/DECISIONS.md D41).
+Every result computed from the dataset carries `input_source`: the dataset, region, game version, upstream source and commit, the file it came from, whether it was partial, the hash of each table read, and bc-dataset's own verification label for each column used (`column_status`), with `column_independence_unproven` taken from bc-dataset's per-column `independence_unproven` field (table schema 1.2.0 and later). For older inputs without that field, every `cross-checked` column counts as unproven (docs/DECISIONS.md D41). The loader ignores the `stages` and `stage_spawns` tables that bc-dataset 1.2.0 adds.
 
 ## How rows become inputs
 

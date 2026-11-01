@@ -90,7 +90,7 @@ ok: 1 file(s) already canonical
 
 ## How often bc-calc refuses on real data
 
-`tools/readings_scan.py` ran over every form in the four bc-dataset releases (dev-only dry-run builds of bc-dataset 17e5326, not yet published). It computed health and the attack of every hit at every level from 1 to the form's maximum, with treasures 0 and 300. Summaries are in `docs/scans/`.
+`tools/readings_scan.py` ran over every form in the four bc-dataset releases (dev-only dry-run builds of bc-dataset 04eb5bc, not yet published; each summary in `docs/scans/` records its zip's SHA-256, and the counts are the same as from the earlier 17e5326 builds). It computed health and the attack of every hit at every level from 1 to the form's maximum, with treasures 0 and 300. Summaries are in `docs/scans/`.
 
 | Region and version | Forms | Stat calculations | Readings disagree | Share | Forms with burst damage |
 |---|---|---|---|---|---|
@@ -105,7 +105,7 @@ Burst damage at the form's maximum level, against an enemy with the form's own t
 
 ## The input data
 
-bc-calc computes from bc-dataset's tables; it does not check them. bc-dataset labels its own columns: the stat columns bc-calc reads are labeled `cross-checked` there, on the agreement of Battle Cats Ultimate and battlecatsinfo, whose independence is not shown, so bc-calc treats them as `cross-checked*` (D41); the unit target-trait columns are `single-source`. Every result from a dataset carries those labels in `input_source.column_status`, with `input_source.column_independence_unproven` true for each `cross-checked` column. The data is from BCData's GitHub copy at en, kr and tw 14.7.0 and jp 15.0.0, about a year behind the live game (docs/OPEN_QUESTIONS.md Q14). bc-dataset's own audit had not finished when bc-calc's inputs were copied.
+bc-calc computes from bc-dataset's tables; it does not check them. bc-dataset labels its own columns (bc-dataset 04eb5bc). Of the <!-- claim:input-columns-total -->61<!-- /claim --> columns bc-calc reads: <!-- claim:input-columns-cross-checked-star -->14<!-- /claim --> are `cross-checked*` (the stat columns: Battle Cats Ultimate and battlecatsinfo agree, independence not shown), <!-- claim:input-columns-cross-checked -->0<!-- /claim --> plain `cross-checked`, <!-- claim:input-columns-single-source -->47<!-- /claim --> `single-source` (the growth values, the ability rows, the enemy traits and the unit target traits) and <!-- claim:input-columns-other -->0<!-- /claim --> with another label. Every result from a dataset carries those labels in `input_source.column_status`, with `input_source.column_independence_unproven` read from bc-dataset's own per-column `independence_unproven` field (D41). The data is from BCData's GitHub copy at en, kr and tw 14.7.0 and jp 15.0.0, about a year behind the live game (docs/OPEN_QUESTIONS.md Q14). bc-dataset's own audit had not finished when bc-calc's inputs were copied.
 
 ## Unverified items
 
