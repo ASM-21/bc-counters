@@ -1,0 +1,128 @@
+{
+  "basis": "modeled",
+  "disclaimer": "Suggestions, not guarantees. This does not simulate the battle.",
+  "game_version": "0.0.0",
+  "generated_by": {
+    "tool": "bc-counters",
+    "version": "0.1.0"
+  },
+  "inputs": {
+    "bc_calc": null,
+    "bc_dataset": {
+      "dataset_commit": null,
+      "dataset_repo": "SYNTHETIC",
+      "dataset_tag": null,
+      "game_version": "0.0.0",
+      "origin": "SYNTHETIC",
+      "partial": false,
+      "region": "en",
+      "retrieved_utc": "2000-01-01T00:00:00Z",
+      "source_commit": "SYNTHETIC",
+      "source_name": "SYNTHETIC",
+      "source_repo": "SYNTHETIC",
+      "table_schema_version": "1.2.0",
+      "tables_sha256": {}
+    }
+  },
+  "lineups": [
+    {
+      "coverage": [
+        {
+          "covered_by": [
+            {
+              "form": 0,
+              "unit_id": 0
+            }
+          ],
+          "modeled": true,
+          "share_pct": 100.0,
+          "trait": "red"
+        }
+      ],
+      "rank": 1,
+      "score": 0.75,
+      "sensitivity": [
+        {
+          "new_rank": null,
+          "note": "SYNTHETIC swap.",
+          "swap_in": {
+            "form": 0,
+            "unit_id": 2
+          },
+          "swap_out": {
+            "form": 0,
+            "unit_id": 1
+          }
+        }
+      ],
+      "slots": [
+        {
+          "form": 0,
+          "position": 1,
+          "reasons": [
+            {
+              "numbers": {
+                "value": 1.5
+              },
+              "template_id": "SYNTHETIC_template",
+              "text": "SYNTHETIC reason with 1.5."
+            }
+          ],
+          "roles": [
+            "frontline"
+          ],
+          "row": 1,
+          "unit_id": 0,
+          "unit_name": "SYNTHETIC cat A"
+        },
+        {
+          "form": 0,
+          "position": 5,
+          "reasons": [],
+          "roles": [],
+          "row": 2,
+          "unit_id": 1,
+          "unit_name": null
+        }
+      ],
+      "weak_points": [
+        "SYNTHETIC weak point."
+      ]
+    }
+  ],
+  "not_modeled": [
+    "SYNTHETIC: enemy abilities and immunities."
+  ],
+  "not_scored": [
+    {
+      "abilities": [
+        "wave"
+      ],
+      "form": 0,
+      "unit_id": 2,
+      "unit_name": "SYNTHETIC cat C"
+    }
+  ],
+  "owned": {
+    "forms_given": 3,
+    "forms_missing_from_data": [
+      {
+        "form": 0,
+        "unit_id": 9999
+      }
+    ]
+  },
+  "ranked": true,
+  "region": "en",
+  "release_label": "beta",
+  "schema_version": "0.1.0",
+  "settings": {
+    "default_level_tier": "lv30",
+    "wallet_level": 1,
+    "weights_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "stage_id": "SYN-000-00",
+  "stage_name": "SYNTHETIC stage",
+  "status": "heuristic",
+  "warnings": []
+}

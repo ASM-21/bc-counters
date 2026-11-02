@@ -110,4 +110,40 @@ In M1, once the repo has its first real schema, output, claim and console exampl
 
 ## This repo's pipelines
 
-Each workflow this repo adds: what it fetches, its schedule, its sanity gates, its failure keys, and how to rerun it by hand.
+Each workflow this repo adds: what it fetches, its schedule, its sanity gates, its failure keys, and how to rerun it by hand. The refresh and pages workflows arrive in milestone M3; until then this section describes the inputs, the data build and the test harness from milestone M1.
+
+### Inputs and the real fixture
+
+bc-counters reads bc-dataset's tables (spec section 4). bc-calc's loader does not read the stage tables, so `src/bc_counters/stage_data.py` reads `stages`, `stage_spawns`, `enemies`, `enemy_stats` and `names` itself (docs/DECISIONS.md I-6), from a release zip, an extracted release or a fixture folder. It fails closed: a table with the row count `_versions` lists must have the listed SHA-256; a table with fewer rows is accepted only when the folder's PROVENANCE.json lists that file's own hash; a missing column, a mixed region, a repeated key or a spawn line naming an unknown stage or enemy stops it. Exit code 3, with what to do.
+
+<!-- caveat:fixture-partial -->The committed data is a small real subset, not a release. `fixtures/bc-dataset-en-14.7.0-subset/` holds <!-- claim:fixture-stage-count -->11<!-- /claim --> of the <!-- claim:fixture-release-stage-count -->5025<!-- /claim --> stages of bc-dataset <!-- claim:fixture-region-version -->en 14.7.0<!-- /claim --> (bc-dataset commit <!-- claim:fixture-dataset-commit -->04eb5bc<!-- /claim -->, a dev-only zip that is not published), with <!-- claim:fixture-spawn-line-count -->203<!-- /claim --> spawn lines, the <!-- claim:fixture-enemy-count -->43<!-- /claim --> enemies they spawn and <!-- claim:fixture-unit-count -->21<!-- /claim --> units. Every line is copied byte for byte; the selection and the reason for each stage and unit are in its PROVENANCE.json. That data is about a year behind the live game. The site data in `site/data/` is built from this subset and says so in its PROVENANCE.json; before launch it must be rebuilt from a published bc-dataset release (docs/LAUNCH_CHECKLIST.md).
+
+To recut the fixture from the dev-only zip (never commit the zip): `python tools/cut_dataset_fixture.py --zip <path to bc-dataset-en-14.7.0.zip>`. With `--check` it compares instead of writing. The test `test_full_release_zip_and_fixture_cut` runs this check and loads the full zip when the environment variable `BC_DATASET_RELEASE_ZIP` names the zip; otherwise it is skipped.
+
+```console example
+$ python -m bc_counters check-inputs fixtures/bc-dataset-en-14.7.0-subset
+ok: bc-dataset en 14.7.0 (bc-dataset-en-14.7.0-subset), a partial subset
+  11 stages (10 with a name), 203 spawn lines, 43 enemies
+  hashes: full tables match _versions; subset tables match the fixture's PROVENANCE.json
+```
+
+### Schemas and site data
+
+bc-counters' own schemas are written by `tools/gen_schemas.py` (edit it, run it, commit; a test fails when a committed schema is stale). There are <!-- claim:schema-count -->9<!-- /claim --> schemas; `schemas/owned.schema.json` is bc-checklist's, vendored byte for byte, and a test compares it with docs/inputs/bc-checklist/. Their version is 0.x while the tool is in beta (docs/DECISIONS.md D-13).
+
+`python tools/build_site_data.py --dataset <release or fixture>` writes `site/data/<region>/threat_profiles.json`, `unit_profiles.json` and `site/data/PROVENANCE.json` in canonical JSON, only when bytes change. In M1 the profile lists are empty but valid: <!-- claim:threat-profile-count -->0<!-- /claim --> threat profiles and <!-- claim:unit-profile-count -->0<!-- /claim --> unit profiles. A test fails when the committed files differ from a fresh build of the fixture.
+
+### Golden cases, benchmark and synthetic data
+
+- Golden cases (tests/golden/, schemas/golden_case.schema.json) record what a person saw in the game or on a wiki revision. `python tools/golden.py` checks each one against what bc-counters uses (the lineup size of <!-- claim:lineup-slot-count -->10<!-- /claim --> slots, or a stage's enemies). A bad case file stops the run; a failing case fails `make test`. There are <!-- claim:golden-case-count -->0<!-- /claim --> cases so far.
+- The benchmark (benchmarks/known_stages.yml) lists <!-- claim:benchmark-stage-count -->0<!-- /claim --> stages. Filling it is a human task; the top-K overlap arithmetic is in `src/bc_counters/benchmark.py` and the ranking it compares arrives in M2.
+- `tests/synthetic.py` writes SYNTHETIC releases in bc-dataset's layout for known-answer tests, and seeded owned sets for property tests. Synthetic files are named `SYNTHETIC_` and never appear in docs as game data.
+
+```console example
+$ python tools/golden.py
+golden: 0 case(s): 0 pass, 0 fail, 0 skipped
+```
+
+### CI before M4
+
+CI runs `make verify`. Its ship-check step runs whenever `template_demo/` is absent, which is true from M1, and it fails until M4 replaces the skeleton docs. Nothing is pushed before M4, so no red run happens (docs/DECISIONS.md D-10).

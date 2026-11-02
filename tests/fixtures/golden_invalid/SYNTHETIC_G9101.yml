@@ -1,0 +1,12 @@
+# SYNTHETIC: an invalid case file (id differs from the file name).
+schema_version: "0.1.0"
+id: G9999
+fact: lineup_slots
+kind: in-game
+region: en
+game_version: "14.7.0"
+key: {}
+expected: 10
+evidence: SYNTHETIC
+observed_by: SYNTHETIC
+observed_on: "2000-01-01"

@@ -1,0 +1,333 @@
+{
+  "$defs": {
+    "generated_by": {
+      "additionalProperties": false,
+      "description": "Which tool and version wrote the file.",
+      "examples": [
+        {
+          "tool": "bc-counters",
+          "version": "0.1.0"
+        }
+      ],
+      "properties": {
+        "tool": {
+          "const": "bc-counters",
+          "description": "Tool name; always bc-counters.",
+          "examples": [
+            "bc-counters"
+          ],
+          "type": "string",
+          "x-unit": null
+        },
+        "version": {
+          "description": "bc-counters version, SemVer.",
+          "examples": [
+            "0.1.0"
+          ],
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+          "type": "string",
+          "x-unit": null
+        }
+      },
+      "required": [
+        "tool",
+        "version"
+      ],
+      "type": "object",
+      "x-unit": null
+    },
+    "inputs": {
+      "additionalProperties": false,
+      "description": "Provenance of the inputs (CLAUDE.md A2).",
+      "examples": [
+        {
+          "bc_calc": null
+        }
+      ],
+      "properties": {
+        "bc_calc": {
+          "additionalProperties": false,
+          "description": "The bc-calc release used, or null when no number in the file came from bc-calc.",
+          "examples": [
+            null,
+            {
+              "tag": "v0.1.0",
+              "version": "0.1.0"
+            }
+          ],
+          "properties": {
+            "tag": {
+              "description": "bc-calc git tag pinned by bc-counters.",
+              "examples": [
+                "v0.1.0"
+              ],
+              "type": [
+                "string",
+                "null"
+              ],
+              "x-unit": null
+            },
+            "version": {
+              "description": "bc-calc version.",
+              "examples": [
+                "0.1.0"
+              ],
+              "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+              "type": "string",
+              "x-unit": null
+            }
+          },
+          "required": [
+            "version",
+            "tag"
+          ],
+          "type": [
+            "object",
+            "null"
+          ],
+          "x-unit": null
+        },
+        "bc_dataset": {
+          "additionalProperties": false,
+          "description": "The bc-dataset tables the file was built from (CLAUDE.md A2).",
+          "examples": [
+            {
+              "dataset_repo": "https://github.com/ASM-21/bc-dataset",
+              "region": "en"
+            }
+          ],
+          "properties": {
+            "dataset_commit": {
+              "description": "bc-dataset commit that built the tables, when known; null otherwise.",
+              "examples": [
+                "04eb5bc61291dfd484d713c318f0d61fb42ffafa"
+              ],
+              "type": [
+                "string",
+                "null"
+              ],
+              "x-unit": null
+            },
+            "dataset_repo": {
+              "description": "bc-dataset's repository.",
+              "examples": [
+                "https://github.com/ASM-21/bc-dataset"
+              ],
+              "type": "string",
+              "x-unit": null
+            },
+            "dataset_tag": {
+              "description": "bc-dataset release tag, or null for an unpublished snapshot.",
+              "examples": [
+                null,
+                "en-14.7.0"
+              ],
+              "type": [
+                "string",
+                "null"
+              ],
+              "x-unit": null
+            },
+            "game_version": {
+              "description": "Game version of the data, as bc-dataset writes it (suite contract); compare as integer tuples.",
+              "examples": [
+                "14.7.0"
+              ],
+              "pattern": "^[0-9]+(\\.[0-9]+)*$",
+              "type": "string",
+              "x-unit": null
+            },
+            "origin": {
+              "description": "File or folder name the tables were read from.",
+              "examples": [
+                "bc-dataset-en-14.7.0-subset"
+              ],
+              "type": "string",
+              "x-unit": null
+            },
+            "partial": {
+              "description": "True when at least one table holds only some of the release's rows (a fixture subset). Results from partial inputs say so.",
+              "examples": [
+                true
+              ],
+              "type": "boolean",
+              "x-unit": null
+            },
+            "region": {
+              "description": "Region code (suite contract): en, jp, kr or tw.",
+              "enum": [
+                "en",
+                "jp",
+                "kr",
+                "tw"
+              ],
+              "examples": [
+                "en"
+              ],
+              "type": "string",
+              "x-unit": null
+            },
+            "retrieved_utc": {
+              "description": "When bc-dataset fetched the upstream data, ISO 8601 UTC.",
+              "examples": [
+                "2026-10-31T17:49:37Z"
+              ],
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+              "type": "string",
+              "x-unit": null
+            },
+            "source_commit": {
+              "description": "Upstream commit bc-dataset read.",
+              "examples": [
+                "ce139aac2d644ecca895e90fc1151f8f1729ae74"
+              ],
+              "type": "string",
+              "x-unit": null
+            },
+            "source_name": {
+              "description": "Upstream data source bc-dataset read, as its _versions table names it.",
+              "examples": [
+                "BCData (fieryhenry), GitHub copy"
+              ],
+              "type": "string",
+              "x-unit": null
+            },
+            "source_repo": {
+              "description": "Upstream repository bc-dataset read.",
+              "examples": [
+                "https://github.com/fieryhenry/BCData"
+              ],
+              "type": "string",
+              "x-unit": null
+            },
+            "table_schema_version": {
+              "description": "bc-dataset's table schema version.",
+              "examples": [
+                "1.2.0"
+              ],
+              "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+              "type": "string",
+              "x-unit": null
+            },
+            "tables_sha256": {
+              "additionalProperties": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "description": "Table name to the SHA-256 of the CSV file actually read.",
+              "examples": [
+                {
+                  "stages": "0000000000000000000000000000000000000000000000000000000000000000"
+                }
+              ],
+              "type": "object",
+              "x-unit": null
+            }
+          },
+          "required": [
+            "dataset_repo",
+            "dataset_commit",
+            "dataset_tag",
+            "region",
+            "game_version",
+            "table_schema_version",
+            "source_name",
+            "source_repo",
+            "source_commit",
+            "retrieved_utc",
+            "origin",
+            "partial",
+            "tables_sha256"
+          ],
+          "type": "object",
+          "x-unit": null
+        }
+      },
+      "required": [
+        "bc_dataset",
+        "bc_calc"
+      ],
+      "type": "object",
+      "x-unit": null
+    }
+  },
+  "$id": "https://github.com/ASM-21/bc-counters/schemas/site_provenance.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "site/data/PROVENANCE.json: what built the site's data files, from which inputs, and the hash of each file (CLAUDE.md section 2).",
+  "properties": {
+    "files_sha256": {
+      "additionalProperties": {
+        "pattern": "^[0-9a-f]{64}$",
+        "type": "string"
+      },
+      "description": "Path under site/data/ to the SHA-256 of the file.",
+      "examples": [
+        {
+          "en/threat_profiles.json": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ],
+      "type": "object",
+      "x-unit": null
+    },
+    "generated_by": {
+      "$ref": "#/$defs/generated_by",
+      "description": "Which tool and version wrote the files.",
+      "examples": [
+        {
+          "tool": "bc-counters"
+        }
+      ],
+      "x-unit": null
+    },
+    "notes": {
+      "description": "Plain notes, for example that the data is a fixture build.",
+      "examples": [
+        []
+      ],
+      "items": {
+        "type": "string"
+      },
+      "type": "array",
+      "x-unit": null
+    },
+    "regions": {
+      "additionalProperties": {
+        "$ref": "#/$defs/inputs"
+      },
+      "description": "Region code to the provenance of its inputs.",
+      "examples": [
+        {}
+      ],
+      "propertyNames": {
+        "enum": [
+          "en",
+          "jp",
+          "kr",
+          "tw"
+        ]
+      },
+      "type": "object",
+      "x-unit": null
+    },
+    "schema_version": {
+      "default": "0.1.0",
+      "description": "Version of this file's schema, SemVer. The schema's default is the current version.",
+      "examples": [
+        "0.1.0"
+      ],
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "type": "string",
+      "x-unit": null
+    }
+  },
+  "required": [
+    "schema_version",
+    "generated_by",
+    "regions",
+    "files_sha256",
+    "notes"
+  ],
+  "title": "Site data provenance",
+  "type": "object"
+}

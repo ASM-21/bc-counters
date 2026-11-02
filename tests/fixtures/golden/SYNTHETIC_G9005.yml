@@ -1,0 +1,13 @@
+# SYNTHETIC: tests the golden runner only. Not a real observation.
+schema_version: "0.1.0"
+id: G9005
+fact: stage_enemy_ids
+kind: in-game
+region: en
+game_version: "14.7.0"
+key:
+  stage_id: RS-001-00
+expected: [0]
+evidence: SYNTHETIC test of the runner, not evidence; skipped because the fixture is partial
+observed_by: SYNTHETIC
+observed_on: "2000-01-01"

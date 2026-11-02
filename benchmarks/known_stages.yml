@@ -1,0 +1,21 @@
+# Benchmark: stages with the units a Battle Cats Wiki revision recommends
+# (spec section 8; schemas/benchmark.schema.json). Filled by people, not by
+# the tool: docs/HUMAN_VERIFICATION.md says how. Store only the stage, the
+# permanent revision link (with oldid) and bc-dataset unit IDs. Never copy
+# wiki text here (the wiki's text is CC BY-SA 4.0).
+#
+# One entry looks like this (commented out, not data):
+#
+#  - stage_id: RS-000-00
+#    region: en
+#    game_version: "14.7.0"
+#    wiki_url: https://battlecats.miraheze.org/w/index.php?title=PAGE&oldid=NUMBER
+#    recommended:
+#      - unit_id: 2
+#      - unit_id: 8
+#        form: 2
+#    checked_by: your-github-name
+#    checked_on: "2026-11-02"
+schema_version: "0.1.0"
+top_k: 10
+stages: []

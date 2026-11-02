@@ -1,13 +1,24 @@
 [project]
 name = "bc-counters"
 version = "0.1.0"
-description = "Shared starter folder for the Battle Cats community tool suite."
+description = "Battle Cats lineup suggestions for a stage from the cats you own, with every reason shown. Heuristic, offline, not a battle simulator."
 readme = "README.md"
 requires-python = ">=3.12"
 license = "Apache-2.0"
 authors = [{ name = "Andrew Morrissey" }]
-# Runtime dependencies of the tool itself go here. The template has none.
+# No runtime dependencies in M1. M2 adds bc-calc, pinned to its v0.1.0 tag
+# (docs/DECISIONS.md D-6 and D-12).
 dependencies = []
+
+[project.scripts]
+bc-counters = "bc_counters.cli:main"
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/bc_counters"]
 
 [dependency-groups]
 # Used by the shared scripts in tools/ (schemas, data dictionary, social preview).
@@ -22,9 +33,9 @@ dev = [
 ]
 
 [tool.uv]
-# Not an installable package in the template. A tool repo that ships a
-# library sets this to true and adds a [build-system] table.
-package = false
+# bc-counters ships a package with a CLI, so the project itself is installed
+# (editable) into the virtual environment.
+package = true
 default-groups = ["dev", "tools"]
 # Resolve only releases at least two weeks old on the day the lock was made.
 # Bump this date on purpose when refreshing the lock (see docs/MAINTAINING.md).
@@ -48,5 +59,8 @@ ignore = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["."]
+pythonpath = [".", "src"]
 addopts = "-q --strict-markers"
+markers = [
+    "dev_zip: needs the bc-dataset release zip named by BC_DATASET_RELEASE_ZIP; skipped without it",
+]

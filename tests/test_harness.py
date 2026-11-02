@@ -1,0 +1,140 @@
+"""Golden runner, benchmark arithmetic, site data build and the CLI."""
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+from bc_counters import benchmark, build
+from bc_counters.cli import main as cli_main
+from bc_counters.stage_data import StageData
+from tools import build_site_data, golden
+from tools.stable_json import dumps
+from tools.validate_schemas import load_yaml
+
+ROOT = Path(__file__).resolve().parent.parent
+FIXTURE = ROOT / "fixtures" / "bc-dataset-en-14.7.0-subset"
+DATA = StageData.open(FIXTURE)
+
+
+# Golden cases ------------------------------------------------------------------------
+
+def test_real_golden_cases_pass():
+    """Every case in tests/golden/ must pass (none is allowed to fail)."""
+    outcomes = golden.run(golden.GOLDEN_DIR, [DATA])
+    assert [o for o in outcomes if o.verdict == "fail"] == []
+
+
+def test_runner_verdicts_on_synthetic_cases():
+    outcomes = {o.case_id: o.verdict for o in golden.run(ROOT / "tests/fixtures/golden",
+                                                          [DATA])}
+    assert outcomes == {"G9001": "pass", "G9002": "pass", "G9003": "skipped",
+                        "G9004": "fail", "G9005": "skipped"}
+
+
+def test_runner_stops_on_bad_file():
+    with pytest.raises(golden.CaseFileError, match="differs from the file name"):
+        golden.load_cases(ROOT / "tests/fixtures/golden_invalid")
+
+
+@pytest.mark.parametrize("edit,message", [
+    ({"expected": [10]}, "needs an integer expected"),
+    ({"key": {"stage_id": "RS-000-00"}}, "needs an integer expected"),
+    ({"fact": "stage_enemy_ids"}, "needs a list expected"),
+    ({"kind": "rumour"}, "is not one of"),
+])
+def test_runner_refuses_inconsistent_cases(tmp_path, edit, message):
+    case = load_yaml((ROOT / "tests/fixtures/golden/SYNTHETIC_G9001.yml").read_text())
+    case.update(edit)
+    (tmp_path / "G0001.yml").write_text(json.dumps(dict(case, id="G0001")))
+    with pytest.raises(golden.CaseFileError, match=message):
+        golden.load_cases(tmp_path)
+
+
+def test_golden_cli_exit_codes():
+    assert golden.main([]) == 0
+    assert golden.main(["--dir", str(ROOT / "tests/fixtures/golden")]) == 1
+    assert golden.main(["--dir", str(ROOT / "tests/fixtures/golden_invalid")]) == 2
+
+
+# Benchmark ---------------------------------------------------------------------------
+
+def test_overlap_counts_forms_and_units():
+    ranked = [(1, 0), (2, 1), (3, 2), (4, 0)]
+    r = benchmark.overlap(ranked, [(2, 1), (3, None), (9, 0), (4, 0)], top_k=3)
+    assert (r.matched, r.recommended) == (2, 4)  # (4, 0) is outside the top 3
+    assert r.share == 0.5
+    assert benchmark.overlap(ranked, [(2, 0)], 10).matched == 0  # wrong form
+
+
+def test_overlap_repeats_count_once_and_overall_pools():
+    r = benchmark.overlap([(1, 0), (1, 0), (2, 0)], [(2, 0), (2, 0)], top_k=2)
+    assert (r.matched, r.recommended) == (1, 1)
+    total = benchmark.overall([benchmark.Overlap(1, 2), benchmark.Overlap(3, 3)])
+    assert (total.matched, total.recommended) == (4, 5)
+    assert benchmark.overall([]).share == 0.0
+    with pytest.raises(ValueError):
+        benchmark.overlap([], [], 0)
+
+
+def test_benchmark_template_is_empty_and_honest():
+    doc = load_yaml((ROOT / "benchmarks/known_stages.yml").read_text())
+    assert doc["stages"] == []  # filling it is a human task (spec section 8)
+
+
+# Site data ---------------------------------------------------------------------------
+
+def test_committed_site_data_is_current():
+    assert build_site_data.main(["--check"]) == 0
+
+
+def test_build_is_deterministic_and_hashed():
+    first = build.build([DATA], dumps)
+    assert first == build.build([StageData.open(FIXTURE)], dumps)
+    prov = json.loads(first["PROVENANCE.json"])
+    import hashlib
+    for path, digest in prov["files_sha256"].items():
+        assert hashlib.sha256(first[path].encode()).hexdigest() == digest
+    assert any("partial fixture" in n for n in prov["notes"])
+
+
+def test_build_refuses_two_datasets_for_one_region():
+    with pytest.raises(ValueError):
+        build.build([DATA, DATA], dumps)
+
+
+# CLI ---------------------------------------------------------------------------------
+
+def run_cli(*args):
+    return subprocess.run([sys.executable, "-m", "bc_counters", *args], capture_output=True,
+                          text=True, cwd=ROOT, check=False)
+
+
+@pytest.mark.parametrize("args", [[], ["check-inputs"], ["check-owned"]])
+def test_help_has_two_examples_and_exit_codes(args):
+    out = run_cli(*args, "--help")
+    assert out.returncode == 0
+    examples = out.stdout.split("examples:")[1].split("exit codes:")[0]
+    assert sum(1 for line in examples.splitlines() if line.strip().startswith("bc-counters")) >= 2
+    assert "3  an input" in out.stdout
+
+
+def test_check_inputs_on_fixture(capsys):
+    assert cli_main(["check-inputs", str(FIXTURE)]) == 0
+    text = capsys.readouterr().out
+    assert text.startswith("ok: bc-dataset en 14.7.0") and "a partial subset" in text
+
+
+def test_errors_are_plain_with_exit_3():
+    out = run_cli("check-inputs", "no-such-folder")
+    assert out.returncode == 3
+    assert "What to do" in out.stderr and "Traceback" not in out.stderr
+    bad = ROOT / "tests/fixtures/owned/invalid/SYNTHETIC_owned_bad_region.json"
+    out = run_cli("check-owned", str(bad))
+    assert out.returncode == 3 and "$.region" in out.stderr and "Traceback" not in out.stderr
+
+
+def test_usage_error_exit_2():
+    assert run_cli("rank").returncode == 2

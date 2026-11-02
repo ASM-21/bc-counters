@@ -1,0 +1,37 @@
+{
+  "game_version": "14.7.0",
+  "generated_by": {
+    "tool": "bc-counters",
+    "version": "0.1.0"
+  },
+  "inputs": {
+    "bc_calc": null,
+    "bc_dataset": {
+      "dataset_commit": "04eb5bc61291dfd484d713c318f0d61fb42ffafa",
+      "dataset_repo": "https://github.com/ASM-21/bc-dataset",
+      "dataset_tag": null,
+      "game_version": "14.7.0",
+      "origin": "bc-dataset-en-14.7.0-subset",
+      "partial": true,
+      "region": "en",
+      "retrieved_utc": "2026-10-31T17:49:37Z",
+      "source_commit": "ce139aac2d644ecca895e90fc1151f8f1729ae74",
+      "source_name": "BCData (fieryhenry), GitHub copy",
+      "source_repo": "https://github.com/fieryhenry/BCData",
+      "table_schema_version": "1.2.0",
+      "tables_sha256": {
+        "_versions": "f43ea74e3bd8b897dfbdc0682ad1542350fb579f5fde436adaf23d149fcebab8",
+        "enemies": "f068186866562353e6e58497ab4f676f854d852d93e755d9d85d5dc32f2accf9",
+        "enemy_stats": "58d0524f21f9c4a1fe1ae6557975a7ba2e3e2ad67d721508b06627f65737bc72",
+        "names": "6ecafee9a8308d6918097ff5f9653e050f3d88ac849ea3c9d9ce4601c50cbec9",
+        "stage_spawns": "4b80299dff0212fe2326a9cfcf67bc159114c27ee68a2265d41a315df48f3509",
+        "stages": "346a88f7091259046ff925e90753acbcdbeee323311166c9247136876a663313"
+      }
+    }
+  },
+  "labels": [],
+  "level_tiers": [],
+  "profiles": [],
+  "region": "en",
+  "schema_version": "0.1.0"
+}

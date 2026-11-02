@@ -1,0 +1,55 @@
+"""Fixtures are honest (CLAUDE.md A5): real fixtures are hash-checked; synthetic ones say so."""
+
+import hashlib
+import json
+from pathlib import Path
+
+from bc_counters.stage_data import StageData
+from tests.synthetic import write_release
+
+ROOT = Path(__file__).resolve().parent.parent
+FIXTURE = ROOT / "fixtures" / "bc-dataset-en-14.7.0-subset"
+
+
+def test_real_fixture_files_match_their_provenance():
+    prov = json.loads((FIXTURE / "PROVENANCE.json").read_text(encoding="utf-8"))
+    files = sorted((FIXTURE / "csv").glob("*.csv"))
+    assert {p.stem for p in files} == set(prov["tables"])
+    for path in files:
+        record = prov["tables"][path.stem]
+        data = path.read_bytes()
+        assert hashlib.sha256(data).hexdigest() == record["sha256"], path.name
+        assert data.count(b"\n") - 1 == record["rows"], path.name
+        if record["copied"] == "whole":
+            assert record["sha256"] == record["release_sha256"]
+        else:
+            assert record["rows"] < record["release_rows"]
+
+
+def test_real_fixture_dataset_commit_matches_inputs():
+    prov = json.loads((FIXTURE / "PROVENANCE.json").read_text(encoding="utf-8"))
+    inputs = json.loads((ROOT / "docs/inputs/bc-dataset/PROVENANCE.json").read_text())
+    assert prov["dataset_commit"] == inputs["source_commit"]
+    dev_zip = inputs["release_assets_dev_only"]["en-14.7.0"]
+    assert prov["release_zip"]["sha256"] == dev_zip["sha256"]
+    assert sorted(prov["selection"]["stage_ids"]) == StageData.open(FIXTURE).stage_ids()
+
+
+def test_synthetic_files_are_named_and_marked():
+    for path in sorted((ROOT / "tests" / "fixtures").rglob("*")):
+        if path.is_file():
+            assert path.name.startswith("SYNTHETIC_"), path
+            if path.suffix == ".yml":  # YAML can say so in a header comment
+                assert path.read_text(encoding="utf-8").startswith("# SYNTHETIC"), path
+
+
+def test_synthetic_release_names_say_synthetic(tmp_path):
+    folder = write_release(tmp_path / "rel", stages=[{"stage_id": "SYN-000-00"}],
+                           spawns=[{"stage_id": "SYN-000-00", "enemy_id": 0}],
+                           enemies=[{"enemy_id": 0, "traits": ["red"]}],
+                           units=[{"unit_id": 0}], forms=[{"unit_id": 0, "form": 0}])
+    data = StageData.open(folder)
+    assert data.stage_name("SYN-000-00").startswith("SYNTHETIC")
+    assert data.enemy_name(0).startswith("SYNTHETIC")
+    assert data.unit_name(0, 0).startswith("SYNTHETIC")
+    assert data.source["source_name"] == "SYNTHETIC"

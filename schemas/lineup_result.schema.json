@@ -1,0 +1,1125 @@
+{
+  "$defs": {
+    "generated_by": {
+      "additionalProperties": false,
+      "description": "Which tool and version wrote the file.",
+      "examples": [
+        {
+          "tool": "bc-counters",
+          "version": "0.1.0"
+        }
+      ],
+      "properties": {
+        "tool": {
+          "const": "bc-counters",
+          "description": "Tool name; always bc-counters.",
+          "examples": [
+            "bc-counters"
+          ],
+          "type": "string",
+          "x-unit": null
+        },
+        "version": {
+          "description": "bc-counters version, SemVer.",
+          "examples": [
+            "0.1.0"
+          ],
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+          "type": "string",
+          "x-unit": null
+        }
+      },
+      "required": [
+        "tool",
+        "version"
+      ],
+      "type": "object",
+      "x-unit": null
+    },
+    "inputs": {
+      "additionalProperties": false,
+      "description": "Provenance of the inputs (CLAUDE.md A2).",
+      "examples": [
+        {
+          "bc_calc": null
+        }
+      ],
+      "properties": {
+        "bc_calc": {
+          "additionalProperties": false,
+          "description": "The bc-calc release used, or null when no number in the file came from bc-calc.",
+          "examples": [
+            null,
+            {
+              "tag": "v0.1.0",
+              "version": "0.1.0"
+            }
+          ],
+          "properties": {
+            "tag": {
+              "description": "bc-calc git tag pinned by bc-counters.",
+              "examples": [
+                "v0.1.0"
+              ],
+              "type": [
+                "string",
+                "null"
+              ],
+              "x-unit": null
+            },
+            "version": {
+              "description": "bc-calc version.",
+              "examples": [
+                "0.1.0"
+              ],
+              "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+              "type": "string",
+              "x-unit": null
+            }
+          },
+          "required": [
+            "version",
+            "tag"
+          ],
+          "type": [
+            "object",
+            "null"
+          ],
+          "x-unit": null
+        },
+        "bc_dataset": {
+          "additionalProperties": false,
+          "description": "The bc-dataset tables the file was built from (CLAUDE.md A2).",
+          "examples": [
+            {
+              "dataset_repo": "https://github.com/ASM-21/bc-dataset",
+              "region": "en"
+            }
+          ],
+          "properties": {
+            "dataset_commit": {
+              "description": "bc-dataset commit that built the tables, when known; null otherwise.",
+              "examples": [
+                "04eb5bc61291dfd484d713c318f0d61fb42ffafa"
+              ],
+              "type": [
+                "string",
+                "null"
+              ],
+              "x-unit": null
+            },
+            "dataset_repo": {
+              "description": "bc-dataset's repository.",
+              "examples": [
+                "https://github.com/ASM-21/bc-dataset"
+              ],
+              "type": "string",
+              "x-unit": null
+            },
+            "dataset_tag": {
+              "description": "bc-dataset release tag, or null for an unpublished snapshot.",
+              "examples": [
+                null,
+                "en-14.7.0"
+              ],
+              "type": [
+                "string",
+                "null"
+              ],
+              "x-unit": null
+            },
+            "game_version": {
+              "description": "Game version of the data, as bc-dataset writes it (suite contract); compare as integer tuples.",
+              "examples": [
+                "14.7.0"
+              ],
+              "pattern": "^[0-9]+(\\.[0-9]+)*$",
+              "type": "string",
+              "x-unit": null
+            },
+            "origin": {
+              "description": "File or folder name the tables were read from.",
+              "examples": [
+                "bc-dataset-en-14.7.0-subset"
+              ],
+              "type": "string",
+              "x-unit": null
+            },
+            "partial": {
+              "description": "True when at least one table holds only some of the release's rows (a fixture subset). Results from partial inputs say so.",
+              "examples": [
+                true
+              ],
+              "type": "boolean",
+              "x-unit": null
+            },
+            "region": {
+              "description": "Region code (suite contract): en, jp, kr or tw.",
+              "enum": [
+                "en",
+                "jp",
+                "kr",
+                "tw"
+              ],
+              "examples": [
+                "en"
+              ],
+              "type": "string",
+              "x-unit": null
+            },
+            "retrieved_utc": {
+              "description": "When bc-dataset fetched the upstream data, ISO 8601 UTC.",
+              "examples": [
+                "2026-10-31T17:49:37Z"
+              ],
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+              "type": "string",
+              "x-unit": null
+            },
+            "source_commit": {
+              "description": "Upstream commit bc-dataset read.",
+              "examples": [
+                "ce139aac2d644ecca895e90fc1151f8f1729ae74"
+              ],
+              "type": "string",
+              "x-unit": null
+            },
+            "source_name": {
+              "description": "Upstream data source bc-dataset read, as its _versions table names it.",
+              "examples": [
+                "BCData (fieryhenry), GitHub copy"
+              ],
+              "type": "string",
+              "x-unit": null
+            },
+            "source_repo": {
+              "description": "Upstream repository bc-dataset read.",
+              "examples": [
+                "https://github.com/fieryhenry/BCData"
+              ],
+              "type": "string",
+              "x-unit": null
+            },
+            "table_schema_version": {
+              "description": "bc-dataset's table schema version.",
+              "examples": [
+                "1.2.0"
+              ],
+              "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+              "type": "string",
+              "x-unit": null
+            },
+            "tables_sha256": {
+              "additionalProperties": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "description": "Table name to the SHA-256 of the CSV file actually read.",
+              "examples": [
+                {
+                  "stages": "0000000000000000000000000000000000000000000000000000000000000000"
+                }
+              ],
+              "type": "object",
+              "x-unit": null
+            }
+          },
+          "required": [
+            "dataset_repo",
+            "dataset_commit",
+            "dataset_tag",
+            "region",
+            "game_version",
+            "table_schema_version",
+            "source_name",
+            "source_repo",
+            "source_commit",
+            "retrieved_utc",
+            "origin",
+            "partial",
+            "tables_sha256"
+          ],
+          "type": "object",
+          "x-unit": null
+        }
+      },
+      "required": [
+        "bc_dataset",
+        "bc_calc"
+      ],
+      "type": "object",
+      "x-unit": null
+    },
+    "unit": {
+      "additionalProperties": false,
+      "description": "A unit form.",
+      "examples": [
+        {
+          "form": 0,
+          "unit_id": 0
+        }
+      ],
+      "properties": {
+        "form": {
+          "description": "Form index as bc-dataset numbers forms: 0 normal, 1 evolved, 2 true, 3 ultra (suite contract).",
+          "examples": [
+            0
+          ],
+          "maximum": 3,
+          "minimum": 0,
+          "type": "integer",
+          "x-unit": null
+        },
+        "unit_id": {
+          "description": "Unit ID as bc-dataset assigns it (suite contract); 0 is the Cat.",
+          "examples": [
+            0
+          ],
+          "minimum": 0,
+          "type": "integer",
+          "x-unit": null
+        }
+      },
+      "required": [
+        "unit_id",
+        "form"
+      ],
+      "type": "object",
+      "x-unit": null
+    },
+    "warning": {
+      "additionalProperties": false,
+      "description": "One warning about a stage or result. A warning with blocks_ranking true replaces the ranking with this warning (spec section 5; Andrew's decision 4c of 2026-11-02).",
+      "examples": [
+        {
+          "blocks_ranking": true,
+          "code": "timed_stage",
+          "message": "This stage has a time limit."
+        }
+      ],
+      "properties": {
+        "blocks_ranking": {
+          "description": "True when no lineup is ranked because of this warning.",
+          "examples": [
+            true
+          ],
+          "type": "boolean",
+          "x-unit": null
+        },
+        "code": {
+          "description": "Stable warning code. Codes: alien_enemy: an enemy has the alien trait; bc-calc does not compute its stats; starred_enemy: an enemy is a starred alien; timed_stage: the stage has a time limit, so its triggers count damage, not percent; multi_crown: the stage has more than one crown difficulty; crowns_unknown: the inputs do not say how many crowns the stage has; restrictions_unknown: the inputs do not carry this stage's lineup restrictions; enemy_abilities_unknown: the inputs do not carry enemy abilities and immunities; unmodeled_trait: an enemy has a trait whose counters bc-calc does not model; unnamed_enemy: an enemy has no name in the region's name file; enemy_base_stand_in: an enemy stands in for the enemy base; cat_deaths_trigger: a spawn line waits for a number of cat deaths; missing_field: a field the model needs is missing from the inputs; unparsed_feature: the stage has a feature this tool cannot read.",
+          "enum": [
+            "alien_enemy",
+            "starred_enemy",
+            "timed_stage",
+            "multi_crown",
+            "crowns_unknown",
+            "restrictions_unknown",
+            "enemy_abilities_unknown",
+            "unmodeled_trait",
+            "unnamed_enemy",
+            "enemy_base_stand_in",
+            "cat_deaths_trigger",
+            "missing_field",
+            "unparsed_feature"
+          ],
+          "examples": [
+            "timed_stage"
+          ],
+          "type": "string",
+          "x-unit": null
+        },
+        "message": {
+          "description": "Plain-language message shown to people.",
+          "examples": [
+            "This stage has a time limit."
+          ],
+          "type": "string",
+          "x-unit": null
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "blocks_ranking"
+      ],
+      "type": "object",
+      "x-unit": null
+    }
+  },
+  "$id": "https://github.com/ASM-21/bc-counters/schemas/lineup_result.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "What the CLI prints with --json and the site shows: up to three ranked lineups for one stage and one owned set, with reasons, coverage, weak points and what is not modeled. basis: modeled; status: heuristic.",
+  "properties": {
+    "basis": {
+      "const": "modeled",
+      "description": "Always modeled: the ranking is a heuristic.",
+      "examples": [
+        "modeled"
+      ],
+      "type": "string",
+      "x-unit": null
+    },
+    "disclaimer": {
+      "const": "Suggestions, not guarantees. This does not simulate the battle.",
+      "description": "Shown on every result (spec section 6).",
+      "examples": [
+        "Suggestions, not guarantees. This does not simulate the battle."
+      ],
+      "type": "string",
+      "x-unit": null
+    },
+    "game_version": {
+      "description": "Game version of the data, as bc-dataset writes it (suite contract); compare as integer tuples.",
+      "examples": [
+        "14.7.0"
+      ],
+      "pattern": "^[0-9]+(\\.[0-9]+)*$",
+      "type": "string",
+      "x-unit": null
+    },
+    "generated_by": {
+      "$ref": "#/$defs/generated_by",
+      "description": "Which tool and version wrote the result.",
+      "examples": [
+        {
+          "tool": "bc-counters"
+        }
+      ],
+      "x-unit": null
+    },
+    "inputs": {
+      "$ref": "#/$defs/inputs",
+      "description": "Provenance of the inputs.",
+      "examples": [
+        {
+          "bc_calc": null
+        }
+      ],
+      "x-unit": null
+    },
+    "lineups": {
+      "description": "Up to three ranked lineups (spec section 1).",
+      "examples": [
+        []
+      ],
+      "items": {
+        "additionalProperties": false,
+        "description": "One ranked lineup.",
+        "examples": [
+          {
+            "rank": 1,
+            "score": 0.5
+          }
+        ],
+        "properties": {
+          "coverage": {
+            "description": "Coverage table against the stage's trait groups.",
+            "examples": [
+              []
+            ],
+            "items": {
+              "additionalProperties": false,
+              "description": "How one trait group of the stage is covered.",
+              "examples": [
+                {
+                  "share_pct": 50.0,
+                  "trait": "red"
+                }
+              ],
+              "properties": {
+                "covered_by": {
+                  "description": "Slots whose forms counter the trait.",
+                  "examples": [
+                    []
+                  ],
+                  "items": {
+                    "additionalProperties": false,
+                    "description": "A unit form.",
+                    "examples": [
+                      {
+                        "form": 0,
+                        "unit_id": 0
+                      }
+                    ],
+                    "properties": {
+                      "form": {
+                        "description": "Form index as bc-dataset numbers forms: 0 normal, 1 evolved, 2 true, 3 ultra (suite contract).",
+                        "examples": [
+                          0
+                        ],
+                        "maximum": 3,
+                        "minimum": 0,
+                        "type": "integer",
+                        "x-unit": null
+                      },
+                      "unit_id": {
+                        "description": "Unit ID as bc-dataset assigns it (suite contract); 0 is the Cat.",
+                        "examples": [
+                          0
+                        ],
+                        "minimum": 0,
+                        "type": "integer",
+                        "x-unit": null
+                      }
+                    },
+                    "required": [
+                      "unit_id",
+                      "form"
+                    ],
+                    "type": "object",
+                    "x-unit": null
+                  },
+                  "type": "array",
+                  "x-unit": null
+                },
+                "modeled": {
+                  "description": "False when the trait's counters are not modeled.",
+                  "examples": [
+                    true
+                  ],
+                  "type": "boolean",
+                  "x-unit": null
+                },
+                "share_pct": {
+                  "description": "Share of the stage's threat (threat profile).",
+                  "examples": [
+                    50.0
+                  ],
+                  "maximum": 100,
+                  "minimum": 0,
+                  "type": "number",
+                  "x-unit": "pct"
+                },
+                "trait": {
+                  "description": "The trait.",
+                  "enum": [
+                    "red",
+                    "floating",
+                    "black",
+                    "metal",
+                    "traitless",
+                    "angel",
+                    "alien",
+                    "zombie",
+                    "relic",
+                    "aku",
+                    "witch",
+                    "eva",
+                    "colossus",
+                    "behemoth",
+                    "sage"
+                  ],
+                  "examples": [
+                    "red"
+                  ],
+                  "type": "string",
+                  "x-unit": null
+                }
+              },
+              "required": [
+                "trait",
+                "share_pct",
+                "covered_by",
+                "modeled"
+              ],
+              "type": "object",
+              "x-unit": null
+            },
+            "type": "array",
+            "x-unit": null
+          },
+          "rank": {
+            "description": "Rank, 1 is best.",
+            "examples": [
+              1
+            ],
+            "maximum": 3,
+            "minimum": 1,
+            "type": "integer",
+            "x-unit": null
+          },
+          "score": {
+            "description": "Coverage objective value (docs/HOW_IT_WORKS.md, M2). basis: modeled.",
+            "examples": [
+              0.5
+            ],
+            "type": "number",
+            "x-unit": null
+          },
+          "sensitivity": {
+            "description": "Single swaps that would change the ranking.",
+            "examples": [
+              []
+            ],
+            "items": {
+              "additionalProperties": false,
+              "description": "One single swap that would change the ranking.",
+              "examples": [
+                {
+                  "note": "Swapping changes rank 1 to rank 2."
+                }
+              ],
+              "properties": {
+                "new_rank": {
+                  "description": "Rank of the changed lineup, or null when it falls out of the top three.",
+                  "examples": [
+                    2,
+                    null
+                  ],
+                  "minimum": 1,
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "x-unit": null
+                },
+                "note": {
+                  "description": "Plain explanation.",
+                  "examples": [
+                    "Swapping changes rank 1 to rank 2."
+                  ],
+                  "type": "string",
+                  "x-unit": null
+                },
+                "swap_in": {
+                  "$ref": "#/$defs/unit",
+                  "description": "Owned form put in.",
+                  "examples": [
+                    {
+                      "form": 0,
+                      "unit_id": 1
+                    }
+                  ],
+                  "x-unit": null
+                },
+                "swap_out": {
+                  "$ref": "#/$defs/unit",
+                  "description": "Form taken out.",
+                  "examples": [
+                    {
+                      "form": 0,
+                      "unit_id": 0
+                    }
+                  ],
+                  "x-unit": null
+                }
+              },
+              "required": [
+                "swap_out",
+                "swap_in",
+                "new_rank",
+                "note"
+              ],
+              "type": "object",
+              "x-unit": null
+            },
+            "type": "array",
+            "x-unit": null
+          },
+          "slots": {
+            "description": "The slots, at most the lineup size.",
+            "examples": [
+              []
+            ],
+            "items": {
+              "additionalProperties": false,
+              "description": "One slot of a lineup.",
+              "examples": [
+                {
+                  "form": 0,
+                  "position": 1,
+                  "row": 1,
+                  "unit_id": 0
+                }
+              ],
+              "properties": {
+                "form": {
+                  "description": "Form index as bc-dataset numbers forms: 0 normal, 1 evolved, 2 true, 3 ultra (suite contract).",
+                  "examples": [
+                    0
+                  ],
+                  "maximum": 3,
+                  "minimum": 0,
+                  "type": "integer",
+                  "x-unit": null
+                },
+                "position": {
+                  "description": "Position in the row, 1 to 5.",
+                  "examples": [
+                    1
+                  ],
+                  "maximum": 5,
+                  "minimum": 1,
+                  "type": "integer",
+                  "x-unit": null
+                },
+                "reasons": {
+                  "description": "Why this form is in the lineup.",
+                  "examples": [
+                    []
+                  ],
+                  "items": {
+                    "additionalProperties": false,
+                    "description": "One reason, built from a template with real numbers.",
+                    "examples": [
+                      {
+                        "numbers": {
+                          "multiplier": 1.5
+                        },
+                        "template_id": "anti_trait",
+                        "text": "Strong against red: 1.5x damage."
+                      }
+                    ],
+                    "properties": {
+                      "numbers": {
+                        "additionalProperties": {
+                          "type": [
+                            "number",
+                            "string",
+                            "boolean"
+                          ]
+                        },
+                        "description": "The numbers filled into the template, by name.",
+                        "examples": [
+                          {
+                            "multiplier": 1.5
+                          }
+                        ],
+                        "type": "object",
+                        "x-unit": null
+                      },
+                      "template_id": {
+                        "description": "Template the text was built from (docs/HOW_IT_WORKS.md, M2).",
+                        "examples": [
+                          "anti_trait"
+                        ],
+                        "type": "string",
+                        "x-unit": null
+                      },
+                      "text": {
+                        "description": "The reason in plain words.",
+                        "examples": [
+                          "Strong against red: 1.5x damage."
+                        ],
+                        "type": "string",
+                        "x-unit": null
+                      }
+                    },
+                    "required": [
+                      "template_id",
+                      "text",
+                      "numbers"
+                    ],
+                    "type": "object",
+                    "x-unit": null
+                  },
+                  "type": "array",
+                  "x-unit": null
+                },
+                "roles": {
+                  "description": "Roles of the form (numeric rules, M2).",
+                  "examples": [
+                    [
+                      "frontline"
+                    ]
+                  ],
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array",
+                  "x-unit": null
+                },
+                "row": {
+                  "description": "Lineup row, 1 or 2 (lineup size: 2 rows of 5, single-source, docs/DECISIONS.md D-11).",
+                  "examples": [
+                    1
+                  ],
+                  "maximum": 2,
+                  "minimum": 1,
+                  "type": "integer",
+                  "x-unit": null
+                },
+                "unit_id": {
+                  "description": "Unit ID as bc-dataset assigns it (suite contract); 0 is the Cat.",
+                  "examples": [
+                    0
+                  ],
+                  "minimum": 0,
+                  "type": "integer",
+                  "x-unit": null
+                },
+                "unit_name": {
+                  "description": "Display name, or null.",
+                  "examples": [
+                    "Cat"
+                  ],
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "x-unit": null
+                }
+              },
+              "required": [
+                "row",
+                "position",
+                "unit_id",
+                "form",
+                "unit_name",
+                "roles",
+                "reasons"
+              ],
+              "type": "object",
+              "x-unit": null
+            },
+            "maxItems": 10,
+            "type": "array",
+            "x-unit": null
+          },
+          "weak_points": {
+            "description": "Weak points of the lineup, in plain words.",
+            "examples": [
+              []
+            ],
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "x-unit": null
+          }
+        },
+        "required": [
+          "rank",
+          "score",
+          "slots",
+          "coverage",
+          "weak_points",
+          "sensitivity"
+        ],
+        "type": "object",
+        "x-unit": null
+      },
+      "maxItems": 3,
+      "type": "array",
+      "x-unit": null
+    },
+    "not_modeled": {
+      "description": "What the model ignores, shown with every result.",
+      "examples": [
+        [
+          "Enemy abilities and immunities."
+        ]
+      ],
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array",
+      "x-unit": null
+    },
+    "not_scored": {
+      "description": "Owned forms that were not scored, with the ability names.",
+      "examples": [
+        []
+      ],
+      "items": {
+        "additionalProperties": false,
+        "description": "An owned form that is not scored (Andrew's decision 3 of 2026-11-02).",
+        "examples": [
+          {
+            "abilities": [
+              "wave"
+            ],
+            "form": 2,
+            "unit_id": 59
+          }
+        ],
+        "properties": {
+          "abilities": {
+            "description": "Ability names bc-calc does not model.",
+            "examples": [
+              [
+                "wave"
+              ]
+            ],
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array",
+            "x-unit": null
+          },
+          "form": {
+            "description": "Form index as bc-dataset numbers forms: 0 normal, 1 evolved, 2 true, 3 ultra (suite contract).",
+            "examples": [
+              0
+            ],
+            "maximum": 3,
+            "minimum": 0,
+            "type": "integer",
+            "x-unit": null
+          },
+          "unit_id": {
+            "description": "Unit ID as bc-dataset assigns it (suite contract); 0 is the Cat.",
+            "examples": [
+              0
+            ],
+            "minimum": 0,
+            "type": "integer",
+            "x-unit": null
+          },
+          "unit_name": {
+            "description": "Display name, or null.",
+            "examples": [
+              null
+            ],
+            "type": [
+              "string",
+              "null"
+            ],
+            "x-unit": null
+          }
+        },
+        "required": [
+          "unit_id",
+          "form",
+          "unit_name",
+          "abilities"
+        ],
+        "type": "object",
+        "x-unit": null
+      },
+      "type": "array",
+      "x-unit": null
+    },
+    "owned": {
+      "additionalProperties": false,
+      "description": "What was done with the owned forms.",
+      "examples": [
+        {
+          "forms_given": 2
+        }
+      ],
+      "properties": {
+        "forms_given": {
+          "description": "Owned forms in the input.",
+          "examples": [
+            2
+          ],
+          "minimum": 0,
+          "type": "integer",
+          "x-unit": null
+        },
+        "forms_missing_from_data": {
+          "description": "Owned forms the data version lacks; ignored and listed (docs/DECISIONS.md I-9).",
+          "examples": [
+            []
+          ],
+          "items": {
+            "additionalProperties": false,
+            "description": "A unit form.",
+            "examples": [
+              {
+                "form": 0,
+                "unit_id": 0
+              }
+            ],
+            "properties": {
+              "form": {
+                "description": "Form index as bc-dataset numbers forms: 0 normal, 1 evolved, 2 true, 3 ultra (suite contract).",
+                "examples": [
+                  0
+                ],
+                "maximum": 3,
+                "minimum": 0,
+                "type": "integer",
+                "x-unit": null
+              },
+              "unit_id": {
+                "description": "Unit ID as bc-dataset assigns it (suite contract); 0 is the Cat.",
+                "examples": [
+                  0
+                ],
+                "minimum": 0,
+                "type": "integer",
+                "x-unit": null
+              }
+            },
+            "required": [
+              "unit_id",
+              "form"
+            ],
+            "type": "object",
+            "x-unit": null
+          },
+          "type": "array",
+          "x-unit": null
+        }
+      },
+      "required": [
+        "forms_given",
+        "forms_missing_from_data"
+      ],
+      "type": "object",
+      "x-unit": null
+    },
+    "ranked": {
+      "description": "False when a warning blocks ranking; lineups is then empty.",
+      "examples": [
+        true
+      ],
+      "type": "boolean",
+      "x-unit": null
+    },
+    "region": {
+      "description": "Region code (suite contract): en, jp, kr or tw.",
+      "enum": [
+        "en",
+        "jp",
+        "kr",
+        "tw"
+      ],
+      "examples": [
+        "en"
+      ],
+      "type": "string",
+      "x-unit": null
+    },
+    "release_label": {
+      "description": "beta until a human has filled and reviewed the benchmark (spec acceptance criterion 9).",
+      "enum": [
+        "beta"
+      ],
+      "examples": [
+        "beta"
+      ],
+      "type": "string",
+      "x-unit": null
+    },
+    "schema_version": {
+      "default": "0.1.0",
+      "description": "Version of this file's schema, SemVer. The schema's default is the current version.",
+      "examples": [
+        "0.1.0"
+      ],
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "type": "string",
+      "x-unit": null
+    },
+    "settings": {
+      "additionalProperties": false,
+      "description": "Settings the result was computed with.",
+      "examples": [
+        {
+          "wallet_level": 1
+        }
+      ],
+      "properties": {
+        "default_level_tier": {
+          "description": "Level tier for forms with no level given.",
+          "examples": [
+            "lv30"
+          ],
+          "type": "string",
+          "x-unit": null
+        },
+        "wallet_level": {
+          "description": "Wallet level the user set; a modeled setting, not a game fact (docs/OPEN_QUESTIONS.md OQ-8).",
+          "examples": [
+            1
+          ],
+          "minimum": 1,
+          "type": "integer",
+          "x-unit": null
+        },
+        "weights_sha256": {
+          "description": "SHA-256 of the weights used, so a result can be reproduced.",
+          "examples": [
+            "0000000000000000000000000000000000000000000000000000000000000000"
+          ],
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string",
+          "x-unit": null
+        }
+      },
+      "required": [
+        "wallet_level",
+        "weights_sha256",
+        "default_level_tier"
+      ],
+      "type": "object",
+      "x-unit": null
+    },
+    "stage_id": {
+      "description": "Stage ID as bc-dataset builds it: <family>-<map>-<stage> from the raw file name (suite contract).",
+      "examples": [
+        "RS-000-00"
+      ],
+      "pattern": "^[A-Z]+-[0-9]{3}-[0-9]{2,3}$",
+      "type": "string",
+      "x-unit": null
+    },
+    "stage_name": {
+      "description": "Display name, or null.",
+      "examples": [
+        "Rich Cat (Easy)"
+      ],
+      "type": [
+        "string",
+        "null"
+      ],
+      "x-unit": null
+    },
+    "status": {
+      "const": "heuristic",
+      "description": "Always heuristic: no ground truth without simulation.",
+      "examples": [
+        "heuristic"
+      ],
+      "type": "string",
+      "x-unit": null
+    },
+    "warnings": {
+      "description": "Warnings for this stage and input.",
+      "examples": [
+        []
+      ],
+      "items": {
+        "$ref": "#/$defs/warning",
+        "description": "One warning.",
+        "examples": [
+          {
+            "code": "timed_stage"
+          }
+        ],
+        "x-unit": null
+      },
+      "type": "array",
+      "x-unit": null
+    }
+  },
+  "required": [
+    "schema_version",
+    "disclaimer",
+    "release_label",
+    "basis",
+    "status",
+    "region",
+    "game_version",
+    "stage_id",
+    "stage_name",
+    "generated_by",
+    "inputs",
+    "settings",
+    "owned",
+    "ranked",
+    "warnings",
+    "lineups",
+    "not_scored",
+    "not_modeled"
+  ],
+  "title": "Lineup result",
+  "type": "object"
+}

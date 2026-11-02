@@ -1,0 +1,5 @@
+# Every constant of the ranking model (spec section 5), checked against
+# schemas/weights.schema.json. Empty until milestone M2 defines the model;
+# docs/WEIGHTS.md will explain each constant then.
+schema_version: "0.1.0"
+weights: []

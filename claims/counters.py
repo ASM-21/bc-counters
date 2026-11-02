@@ -1,0 +1,52 @@
+"""Claim producers for bc-counters: every number in the docs comes from a real file.
+
+Sources: the real fixture cut from bc-dataset (fixtures/), the built site data
+(site/data/), the golden cases, the benchmark file, the schemas and the lineup
+size in the code. tools/claims.py rewrites and checks the markers.
+"""
+
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+for extra in (ROOT, ROOT / "src"):
+    if str(extra) not in sys.path:
+        sys.path.insert(0, str(extra))
+
+from bc_counters.contract import lineup_slots  # noqa: E402
+from bc_counters.stage_data import StageData  # noqa: E402
+from tools.validate_schemas import load_yaml  # noqa: E402
+
+FIXTURE = ROOT / "fixtures" / "bc-dataset-en-14.7.0-subset"
+
+
+def _fixture() -> StageData:
+    return StageData.open(FIXTURE)
+
+
+def _fixture_prov() -> dict:
+    return json.loads((FIXTURE / "PROVENANCE.json").read_text(encoding="utf-8"))
+
+
+def _site(name: str) -> dict:
+    return json.loads((ROOT / "site" / "data" / "en" / name).read_text(encoding="utf-8"))
+
+
+CLAIMS = {
+    "fixture-stage-count": lambda: str(len(_fixture().stage_ids())),
+    "fixture-spawn-line-count": lambda: str(_fixture().spawn_line_count),
+    "fixture-enemy-count": lambda: str(len(_fixture().enemy_ids())),
+    "fixture-unit-count": lambda: str(_fixture_prov()["tables"]["units"]["rows"]),
+    "fixture-release-stage-count": lambda: str(
+        _fixture_prov()["tables"]["stages"]["release_rows"]),
+    "fixture-dataset-commit": lambda: _fixture_prov()["dataset_commit"][:7],
+    "fixture-region-version": lambda: f"{_fixture().region} {_fixture().game_version}",
+    "golden-case-count": lambda: str(len(list((ROOT / "tests" / "golden").glob("*.yml")))),
+    "benchmark-stage-count": lambda: str(len(load_yaml(
+        (ROOT / "benchmarks" / "known_stages.yml").read_text(encoding="utf-8"))["stages"])),
+    "lineup-slot-count": lambda: str(lineup_slots()),
+    "threat-profile-count": lambda: str(len(_site("threat_profiles.json")["profiles"])),
+    "unit-profile-count": lambda: str(len(_site("unit_profiles.json")["profiles"])),
+    "schema-count": lambda: str(len(list((ROOT / "schemas").glob("*.schema.json")))),
+}

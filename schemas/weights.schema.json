@@ -1,0 +1,125 @@
+{
+  "$id": "https://github.com/ASM-21/bc-counters/schemas/weights.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Every constant of the ranking model (spec section 5). docs/WEIGHTS.md explains each one. Empty until milestone M2 defines the model.",
+  "properties": {
+    "schema_version": {
+      "default": "0.1.0",
+      "description": "Version of this file's schema, SemVer. The schema's default is the current version.",
+      "examples": [
+        "0.1.0"
+      ],
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "type": "string",
+      "x-unit": null
+    },
+    "weights": {
+      "description": "The constants, sorted by id.",
+      "examples": [
+        []
+      ],
+      "items": {
+        "additionalProperties": false,
+        "description": "One constant of the model, shown as a slider in the site.",
+        "examples": [
+          {
+            "id": "trait_coverage",
+            "value": 1.0
+          }
+        ],
+        "properties": {
+          "description": {
+            "description": "What the constant does, in plain words.",
+            "examples": [
+              "Weight of trait coverage in the lineup score."
+            ],
+            "type": "string",
+            "x-unit": null
+          },
+          "effect": {
+            "description": "How raising it changes results.",
+            "examples": [
+              "Raising it favors cats that counter the stage's traits."
+            ],
+            "type": "string",
+            "x-unit": null
+          },
+          "id": {
+            "description": "Stable id.",
+            "examples": [
+              "trait_coverage"
+            ],
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string",
+            "x-unit": null
+          },
+          "max": {
+            "description": "Largest value the slider allows.",
+            "examples": [
+              2.0
+            ],
+            "type": "number",
+            "x-unit": null
+          },
+          "min": {
+            "description": "Smallest value the slider allows.",
+            "examples": [
+              0.0
+            ],
+            "type": "number",
+            "x-unit": null
+          },
+          "step": {
+            "description": "Slider step.",
+            "examples": [
+              0.1
+            ],
+            "exclusiveMinimum": 0,
+            "type": "number",
+            "x-unit": null
+          },
+          "unit": {
+            "description": "Unit of the value, or null.",
+            "examples": [
+              null
+            ],
+            "type": [
+              "string",
+              "null"
+            ],
+            "x-unit": null
+          },
+          "value": {
+            "description": "Default value.",
+            "examples": [
+              1.0
+            ],
+            "type": "number",
+            "x-unit": null
+          }
+        },
+        "required": [
+          "id",
+          "value",
+          "min",
+          "max",
+          "step",
+          "unit",
+          "description",
+          "effect"
+        ],
+        "type": "object",
+        "x-unit": null
+      },
+      "type": "array",
+      "x-unit": null
+    }
+  },
+  "required": [
+    "schema_version",
+    "weights"
+  ],
+  "title": "Model weights (config/weights.yml)",
+  "type": "object"
+}
