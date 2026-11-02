@@ -14,7 +14,6 @@ Every fact this tool needs that could not be sourced, marked UNKNOWN (CLAUDE.md 
 | OQ-6 | Crown (star) multipliers per map and how they combine with magnification | 2 to 4 crown stages have different enemy stats. bc-calc supports only 100%. | Map_option.csv has crown multiplier columns (S1 header); BCU and battlecatsinfo read them; combination rule open (bc-calc Q5). | bc-dataset for the multipliers; golden cases for the combination. |
 | OQ-7 | Attack animation length per form (attack interval, DPS) | "Effective damage" over time needs it. | Not in any input (bc-calc Q3). | A source that publishes animation length; until then DPS is unavailable. |
 | OQ-8 | Wallet capacity, income and the battle cost of a unit | The spec's "cost and cooldown economics at a wallet level the user sets". | BCU `Treasure.java` lines 501-514 and `Limit.java` line 132 (S2, single-source); depend on the player's Cat Base upgrades and treasures. Displayed cost UNKNOWN (bc-dataset OQ-3). | The wiki; a human. Until then the wallet level is a user setting, labeled modeled. |
-| OQ-9 | Licence of the Miraheze wiki's text | Benchmark files cite wiki pages; no text may be copied without knowing the licence. | Blocked (section 3). | A browser read of the wiki's footer or copyright page. |
 | OQ-10 | Which in-game menu each stage family code belongs to | UI "chapter" search; players do not know codes like RNA. | bc-dataset does not name families (ID_SCHEME.md). battlecatsinfo `data/stage_scheme.json` has category names (S2), and bc-dataset paired families with its categories. | bc-dataset publishing family labels with sources. |
 | OQ-11 | Main chapter stages | Many stuck players are in main chapters. | Not published by bc-dataset. | bc-dataset. |
 | OQ-12 | Is there demand for this tool? | Spec section 2: demand is inferred. | No request thread retrieved (Reddit and Discord not reachable). | Andrew; community posts. |
@@ -22,4 +21,6 @@ Every fact this tool needs that could not be sourced, marked UNKNOWN (CLAUDE.md 
 
 ## Answered
 
-None yet.
+| # | Question | Answer | Source and status | Answered |
+|---|---|---|---|---|
+| OQ-9 | Licence of the Miraheze wiki's text | Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0). bc-counters stores only revision links and bc-dataset IDs from the wiki, never its text (docs/DECISIONS.md D-20). | The wiki's own siteinfo (`rightsinfo`), read through Andrew's browser by the orchestrator on 2026-10-23: docs/inputs/WIKI_CAPTURE_2026-10-23.md, section 1. single-source. | 2026-11-02 (M1) |

@@ -19,4 +19,17 @@ Breaking changes to outputs or schemas happen only in major versions.
 - "Report a wrong value" issue form.
 - Documentation skeletons, LICENSE, NOTICE, CITATION.cff, CONTRIBUTING.md and
   ROADMAP.md.
-- A synthetic template demo that `make verify` runs through every tool.
+- Milestone M1 (contracts): JSON Schemas for threat profiles, unit profiles,
+  lineup results, model weights, golden cases, the benchmark and provenance,
+  written by `tools/gen_schemas.py`; bc-checklist's owned.json schema vendored.
+- A hash-checked loader for bc-dataset's stage tables and the
+  `bc-counters check-inputs` and `check-owned` commands.
+- A small real fixture cut byte for byte from bc-dataset en 14.7.0, with
+  PROVENANCE.json, and `tools/cut_dataset_fixture.py` to recut it.
+- Empty but valid site data files built from the fixture.
+- The golden case runner (`tools/golden.py`), the benchmark template and its
+  overlap arithmetic, and a SYNTHETIC release builder for known-answer tests.
+
+### Removed
+
+- The template demo (`template_demo/` and its schema, claim, page and caveat).

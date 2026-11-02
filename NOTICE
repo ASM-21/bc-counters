@@ -1,4 +1,4 @@
-bc-template
+bc-counters
 Copyright 2026 Andrew Morrissey
 
 Licensed under the Apache License, Version 2.0. The full licence text is in
@@ -36,4 +36,11 @@ status ("unverified" is a valid status).
 
 | Source | What this repo uses | Pinned commit or version | Licence | Licence status |
 |---|---|---|---|---|
-| none | The template contains no game data and reads no upstream game source. Each tool repo lists its sources here. | n/a | n/a | n/a |
+| bc-dataset (suite sibling, https://github.com/ASM-21/bc-dataset) | A small subset of its en 14.7.0 tables, copied byte for byte into fixtures/bc-dataset-en-14.7.0-subset/; site/data/ is built from it | commit 04eb5bc61291dfd484d713c318f0d61fb42ffafa (dev-only release zip, not published) | Apache-2.0 | suite rule (CLAUDE.md section 1) |
+| BCData by fieryhenry (GitHub copy, https://github.com/fieryhenry/BCData) | The raw game files bc-dataset read; nothing read directly here | ce139aac2d644ecca895e90fc1151f8f1729ae74 | none found | unverified (no licence file found by bc-dataset or in this repo's Stage 1) |
+| bc-checklist (suite sibling, https://github.com/ASM-21/bc-checklist) | schemas/owned.schema.json, copied byte for byte | commit 740a2469086475281e3e04965e71dfbc49eed87c | Apache-2.0 | suite rule |
+| Battle Cats Ultimate (BCU_java_util_common) | Read for understanding only (lineup size, restriction fields); no code copied | 8920447e73bea56289a2da5a2a9294e24ff08c67 | none found | unverified |
+| battlecatsinfo (battlecatsinfo/battlecatsinfo.github.io) | Read for understanding only (restriction display, enemy columns); no code copied | 4baf8c1b468230a14f9350d646f60d888e3fe75d | MIT | single-source (its LICENSE file, read in Stage 1) |
+| The Battle Cats Wiki (Miraheze) | Links only; no text copied | n/a | CC BY-SA 4.0 (wiki siteinfo, read 2026-10-23 through Andrew's browser) | single-source |
+
+Game data in the fixture is the property of PONOS. Facts only: no sprites, icons, audio or in-game text beyond names.

@@ -7,7 +7,7 @@
 PY ?= uv run --frozen python
 
 .PHONY: help verify lint test schemas dictionary dictionary-check claims claims-check \
-	examples site-check social-preview social-check ship-check
+	examples site-check social-preview social-check ship-check golden site-data
 
 help:
 	@echo "make verify          lint, tests, schemas, data dictionary, claims, examples, site, preview"
@@ -18,6 +18,8 @@ help:
 	@echo "make dictionary      regenerate docs/DATA_DICTIONARY.md"
 	@echo "make social-preview  regenerate .github/social-preview.png"
 	@echo "make ship-check      final gate before shipping (fails on the untouched template)"
+	@echo "make golden          run the golden cases in tests/golden/ (also run by make test)"
+	@echo "make site-data       rebuild site/data/ from the fixture (BC_DATASET=path for another)"
 
 verify: lint test schemas dictionary-check claims-check examples site-check social-check
 	@echo "verify: all checks passed"
@@ -65,3 +67,10 @@ social-check:
 
 ship-check:
 	$(PY) tools/ship_check.py
+
+golden:
+	$(PY) tools/golden.py --verbose
+
+BC_DATASET ?= fixtures/bc-dataset-en-14.7.0-subset
+site-data:
+	$(PY) tools/build_site_data.py --dataset $(BC_DATASET)
