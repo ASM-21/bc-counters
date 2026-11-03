@@ -138,6 +138,21 @@ def accuracy_count(status: str) -> str:
     return str(sum(1 for s in statuses if re.sub(r"\\", "", s) == status))
 
 
+def biggest_threat():
+    """The example stage's enemy with the largest threat share (docs/LIMITATIONS.md)."""
+    values, _, _ = weights.load()
+    b = bundle()
+    stage = b.stages[STAGE]
+    shares = model.threat_shares(stage, b.enemies, values)
+    i = max(range(len(shares)), key=lambda k: (shares[k], -k))
+    return b.enemies[stage["spawns"][i]["enemy_id"]], stage["spawns"][i]
+
+
+def biggest_threat_minutes() -> str:
+    frames = biggest_threat()[1]["earliest_spawn_frames"]
+    return str(frames // (model.FRAMES_PER_SECOND * 60))
+
+
 def summon_count() -> str:
     doc = load_yaml((ROOT / "config" / "summon_units.yml").read_text(encoding="utf-8"))
     return str(len(doc["regions"]["en"]["unit_ids"]))
@@ -170,6 +185,8 @@ CLAIMS = {
     "accuracy-verified": lambda: accuracy_count("verified-in-game"),
     "accuracy-modeled": lambda: accuracy_count("modeled"),
     "summon-count": summon_count,
+    "example-biggest-threat": lambda: biggest_threat()[0]["enemy_name"],
+    "example-biggest-threat-minutes": biggest_threat_minutes,
     "golden-schema-json": lambda: json.dumps(sorted(load_yaml(
         (ROOT / "schemas" / "golden_case.schema.json").read_text())["properties"]["fact"][
         "enum"])),

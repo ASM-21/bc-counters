@@ -65,3 +65,6 @@ Breaking changes to outputs or schemas happen only in major versions.
 - Stage 3 audit: NOTICE names bc-dataset 5b30c99, the commit the fixture and
   site/data come from; the README's family and level-tier numbers are claim
   markers.
+- Stage 3 audit: docs/LIMITATIONS.md has a protected caveat that threat
+  shares ignore when an enemy first appears, and that stages dominated by
+  traits whose counters are not scored are still ranked.

@@ -19,6 +19,8 @@ What bc-counters does not model, in plain words. Every result also lists these u
 
 - No ranking (a warning instead) for stages with an alien or starred enemy, a time limit, more than one crown, or a cost rule (the cost a unit has in battle is unknown).
 - For 9 of the 18 stage families bc-dataset cannot link stages to the game's map numbers, so their restrictions and crowns are not checked; those stages are ranked with a warning.
+<!-- caveat:threat-timing -->Threat shares ignore when an enemy first appears. An enemy that spawns only after many minutes counts as much as one there from the start; on <!-- claim:example-stage -->Rich Cat (Easy) (RS-000-00)<!-- /claim -->, <!-- claim:example-biggest-threat -->Ms. Sign<!-- /claim --> first appears after <!-- claim:example-biggest-threat-minutes -->15<!-- /claim --> minutes yet is most of the threat, which is why the README example leans on cats strong against traitless enemies. Stages whose threat is mostly witch, eva, colossus, behemoth or sage enemies are still ranked, with a warning, although the abilities that counter them are not scored. Read those rankings with care.
+
 - The deploy limit (most cats on the field at once) is shown, not modeled. Boss guards and score stages are not read. Main chapter stages are not in the data.
 
 ## Units that are left out
