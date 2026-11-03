@@ -53,3 +53,14 @@ def test_synthetic_release_names_say_synthetic(tmp_path):
     assert data.enemy_name(0).startswith("SYNTHETIC")
     assert data.unit_name(0, 0).startswith("SYNTHETIC")
     assert data.source["source_name"] == "SYNTHETIC"
+
+
+def test_vendored_bc_calc_wheel_matches_provenance_and_lock():
+    folder = ROOT / "vendor" / "bc-calc"
+    prov = json.loads((folder / "PROVENANCE.json").read_text(encoding="utf-8"))
+    wheel = (folder / prov["file"]).read_bytes()
+    assert hashlib.sha256(wheel).hexdigest() == prov["sha256"]
+    assert f'hash = "sha256:{prov["sha256"]}"' in (ROOT / "uv.lock").read_text()
+    assert prov["tag"] == "v0.1.0"
+    import bc_calc.query
+    assert "site-packages" in bc_calc.query.__file__ or ".venv" in bc_calc.query.__file__

@@ -29,8 +29,8 @@ def _fixture_prov() -> dict:
     return json.loads((FIXTURE / "PROVENANCE.json").read_text(encoding="utf-8"))
 
 
-def _site(name: str) -> dict:
-    return json.loads((ROOT / "site" / "data" / "en" / name).read_text(encoding="utf-8"))
+def _site(name: str, region: str = "en") -> dict:
+    return json.loads((ROOT / "site" / "data" / region / name).read_text(encoding="utf-8"))
 
 
 CLAIMS = {
@@ -46,7 +46,10 @@ CLAIMS = {
     "benchmark-stage-count": lambda: str(len(load_yaml(
         (ROOT / "benchmarks" / "known_stages.yml").read_text(encoding="utf-8"))["stages"])),
     "lineup-slot-count": lambda: str(lineup_slots()),
-    "threat-profile-count": lambda: str(len(_site("threat_profiles.json")["profiles"])),
-    "unit-profile-count": lambda: str(len(_site("unit_profiles.json")["profiles"])),
+    "site-stage-count": lambda: str(len(_site("stage_index.json")["stages"])),
+    "site-rankable-count": lambda: str(sum(s["rankable"]
+                                           for s in _site("stage_index.json")["stages"])),
+    "site-form-count": lambda: str(len(_site("units.json")["units"])),
+    "site-scored-count": lambda: str(sum(u["scored"] for u in _site("units.json")["units"])),
     "schema-count": lambda: str(len(list((ROOT / "schemas").glob("*.schema.json")))),
 }

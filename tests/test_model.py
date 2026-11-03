@@ -1,0 +1,295 @@
+"""The ranking model: SYNTHETIC known-answer tests, property tests and edge cases.
+
+Spec section 8 (known answers by construction; properties) and section 9 (edge
+cases). Every stage and unit here is SYNTHETIC (tests/synthetic.py): it tests the
+model's logic, not game facts. Numbers come from bc-calc on that synthetic data.
+"""
+
+import json
+import random
+from pathlib import Path
+
+import pytest
+
+from bc_counters import owned, service, weights
+from bc_counters.errors import InputError
+from tests.synthetic import random_owned, write_release
+
+ROOT = Path(__file__).resolve().parent.parent
+FIXTURE = ROOT / "fixtures" / "bc-dataset-en-14.7.0-subset"
+SETTINGS = {"wallet_level": 5, "default_level_tier": "lv30"}
+W, _, _ = weights.load()
+STAGE = "SYN-000-00"
+
+
+def release(tmp_path, enemies, forms, abilities=(), name="rel", **kw):
+    spawns = [{"stage_id": STAGE, "enemy_id": e["enemy_id"], "spawn_count": 2}
+              for e in enemies]
+    stages = kw.pop("stages", [{"stage_id": STAGE}])
+    write_release(tmp_path / name, stages=stages, spawns=kw.pop("spawns", spawns),
+                  enemies=enemies, forms=forms, abilities=list(abilities), **kw)
+    return service.from_dataset(tmp_path / name)
+
+
+def rank(bundle, owned_list=None, stage=STAGE, settings=SETTINGS, w=W):
+    owned_list = service.all_forms(bundle) if owned_list is None else owned_list
+    return service.rank_stage(bundle, stage, owned_list, settings, w)
+
+
+def first_ids(result):
+    return [(s["unit_id"], s["form"]) for s in result["lineups"][0]["slots"]]
+
+
+def slot_score_order(bundle, ids):
+    """Rank by putting each form alone in an owned list (one-slot lineups)."""
+    return {i: rank(bundle, [{"unit_id": i[0], "form": i[1]}])["lineups"][0]["score"]
+            for i in ids}
+
+
+# Known answers by construction (spec section 8) --------------------------------------
+
+def test_trait_counter_beats_equal_cat_on_one_trait_stage(tmp_path):
+    b = release(tmp_path, [{"enemy_id": 0, "traits": ["red"]},
+                           {"enemy_id": 1, "traits": ["red"]}],
+                [{"unit_id": 0, "form": 0}, {"unit_id": 1, "form": 0, "targets_red": True}],
+                [{"unit_id": 1, "form": 0, "ability": "strong_against"}])
+    scores = slot_score_order(b, [(0, 0), (1, 0)])
+    assert scores[(1, 0)] > scores[(0, 0)]
+    assert first_ids(rank(b))[0] == (1, 0)
+
+
+def test_long_range_enemies_penalize_short_range_cats(tmp_path):
+    b = release(tmp_path, [{"enemy_id": 0, "traits": [], "range": 500}],
+                [{"unit_id": 0, "form": 0, "range": 300},
+                 {"unit_id": 1, "form": 0, "range": 600}])
+    scores = slot_score_order(b, [(0, 0), (1, 0)])
+    assert scores[(1, 0)] > scores[(0, 0)]
+
+
+def test_immunity_removes_crowd_control_credit(tmp_path):
+    forms = [{"unit_id": 0, "form": 0}, {"unit_id": 1, "form": 0}]
+    freeze = [{"unit_id": 1, "form": 0, "ability": "freeze", "chance_pct": 100}]
+    immune = release(tmp_path, [{"enemy_id": 0, "traits": [],
+                                 "abilities": ["freeze_immune"]}], forms, freeze, name="a")
+    s = slot_score_order(immune, [(0, 0), (1, 0)])
+    assert s[(1, 0)] == s[(0, 0)]
+    open_ = release(tmp_path, [{"enemy_id": 0, "traits": []}], forms, freeze, name="b")
+    s = slot_score_order(open_, [(0, 0), (1, 0)])
+    assert s[(1, 0)] > s[(0, 0)]
+
+
+def test_crowd_control_credit_scales_with_chance(tmp_path):
+    forms = [{"unit_id": 0, "form": 0}, {"unit_id": 1, "form": 0}]
+    abil = [{"unit_id": 0, "form": 0, "ability": "slow", "chance_pct": 20},
+            {"unit_id": 1, "form": 0, "ability": "slow", "chance_pct": 80}]
+    b = release(tmp_path, [{"enemy_id": 0, "traits": []}], forms, abil)
+    s = slot_score_order(b, [(0, 0), (1, 0)])
+    assert s[(1, 0)] > s[(0, 0)]
+
+
+# Properties ------------------------------------------------------------------------------
+
+@pytest.fixture(scope="module")
+def real():
+    return service.from_dataset(FIXTURE)
+
+
+RANKABLE = ["EX-029-01", "RS-000-00", "RS-130-00", "RC-081-01", "RA-021-00", "L-000-00",
+            "EX-051-00", "RC-004-00", "L-000-22"]
+
+
+def scored_pool(bundle):
+    return [k for k, u in sorted(bundle.units.items()) if u["scored"]]
+
+
+@pytest.mark.parametrize("seed", range(40))
+def test_adding_an_owned_unit_never_lowers_the_best_score(real, seed):
+    rng = random.Random(seed)  # noqa: S311 (test data)
+    stage = RANKABLE[seed % len(RANKABLE)]
+    pool = scored_pool(real)
+    doc = random_owned(seed, pool, rng.randint(1, 12))
+    base = rank(real, doc["units"], stage)
+    extra = [k for k in pool if {"unit_id": k[0], "form": k[1]} not in doc["units"]]
+    add = rng.choice(extra)
+    more = sorted(doc["units"] + [{"unit_id": add[0], "form": add[1]}],
+                  key=lambda o: (o["unit_id"], o["form"]))
+    bigger = rank(real, more, stage)
+    best = base["lineups"][0]["score"] if base["lineups"] else 0.0
+    assert (bigger["lineups"][0]["score"] if bigger["lineups"] else 0.0) >= best
+
+
+@pytest.mark.parametrize("stage", RANKABLE)
+def test_results_are_deterministic_and_order_free(real, stage):
+    owned_list = service.all_forms(real)
+    first = json.dumps(rank(real, owned_list, stage), sort_keys=True)
+    assert first == json.dumps(rank(real, owned_list, stage), sort_keys=True)
+    shuffled = owned_list[:]
+    random.Random(1).shuffle(shuffled)  # noqa: S311 (test data)
+    assert first == json.dumps(rank(real, shuffled, stage), sort_keys=True)
+
+
+@pytest.mark.parametrize("stage", ["RS-130-00", "RC-081-01"])
+def test_restrictions_are_never_violated(real, stage):
+    r = rank(real, None, stage)
+    rules = r["restrictions"]
+    assert rules["rule_count"] >= 1
+    for lineup in r["lineups"]:
+        for s in lineup["slots"]:
+            unit = real.units[(s["unit_id"], s["form"])]
+            if rules["rarity_mask"] is not None:
+                assert (rules["rarity_mask"] >> unit["rarity_code"]) & 1
+            for g in rules["unit_groups"]:
+                inside = s["unit_id"] in g["unit_ids"]
+                assert inside if g["list_type"] == "allow" else not inside
+    assert r["owned"]["forms_excluded"]
+
+
+def test_one_form_per_unit_and_ten_slots(real):
+    for stage in RANKABLE:
+        for lineup in rank(real, None, stage)["lineups"]:
+            ids = [s["unit_id"] for s in lineup["slots"]]
+            assert len(ids) == len(set(ids)) and len(ids) <= 10
+
+
+def test_first_row_only_limits_to_five(tmp_path):
+    forms = [{"unit_id": u, "form": 0} for u in range(8)]
+    b = release(tmp_path, [{"enemy_id": 0, "traits": []}], forms,
+                restrictions=[{"stage_id": STAGE, "first_row_only": True,
+                               "applies_to_whole_map": True}])
+    slots = rank(b, w=dict(W, max_same_role=10))["lineups"][0]["slots"]
+    assert len(slots) == 5 and {s["row"] for s in slots} == {1}
+
+
+def test_role_cap_limits_identical_cats(tmp_path):
+    forms = [{"unit_id": u, "form": 0} for u in range(8)]
+    b = release(tmp_path, [{"enemy_id": 0, "traits": []}], forms)
+    assert len(rank(b)["lineups"][0]["slots"]) == W["max_same_role"]
+    assert len(rank(b, w=dict(W, max_same_role=10))["lineups"][0]["slots"]) == 8
+
+
+def test_allow_group_keeps_only_listed_units(tmp_path):
+    forms = [{"unit_id": u, "form": 0} for u in range(4)]
+    b = release(tmp_path, [{"enemy_id": 0, "traits": []}], forms,
+                restrictions=[{"stage_id": STAGE, "unit_group_id": 7,
+                               "applies_to_whole_map": True}],
+                groups={7: ("allow", [1, 3])})
+    r = rank(b)
+    assert sorted(first_ids(r)) == [(1, 0), (3, 0)]
+    assert {e["unit_id"] for e in r["owned"]["forms_excluded"]} == {0, 2}
+
+
+# Edge cases (spec section 9) -------------------------------------------------------------
+
+def test_owned_set_smaller_than_lineup(real):
+    r = rank(real, [{"unit_id": 0, "form": 2}], "EX-029-01")
+    assert len(r["lineups"]) == 1 and len(r["lineups"][0]["slots"]) == 1
+    assert any("slots could be filled" in w for w in r["lineups"][0]["weak_points"])
+
+
+def test_empty_owned_set_is_ranked_with_no_lineup(real):
+    r = rank(real, [], "EX-029-01")
+    assert r["ranked"] and r["lineups"] == []
+
+
+def test_ties_break_by_unit_id(tmp_path):
+    forms = [{"unit_id": u, "form": 0} for u in (5, 3, 9)]
+    b = release(tmp_path, [{"enemy_id": 0, "traits": []}], forms)
+    assert first_ids(rank(b))[0] == (3, 0)
+
+
+def test_enemies_immune_to_everything_offered(tmp_path):
+    forms = [{"unit_id": 0, "form": 0}]
+    b = release(tmp_path, [{"enemy_id": 0, "traits": [],
+                            "abilities": ["freeze_immune", "slow_immune",
+                                          "knockback_immune"]}], forms,
+                [{"unit_id": 0, "form": 0, "ability": "freeze", "chance_pct": 100}])
+    slot = rank(b)["lineups"][0]["slots"][0]
+    assert "crowd control" not in slot["roles"]
+    cc = [x for x in slot["reasons"] if x["template_id"] == "crowd_control"][0]
+    assert "0% of the threat" in cc["text"]
+
+
+def test_units_with_no_abilities_still_rank(real):
+    r = rank(real, [{"unit_id": 1, "form": 0}, {"unit_id": 4, "form": 0}], "RS-000-00")
+    assert len(r["lineups"][0]["slots"]) == 2
+
+
+def test_only_one_form_of_a_unit_owned(real):
+    r = rank(real, [{"unit_id": 2, "form": 1}], "EX-029-01")
+    assert first_ids(r) == [(2, 1)]
+
+
+def test_not_scored_forms_are_listed_with_ability_names(real):
+    r = rank(real, [{"unit_id": 59, "form": 2}, {"unit_id": 0, "form": 0}], "EX-029-01")
+    assert r["not_scored"] == [{"unit_id": 59, "form": 2,
+                                "unit_name": real.units[(59, 2)]["unit_name"],
+                                "abilities": ["wave"]}]
+    assert first_ids(r) == [(0, 0)]
+
+
+@pytest.mark.parametrize("stage,code", [("RR-000-00", "timed_stage"),
+                                        ("EX-031-00", "alien_enemy"),
+                                        ("EX-036-01", "starred_enemy"),
+                                        ("RN-000-00", "multi_crown"),
+                                        ("RC-086-02", "cost_restriction")])
+def test_blocking_warnings_replace_the_ranking(real, stage, code):
+    r = rank(real, None, stage)
+    assert not r["ranked"] and r["lineups"] == []
+    assert any(w["code"] == code and w["blocks_ranking"] for w in r["warnings"])
+    assert r["not_modeled"]
+
+
+def test_unlinked_family_warns_but_ranks(real):
+    r = rank(real, None, "L-000-00")
+    assert r["ranked"] and r["restrictions"] is None
+    w = [x for x in r["warnings"] if x["code"] == "restrictions_crowns_unchecked"][0]
+    assert not w["blocks_ranking"] and "not checked" in w["message"]
+
+
+def test_level_override_above_cap_is_an_error(real):
+    owned_list = [{"unit_id": 0, "form": 0}]
+    with pytest.raises(InputError, match="above its cap"):
+        service.apply_level_overrides(real, owned_list, {0: 999})
+    ok = service.apply_level_overrides(real, owned_list, {0: 15})
+    assert rank(real, ok, "RS-000-00")["lineups"][0]["slots"][0]["level_tier"] == "lv10"
+
+
+def test_owned_level_above_cap_is_reported_not_clamped(real):
+    r = rank(real, [{"unit_id": 0, "form": 0, "level": 500, "plus_level": 0}], "RS-000-00")
+    assert any(w["code"] == "level_above_cap" for w in r["warnings"])
+
+
+def test_missing_forms_are_listed(real):
+    r = rank(real, [{"unit_id": 9999, "form": 0}], "RS-000-00")
+    assert r["owned"]["forms_missing_from_data"] == [{"unit_id": 9999, "form": 0}]
+
+
+def test_missing_column_is_refused(tmp_path):
+    b_path = tmp_path / "rel"
+    write_release(b_path, stages=[{"stage_id": STAGE}],
+                  spawns=[{"stage_id": STAGE, "enemy_id": 0}],
+                  enemies=[{"enemy_id": 0, "traits": []}], forms=[{"unit_id": 0, "form": 0}])
+    path = b_path / "csv" / "stage_restrictions.csv"
+    path.write_text(path.read_text().replace("rarity_mask", "rarity_x"), encoding="utf-8")
+    with pytest.raises(Exception, match="lacks column"):
+        service.from_dataset(b_path)
+
+
+def test_regional_data_stays_separate(tmp_path):
+    en = release(tmp_path, [{"enemy_id": 0, "traits": ["red"]}],
+                 [{"unit_id": 0, "form": 0}], name="en")
+    jp = release(tmp_path, [{"enemy_id": 0, "traits": ["black"]}],
+                 [{"unit_id": 0, "form": 0}], name="jp", region="jp")
+    assert rank(en)["region"] == "en" and rank(jp)["region"] == "jp"
+    assert rank(en)["lineups"][0]["coverage"][0]["trait"] == "red"
+    assert rank(jp)["lineups"][0]["coverage"][0]["trait"] == "black"
+
+
+def test_cli_refuses_owned_for_another_region(tmp_path):
+    doc = {"schema_version": "1.0.0", "region": "jp", "game_version": "15.6.0",
+           "units": [{"unit_id": 0, "form": 0}]}
+    path = tmp_path / "owned.json"
+    path.write_text(json.dumps(doc))
+    from bc_counters.cli import main
+    assert main(["stage", "RS-000-00", "--owned", str(path), "--dataset", str(FIXTURE)]) == 3
+    assert owned.load(path).region == "jp"

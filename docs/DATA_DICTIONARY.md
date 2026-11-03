@@ -12,7 +12,7 @@ benchmarks/known_stages.yml: human-curated stages with wiki-recommended units. T
 
 | Field | Type | Required | Nullable | Unit | Description | Example |
 |---|---|---|---|---|---|---|
-| `schema_version` | string | yes | no | none | Version of this file's schema, SemVer. The schema's default is the current version. | `"0.1.0"` |
+| `schema_version` | string | yes | no | none | Version of this file's schema, SemVer. The schema's default is the current version. | `"0.2.0"` |
 | `stages` | array | yes | no | none | The curated stages. | `[]` |
 | `stages[].checked_by` | string | yes | no | none | GitHub user name of the person who filled the entry. | `"ASM-21"` |
 | `stages[].checked_on` | string | yes | no | none | Date, YYYY-MM-DD. | `"2026-11-02"` |
@@ -25,6 +25,49 @@ benchmarks/known_stages.yml: human-curated stages with wiki-recommended units. T
 | `stages[].stage_id` | string | yes | no | none | Stage ID as bc-dataset builds it: <family>-<map>-<stage> from the raw file name (suite contract). | `"RS-000-00"` |
 | `stages[].wiki_url` | string | yes | no | none | Permanent revision link (index.php with oldid). Only the link and unit IDs are stored, never wiki text. | `"https://battlecats.miraheze.org/w/index.php?title=X&oldi...` |
 | `top_k` | integer | yes | no | none | How many top-ranked forms are compared with the recommendation. | `10` |
+
+## Enemies
+
+File: `schemas/enemies.schema.json`
+
+site/data/<region>/enemies.json: base data of every enemy. basis: source.
+
+| Field | Type | Required | Nullable | Unit | Description | Example |
+|---|---|---|---|---|---|---|
+| `enemies` | array | yes | no | none | Every enemy, sorted by enemy_id. | `[]` |
+| `enemies[].abilities` | array | yes | no | none | Ability keys (bc-dataset enemy_abilities). | `["freeze_immune"]` |
+| `enemies[].enemy_id` | integer | yes | no | none | Enemy ID. | `2` |
+| `enemies[].enemy_name` | string or null | yes | yes | none | Display name, or null. | `"Those Guys"` |
+| `enemies[].hp_base` | integer | yes | no | none | Hit points at 100% magnification. | `200` |
+| `enemies[].knockbacks` | integer | yes | no | none | Knockbacks while losing its hit points. | `1` |
+| `enemies[].range` | integer | yes | no | none | Standing range. | `110` |
+| `enemies[].speed` | integer | yes | no | none | Movement speed as stored. | `10` |
+| `enemies[].star_code` | integer | yes | no | none | Star treasure multiplier code (bc-dataset enemies.star_code; 0 none). | `0` |
+| `enemies[].traits` | array | yes | no | none | Traits (bc-dataset enemies.trait_*). | `["red", "floating"]` |
+| `game_version` | string | yes | no | none | Game version of the data, as bc-dataset writes it (suite contract); compare as integer tuples. | `"14.7.0"` |
+| `generated_by` | ref #/$defs/generated_by | yes | no | none | Which tool and version wrote the file. | `{"tool": "bc-counters", "version": "0.1.0"}` |
+| `inputs` | ref #/$defs/inputs | yes | no | none | Provenance of the inputs. | `{"bc_calc": null}` |
+| `region` | string | yes | no | none | Region code (suite contract): en, jp, kr or tw. | `"en"` |
+| `schema_version` | string | yes | no | none | Version of this file's schema, SemVer. The schema's default is the current version. | `"0.2.0"` |
+| `$defs.generated_by.tool` | string | yes | no | none | Tool name; always bc-counters. | `"bc-counters"` |
+| `$defs.generated_by.version` | string | yes | no | none | bc-counters version, SemVer. | `"0.1.0"` |
+| `$defs.inputs.bc_calc` | object or null | yes | yes | none | The bc-calc release used, or null when no number in the file came from bc-calc. | `null` |
+| `$defs.inputs.bc_calc.tag` | string or null | yes | yes | none | bc-calc git tag pinned by bc-counters. | `"v0.1.0"` |
+| `$defs.inputs.bc_calc.version` | string | yes | no | none | bc-calc version. | `"0.1.0"` |
+| `$defs.inputs.bc_dataset` | object | yes | no | none | The bc-dataset tables the file was built from (CLAUDE.md A2). | `{"dataset_repo": "https://github.com/ASM-21/bc-dataset", ...` |
+| `$defs.inputs.bc_dataset.dataset_commit` | string or null | yes | yes | none | bc-dataset commit that built the tables, when known; null otherwise. | `"04eb5bc61291dfd484d713c318f0d61fb42ffafa"` |
+| `$defs.inputs.bc_dataset.dataset_repo` | string | yes | no | none | bc-dataset's repository. | `"https://github.com/ASM-21/bc-dataset"` |
+| `$defs.inputs.bc_dataset.dataset_tag` | string or null | yes | yes | none | bc-dataset release tag, or null for an unpublished snapshot. | `null` |
+| `$defs.inputs.bc_dataset.game_version` | string | yes | no | none | Game version of the data, as bc-dataset writes it (suite contract); compare as integer tuples. | `"14.7.0"` |
+| `$defs.inputs.bc_dataset.origin` | string | yes | no | none | File or folder name the tables were read from. | `"bc-dataset-en-14.7.0-subset"` |
+| `$defs.inputs.bc_dataset.partial` | boolean | yes | no | none | True when at least one table holds only some of the release's rows (a fixture subset). Results from partial inputs say so. | `true` |
+| `$defs.inputs.bc_dataset.region` | string | yes | no | none | Region code (suite contract): en, jp, kr or tw. | `"en"` |
+| `$defs.inputs.bc_dataset.retrieved_utc` | string | yes | no | none | When bc-dataset fetched the upstream data, ISO 8601 UTC. | `"2026-10-31T17:49:37Z"` |
+| `$defs.inputs.bc_dataset.source_commit` | string | yes | no | none | Upstream commit bc-dataset read. | `"ce139aac2d644ecca895e90fc1151f8f1729ae74"` |
+| `$defs.inputs.bc_dataset.source_name` | string | yes | no | none | Upstream data source bc-dataset read, as its _versions table names it. | `"BCData (fieryhenry), GitHub copy"` |
+| `$defs.inputs.bc_dataset.source_repo` | string | yes | no | none | Upstream repository bc-dataset read. | `"https://github.com/fieryhenry/BCData"` |
+| `$defs.inputs.bc_dataset.table_schema_version` | string | yes | no | none | bc-dataset's table schema version. | `"1.2.0"` |
+| `$defs.inputs.bc_dataset.tables_sha256` | object | yes | no | none | Table name to the SHA-256 of the CSV file actually read. | `{"stages": "000000000000000000000000000000000000000000000...` |
 
 ## Fixture provenance (bc-dataset subset)
 
@@ -46,7 +89,7 @@ fixtures/<name>/PROVENANCE.json: where a small real fixture was cut from, which 
 | `release_zip.bytes` | integer | yes | no | bytes | Size. | `41567044` |
 | `release_zip.name` | string | yes | no | none | File name. | `"bc-dataset-en-14.7.0.zip"` |
 | `release_zip.sha256` | string | yes | no | none | SHA-256 of the zip. | `"00000000000000000000000000000000000000000000000000000000...` |
-| `schema_version` | string | yes | no | none | Version of this file's schema, SemVer. The schema's default is the current version. | `"0.1.0"` |
+| `schema_version` | string | yes | no | none | Version of this file's schema, SemVer. The schema's default is the current version. | `"0.2.0"` |
 | `selection` | object | yes | no | none | Which rows were kept. | `{"stage_ids": ["RS-000-00"], "unit_ids": [0]}` |
 | `selection.rule` | string | yes | no | none | The rule in plain words. | `"Enemies spawned by the kept stages; names of kept rows."` |
 | `selection.stage_ids` | array | yes | no | none | Stages kept, with all their spawn lines. | `["RS-000-00"]` |
@@ -79,71 +122,81 @@ tests/golden/*.yml: one human observation, in the game or on a wiki revision, th
 | `observed_by` | string | yes | no | none | GitHub user name of the person, or 'maintainer'. | `"ASM-21"` |
 | `observed_on` | string | yes | no | none | Date of the check, YYYY-MM-DD. | `"2026-11-02"` |
 | `region` | string | yes | no | none | Region of the game or wiki page checked. | `"en"` |
-| `schema_version` | string | yes | no | none | Version of this file's schema, SemVer. The schema's default is the current version. | `"0.1.0"` |
+| `schema_version` | string | yes | no | none | Version of this file's schema, SemVer. The schema's default is the current version. | `"0.2.0"` |
 
 ## Lineup result
 
 File: `schemas/lineup_result.schema.json`
 
-What the CLI prints with --json and the site shows: up to three ranked lineups for one stage and one owned set, with reasons, coverage, weak points and what is not modeled. basis: modeled; status: heuristic.
+What `bc-counters stage --json` prints and the site shows: up to three ranked lineups for one stage and one owned set. basis: modeled; status: heuristic.
 
 | Field | Type | Required | Nullable | Unit | Description | Example |
 |---|---|---|---|---|---|---|
-| `basis` | string | yes | no | none | Always modeled: the ranking is a heuristic. | `"modeled"` |
+| `basis` | string | yes | no | none | Always modeled. | `"modeled"` |
 | `disclaimer` | string | yes | no | none | Shown on every result (spec section 6). | `"Suggestions, not guarantees. This does not simulate the ...` |
 | `game_version` | string | yes | no | none | Game version of the data, as bc-dataset writes it (suite contract); compare as integer tuples. | `"14.7.0"` |
-| `generated_by` | ref #/$defs/generated_by | yes | no | none | Which tool and version wrote the result. | `{"tool": "bc-counters"}` |
+| `generated_by` | ref #/$defs/generated_by | yes | no | none | Which tool and version. | `{"tool": "bc-counters"}` |
 | `inputs` | ref #/$defs/inputs | yes | no | none | Provenance of the inputs. | `{"bc_calc": null}` |
-| `lineups` | array | yes | no | none | Up to three ranked lineups (spec section 1). | `[]` |
-| `lineups[].coverage` | array | yes | no | none | Coverage table against the stage's trait groups. | `[]` |
-| `lineups[].coverage[].covered_by` | array | yes | no | none | Slots whose forms counter the trait. | `[]` |
+| `lineups` | array | yes | no | none | Up to three ranked lineups. | `[]` |
+| `lineups[].coverage` | array | yes | no | none | Coverage of the stage's trait groups. | `[]` |
+| `lineups[].coverage[].covered_by` | array | yes | no | none | Forms with a damage or defense bonus against it. | `[]` |
 | `lineups[].coverage[].covered_by[].form` | integer | yes | no | none | Form index as bc-dataset numbers forms: 0 normal, 1 evolved, 2 true, 3 ultra (suite contract). | `0` |
 | `lineups[].coverage[].covered_by[].unit_id` | integer | yes | no | none | Unit ID as bc-dataset assigns it (suite contract); 0 is the Cat. | `0` |
-| `lineups[].coverage[].modeled` | boolean | yes | no | none | False when the trait's counters are not modeled. | `true` |
-| `lineups[].coverage[].share_pct` | number | yes | no | pct | Share of the stage's threat (threat profile). | `50.0` |
+| `lineups[].coverage[].modeled` | boolean | yes | no | none | False for traits whose counters are not modeled. | `true` |
+| `lineups[].coverage[].share_pct` | number | yes | no | pct | Share of the threat (modeled weights). | `50.0` |
 | `lineups[].coverage[].trait` | string | yes | no | none | The trait. | `"red"` |
 | `lineups[].rank` | integer | yes | no | none | Rank, 1 is best. | `1` |
-| `lineups[].score` | number | yes | no | none | Coverage objective value (docs/HOW_IT_WORKS.md, M2). basis: modeled. | `0.5` |
-| `lineups[].sensitivity` | array | yes | no | none | Single swaps that would change the ranking. | `[]` |
-| `lineups[].sensitivity[].new_rank` | integer or null | yes | yes | none | Rank of the changed lineup, or null when it falls out of the top three. | `2` |
-| `lineups[].sensitivity[].note` | string | yes | no | none | Plain explanation. | `"Swapping changes rank 1 to rank 2."` |
+| `lineups[].score` | number | yes | no | none | Lineup value (docs/HOW_IT_WORKS.md). basis: modeled. | `2.5` |
+| `lineups[].sensitivity` | array | yes | no | none | Best single swaps (rank 1 only). | `[]` |
+| `lineups[].sensitivity[].new_rank` | integer or null | yes | yes | none | Rank the changed lineup would take, or null below the top three. | `2` |
+| `lineups[].sensitivity[].note` | string | yes | no | none | Plain explanation. | `"Score 2.1 becomes 1.9."` |
+| `lineups[].sensitivity[].score` | number | yes | no | none | Score of the changed lineup. | `1.5` |
 | `lineups[].sensitivity[].swap_in` | ref #/$defs/unit | yes | no | none | Owned form put in. | `{"form": 0, "unit_id": 1}` |
 | `lineups[].sensitivity[].swap_out` | ref #/$defs/unit | yes | no | none | Form taken out. | `{"form": 0, "unit_id": 0}` |
-| `lineups[].slots` | array | yes | no | none | The slots, at most the lineup size. | `[]` |
+| `lineups[].slots` | array | yes | no | none | The slots. | `[]` |
 | `lineups[].slots[].form` | integer | yes | no | none | Form index as bc-dataset numbers forms: 0 normal, 1 evolved, 2 true, 3 ultra (suite contract). | `0` |
+| `lineups[].slots[].level_tier` | string | yes | no | none | Tier used. | `"lv30"` |
 | `lineups[].slots[].position` | integer | yes | no | none | Position in the row, 1 to 5. | `1` |
-| `lineups[].slots[].reasons` | array | yes | no | none | Why this form is in the lineup. | `[]` |
-| `lineups[].slots[].reasons[].numbers` | object | yes | no | none | The numbers filled into the template, by name. | `{"multiplier": 1.5}` |
-| `lineups[].slots[].reasons[].template_id` | string | yes | no | none | Template the text was built from (docs/HOW_IT_WORKS.md, M2). | `"anti_trait"` |
-| `lineups[].slots[].reasons[].text` | string | yes | no | none | The reason in plain words. | `"Strong against red: 1.5x damage."` |
-| `lineups[].slots[].roles` | array | yes | no | none | Roles of the form (numeric rules, M2). | `["frontline"]` |
-| `lineups[].slots[].row` | integer | yes | no | none | Lineup row, 1 or 2 (lineup size: 2 rows of 5, single-source, docs/DECISIONS.md D-11). | `1` |
+| `lineups[].slots[].reasons` | array | yes | no | none | Why this form is here. | `[]` |
+| `lineups[].slots[].reasons[].numbers` | object | yes | no | none | The numbers in the text, by name. | `{"hp": 1500}` |
+| `lineups[].slots[].reasons[].template_id` | string | yes | no | none | Template (docs/HOW_IT_WORKS.md). | `"damage"` |
+| `lineups[].slots[].reasons[].text` | string | yes | no | none | The reason in plain words. | `"About 120 damage per attack."` |
+| `lineups[].slots[].roles` | array | yes | no | none | Role labels (numeric rules, docs/HOW_IT_WORKS.md). | `["damage"]` |
+| `lineups[].slots[].row` | integer | yes | no | none | Row, 1 or 2 (2 rows of 5, single-source). | `1` |
 | `lineups[].slots[].unit_id` | integer | yes | no | none | Unit ID as bc-dataset assigns it (suite contract); 0 is the Cat. | `0` |
 | `lineups[].slots[].unit_name` | string or null | yes | yes | none | Display name, or null. | `"Cat"` |
-| `lineups[].weak_points` | array | yes | no | none | Weak points of the lineup, in plain words. | `[]` |
-| `not_modeled` | array | yes | no | none | What the model ignores, shown with every result. | `["Enemy abilities and immunities."]` |
-| `not_scored` | array | yes | no | none | Owned forms that were not scored, with the ability names. | `[]` |
-| `not_scored[].abilities` | array | yes | no | none | Ability names bc-calc does not model. | `["wave"]` |
+| `lineups[].weak_points` | array | yes | no | none | Weak points, in plain words. | `[]` |
+| `not_modeled` | array | yes | no | none | What the model ignores, shown with every result. | `["Combos, talents and orbs."]` |
+| `not_scored` | array | yes | no | none | Owned forms not scored, with the ability names. | `[]` |
+| `not_scored[].abilities` | array | yes | no | none | Ability names behind the refusal (empty when the reason is readings_disagree). | `["wave"]` |
 | `not_scored[].form` | integer | yes | no | none | Form index as bc-dataset numbers forms: 0 normal, 1 evolved, 2 true, 3 ultra (suite contract). | `0` |
 | `not_scored[].unit_id` | integer | yes | no | none | Unit ID as bc-dataset assigns it (suite contract); 0 is the Cat. | `0` |
 | `not_scored[].unit_name` | string or null | yes | yes | none | Display name, or null. | `null` |
-| `owned` | object | yes | no | none | What was done with the owned forms. | `{"forms_given": 2}` |
-| `owned.forms_given` | integer | yes | no | none | Owned forms in the input. | `2` |
-| `owned.forms_missing_from_data` | array | yes | no | none | Owned forms the data version lacks; ignored and listed (docs/DECISIONS.md I-9). | `[]` |
+| `owned` | object | yes | no | none | What happened to the owned forms. | `{"forms_given": 2}` |
+| `owned.forms_excluded` | array | yes | no | none | Forms the stage's rules exclude. | `[]` |
+| `owned.forms_excluded[].form` | integer | yes | no | none | Form index as bc-dataset numbers forms: 0 normal, 1 evolved, 2 true, 3 ultra (suite contract). | `0` |
+| `owned.forms_excluded[].reason` | string | yes | no | none | rarity or unit_group. | `"rarity"` |
+| `owned.forms_excluded[].unit_id` | integer | yes | no | none | Unit ID as bc-dataset assigns it (suite contract); 0 is the Cat. | `0` |
+| `owned.forms_given` | integer | yes | no | none | Owned forms given. | `2` |
+| `owned.forms_missing_from_data` | array | yes | no | none | Forms this data version lacks; ignored (DECISIONS I-9). | `[]` |
 | `owned.forms_missing_from_data[].form` | integer | yes | no | none | Form index as bc-dataset numbers forms: 0 normal, 1 evolved, 2 true, 3 ultra (suite contract). | `0` |
 | `owned.forms_missing_from_data[].unit_id` | integer | yes | no | none | Unit ID as bc-dataset assigns it (suite contract); 0 is the Cat. | `0` |
-| `ranked` | boolean | yes | no | none | False when a warning blocks ranking; lineups is then empty. | `true` |
+| `ranked` | boolean | yes | no | none | False when a warning replaces the ranking. | `true` |
 | `region` | string | yes | no | none | Region code (suite contract): en, jp, kr or tw. | `"en"` |
-| `release_label` | string | yes | no | none | beta until a human has filled and reviewed the benchmark (spec acceptance criterion 9). | `"beta"` |
-| `schema_version` | string | yes | no | none | Version of this file's schema, SemVer. The schema's default is the current version. | `"0.1.0"` |
-| `settings` | object | yes | no | none | Settings the result was computed with. | `{"wallet_level": 1}` |
-| `settings.default_level_tier` | string | yes | no | none | Level tier for forms with no level given. | `"lv30"` |
-| `settings.wallet_level` | integer | yes | no | none | Wallet level the user set; a modeled setting, not a game fact (docs/OPEN_QUESTIONS.md OQ-8). | `1` |
-| `settings.weights_sha256` | string | yes | no | none | SHA-256 of the weights used, so a result can be reproduced. | `"00000000000000000000000000000000000000000000000000000000...` |
+| `release_label` | string | yes | no | none | beta until a human has filled and reviewed the benchmark. | `"beta"` |
+| `restrictions` | ref #/$defs/restrictions | yes | no | none | The stage's lineup rules, or null. | `null` |
+| `schema_version` | string | yes | no | none | Version of this file's schema, SemVer. The schema's default is the current version. | `"0.2.0"` |
+| `settings` | object | yes | no | none | Settings used. | `{"wallet_level": 5}` |
+| `settings.default_level_tier` | string | yes | no | none | Tier for forms with no level given. | `"lv30"` |
+| `settings.wallet_level` | integer | yes | no | none | Wallet setting 1 to 10 (a modeled knob, not a game level; OQ-8). | `5` |
 | `stage_id` | string | yes | no | none | Stage ID as bc-dataset builds it: <family>-<map>-<stage> from the raw file name (suite contract). | `"RS-000-00"` |
 | `stage_name` | string or null | yes | yes | none | Display name, or null. | `"Rich Cat (Easy)"` |
-| `status` | string | yes | no | none | Always heuristic: no ground truth without simulation. | `"heuristic"` |
-| `warnings` | array | yes | no | none | Warnings for this stage and input. | `[]` |
+| `status` | string | yes | no | none | Always heuristic. | `"heuristic"` |
+| `warnings` | array | yes | no | none | Warnings. | `[]` |
+| `warnings[].blocks_ranking` | boolean | yes | no | none | True when it replaces the ranking. | `true` |
+| `warnings[].code` | string | yes | no | none | Warning code. | `"timed_stage"` |
+| `warnings[].message` | string | yes | no | none | Message shown to people. | `"..."` |
+| `weights` | object | yes | no | none | The model constants used, by id (config/weights.yml). | `{"offense": 1.0}` |
 | `$defs.generated_by.tool` | string | yes | no | none | Tool name; always bc-counters. | `"bc-counters"` |
 | `$defs.generated_by.version` | string | yes | no | none | bc-counters version, SemVer. | `"0.1.0"` |
 | `$defs.inputs.bc_calc` | object or null | yes | yes | none | The bc-calc release used, or null when no number in the file came from bc-calc. | `null` |
@@ -163,11 +216,18 @@ What the CLI prints with --json and the site shows: up to three ranked lineups f
 | `$defs.inputs.bc_dataset.source_repo` | string | yes | no | none | Upstream repository bc-dataset read. | `"https://github.com/fieryhenry/BCData"` |
 | `$defs.inputs.bc_dataset.table_schema_version` | string | yes | no | none | bc-dataset's table schema version. | `"1.2.0"` |
 | `$defs.inputs.bc_dataset.tables_sha256` | object | yes | no | none | Table name to the SHA-256 of the CSV file actually read. | `{"stages": "000000000000000000000000000000000000000000000...` |
+| `$defs.restrictions.cost_max` | integer or null | yes | yes | cost | Highest allowed cost in battle; null for none. | `3000` |
+| `$defs.restrictions.cost_min` | integer or null | yes | yes | cost | Lowest allowed cost in battle; null for none. A stage with a cost rule is not ranked. | `null` |
+| `$defs.restrictions.deploy_limit` | integer or null | yes | yes | none | Most cats on the field at once; null for none. Shown, not modeled. | `10` |
+| `$defs.restrictions.first_row_only` | boolean | yes | no | none | Only the first lineup row may be deployed; the lineup then has 5 slots. | `false` |
+| `$defs.restrictions.rarity_mask` | integer or null | yes | yes | none | Allowed rarities: bit k set allows units.rarity_code k; null for no rarity rule. | `6` |
+| `$defs.restrictions.rule_count` | integer | yes | no | none | Rules that apply at the first crown level. | `1` |
+| `$defs.restrictions.unit_groups` | array | yes | no | none | Unit group rules. | `[]` |
+| `$defs.restrictions.unit_groups[].list_type` | string | yes | no | none | allow: only these units; deny: not these. | `"deny"` |
+| `$defs.restrictions.unit_groups[].unit_group_id` | integer | yes | no | none | bc-dataset unit_group_id. | `2` |
+| `$defs.restrictions.unit_groups[].unit_ids` | array | yes | no | none | The group's units (bc-dataset unit_group_members). | `[289, 300]` |
 | `$defs.unit.form` | integer | yes | no | none | Form index as bc-dataset numbers forms: 0 normal, 1 evolved, 2 true, 3 ultra (suite contract). | `0` |
 | `$defs.unit.unit_id` | integer | yes | no | none | Unit ID as bc-dataset assigns it (suite contract); 0 is the Cat. | `0` |
-| `$defs.warning.blocks_ranking` | boolean | yes | no | none | True when no lineup is ranked because of this warning. | `true` |
-| `$defs.warning.code` | string | yes | no | none | Stable warning code. Codes: alien_enemy: an enemy has the alien trait; bc-calc does not compute its stats; starred_enemy: an enemy is a starred alien; timed_stage: the stage has a time limit, so its triggers count damage, not percent; multi_crown: the stage has more than one crown difficulty; crowns_unknown: the inputs do not say how many crowns the stage has; restrictions_unknown: the inputs do not carry this stage's lineup restrictions; enemy_abilities_unknown: the inputs do not carry enemy abilities and immunities; unmodeled_trait: an enemy has a trait whose counters bc-calc does not model; unnamed_enemy: an enemy has no name in the region's name file; enemy_base_stand_in: an enemy stands in for the enemy base; cat_deaths_trigger: a spawn line waits for a number of cat deaths; missing_field: a field the model needs is missing from the inputs; unparsed_feature: the stage has a feature this tool cannot read. | `"timed_stage"` |
-| `$defs.warning.message` | string | yes | no | none | Plain-language message shown to people. | `"This stage has a time limit."` |
 
 ## Owned units for bc-counters (owned.json)
 
@@ -198,7 +258,7 @@ site/data/PROVENANCE.json: what built the site's data files, from which inputs, 
 | `generated_by` | ref #/$defs/generated_by | yes | no | none | Which tool and version wrote the files. | `{"tool": "bc-counters"}` |
 | `notes` | array | yes | no | none | Plain notes, for example that the data is a fixture build. | `[]` |
 | `regions` | object | yes | no | none | Region code to the provenance of its inputs. | `{}` |
-| `schema_version` | string | yes | no | none | Version of this file's schema, SemVer. The schema's default is the current version. | `"0.1.0"` |
+| `schema_version` | string | yes | no | none | Version of this file's schema, SemVer. The schema's default is the current version. | `"0.2.0"` |
 | `$defs.generated_by.tool` | string | yes | no | none | Tool name; always bc-counters. | `"bc-counters"` |
 | `$defs.generated_by.version` | string | yes | no | none | bc-counters version, SemVer. | `"0.1.0"` |
 | `$defs.inputs.bc_calc` | object or null | yes | yes | none | The bc-calc release used, or null when no number in the file came from bc-calc. | `null` |
@@ -219,56 +279,24 @@ site/data/PROVENANCE.json: what built the site's data files, from which inputs, 
 | `$defs.inputs.bc_dataset.table_schema_version` | string | yes | no | none | bc-dataset's table schema version. | `"1.2.0"` |
 | `$defs.inputs.bc_dataset.tables_sha256` | object | yes | no | none | Table name to the SHA-256 of the CSV file actually read. | `{"stages": "000000000000000000000000000000000000000000000...` |
 
-## Threat profiles (threat_profiles.json)
+## Stage threat profiles of one family
 
-File: `schemas/threat_profiles.schema.json`
+File: `schemas/stage_family.schema.json`
 
-site/data/<region>/threat_profiles.json: what each stage throws at the player, computed offline from bc-dataset (and bc-calc from M2). basis: derived from sources.
+site/data/<region>/stages/<FAMILY>.json: what each stage throws at the player, from bc-dataset and bc-calc. basis: source and derived (see labels).
 
 | Field | Type | Required | Nullable | Unit | Description | Example |
 |---|---|---|---|---|---|---|
 | `game_version` | string | yes | no | none | Game version of the data, as bc-dataset writes it (suite contract); compare as integer tuples. | `"14.7.0"` |
 | `generated_by` | ref #/$defs/generated_by | yes | no | none | Which tool and version wrote the file. | `{"tool": "bc-counters", "version": "0.1.0"}` |
 | `inputs` | ref #/$defs/inputs | yes | no | none | Provenance of the inputs. | `{"bc_calc": null}` |
-| `labels` | array | yes | no | none | Verification label of each profile field. | `[]` |
-| `profiles` | array | yes | no | none | One threat profile per stage, sorted by stage_id. Empty until milestone M2 builds them. | `[]` |
-| `profiles[].enemies` | array | yes | no | none | Enemies the stage spawns, by enemy_id. | `[]` |
-| `profiles[].enemies[].boss` | boolean | yes | no | none | True when any line has boss_code 1 or 2. | `false` |
-| `profiles[].enemies[].earliest_spawn_frames` | integer or null | yes | yes | frames | Smallest first_spawn_frames over lines that start at the battle start; null when every line waits for a trigger. | `0` |
-| `profiles[].enemies[].enemy_id` | integer | yes | no | none | Enemy ID as bc-dataset assigns it (suite contract). | `2` |
-| `profiles[].enemies[].enemy_name` | string or null | yes | yes | none | Display name from bc-dataset's names table; null when the region has none. | `"Those Guys"` |
-| `profiles[].enemies[].hp_base` | integer | yes | no | none | Hit points at 100% magnification (bc-dataset enemy_stats.hp). | `100` |
-| `profiles[].enemies[].hp_magnified` | integer or null | yes | yes | none | Hit points at the highest magnification, from bc-calc; null when bc-calc refuses (see hp_magnified_null_reason). | `400` |
-| `profiles[].enemies[].hp_magnified_null_reason` | string or null | yes | yes | none | Why hp_magnified is null, in plain words; null when it has a value. | `null` |
-| `profiles[].enemies[].magnification_atk_pct_max` | integer | yes | no | pct | Highest attack magnification over the lines, before crowns. | `100` |
-| `profiles[].enemies[].magnification_hp_pct_max` | integer | yes | no | pct | Highest hit point magnification over the lines, before crowns. | `100` |
-| `profiles[].enemies[].range` | integer | yes | no | none | Standing range in game distance units (bc-dataset enemy_stats.range). | `140` |
-| `profiles[].enemies[].spawn_count_limited` | integer | yes | no | none | Sum of spawn_count over the lines that have a limit. | `3` |
-| `profiles[].enemies[].spawn_lines` | integer | yes | no | none | How many spawn lines of the stage spawn this enemy. | `1` |
-| `profiles[].enemies[].speed` | integer | yes | no | none | Movement speed as stored (bc-dataset enemy_stats.speed). | `5` |
-| `profiles[].enemies[].traits` | array | yes | no | none | Traits of the enemy (bc-dataset enemies.trait_*). | `["red", "floating"]` |
-| `profiles[].enemies[].unlimited` | boolean | yes | no | none | True when at least one line has spawn_count 0 (no limit). | `false` |
-| `profiles[].enemies[].waits_for_trigger` | boolean | yes | no | none | True when any line waits for a base hit point trigger, a cat deaths trigger, or counts its first spawn from a trigger. | `false` |
-| `profiles[].enemy_base_enemy_id` | integer or null | yes | yes | none | Enemy standing in for the base, or null (bc-dataset). | `null` |
-| `profiles[].enemy_base_hp` | integer | yes | no | none | Hit points of the enemy base (bc-dataset). | `20000` |
-| `profiles[].enemy_range_max` | integer or null | yes | yes | none | Longest enemy standing range; null when the stage spawns no enemy. | `400` |
-| `profiles[].enemy_range_min` | integer or null | yes | yes | none | Shortest enemy standing range; null when the stage spawns no enemy. | `110` |
-| `profiles[].max_enemies` | integer | yes | no | none | Most enemies at once, raw value (bc-dataset). | `8` |
-| `profiles[].not_modeled` | array | yes | no | none | What the model ignores for this stage, in plain words. | `["Enemy abilities and immunities."]` |
-| `profiles[].rankable` | boolean | yes | no | none | False when a warning blocks ranking. | `true` |
-| `profiles[].stage_family` | string | yes | no | none | Family code from the stage file name, as bc-dataset publishes it (not named in game terms). | `"RS"` |
-| `profiles[].stage_id` | string | yes | no | none | Stage ID as bc-dataset builds it: <family>-<map>-<stage> from the raw file name (suite contract). | `"RS-000-00"` |
-| `profiles[].stage_name` | string or null | yes | yes | none | Display name from bc-dataset's names table; null when the region has none. | `"Rich Cat (Easy)"` |
-| `profiles[].stage_width` | integer | yes | no | none | Length of the battlefield, as stored (bc-dataset). | `3200` |
-| `profiles[].time_limit_min` | integer | yes | no | min | Time limit; 0 means none (bc-dataset). | `0` |
-| `profiles[].trait_groups` | array | yes | no | none | Enemies grouped by trait. | `[]` |
-| `profiles[].trait_groups[].enemy_ids` | array | yes | no | none | Enemies with the trait. | `[2]` |
-| `profiles[].trait_groups[].modeled` | boolean | yes | no | none | False when bc-calc does not model this trait's counters (witch, eva, colossus, behemoth, sage). | `true` |
-| `profiles[].trait_groups[].share_pct` | number | yes | no | pct | Share of the stage's enemies with this trait, weighted as docs/HOW_IT_WORKS.md defines (M2). | `50.0` |
-| `profiles[].trait_groups[].trait` | string | yes | no | none | The trait. | `"red"` |
-| `profiles[].warnings` | array | yes | no | none | Warnings for this stage. | `[]` |
+| `label_en` | string or null | yes | yes | none | battlecatsinfo's English label for the family (bc-dataset stage_families; single-source community label). | `"Special Stages"` |
+| `label_ja` | string or null | yes | yes | none | battlecatsinfo's Japanese label. | `"イベントステージ"` |
+| `labels` | array | yes | no | none | Verification label of each field. | `[]` |
+| `profiles` | array | yes | no | none | Threat profiles, sorted by stage_id. | `[]` |
 | `region` | string | yes | no | none | Region code (suite contract): en, jp, kr or tw. | `"en"` |
-| `schema_version` | string | yes | no | none | Version of this file's schema, SemVer. The schema's default is the current version. | `"0.1.0"` |
+| `schema_version` | string | yes | no | none | Version of this file's schema, SemVer. The schema's default is the current version. | `"0.2.0"` |
+| `stage_family` | string | yes | no | none | The family code. | `"RS"` |
 | `$defs.generated_by.tool` | string | yes | no | none | Tool name; always bc-counters. | `"bc-counters"` |
 | `$defs.generated_by.version` | string | yes | no | none | bc-counters version, SemVer. | `"0.1.0"` |
 | `$defs.inputs.bc_calc` | object or null | yes | yes | none | The bc-calc release used, or null when no number in the file came from bc-calc. | `null` |
@@ -293,50 +321,132 @@ site/data/<region>/threat_profiles.json: what each stage throws at the player, c
 | `$defs.label.independence_unproven` | boolean | yes | no | none | True when status is cross-checked but the agreeing sources are not shown to be independent; people see cross-checked* (suite decision of 2026-10-31). Always false for other statuses. | `false` |
 | `$defs.label.source` | string | yes | no | none | Where the value comes from, in a few words with a location. | `"bc-dataset enemy_stats.hp"` |
 | `$defs.label.status` | string | yes | no | none | Verification status of the field (CLAUDE.md A3). | `"single-source"` |
-| `$defs.warning.blocks_ranking` | boolean | yes | no | none | True when no lineup is ranked because of this warning. | `true` |
-| `$defs.warning.code` | string | yes | no | none | Stable warning code. Codes: alien_enemy: an enemy has the alien trait; bc-calc does not compute its stats; starred_enemy: an enemy is a starred alien; timed_stage: the stage has a time limit, so its triggers count damage, not percent; multi_crown: the stage has more than one crown difficulty; crowns_unknown: the inputs do not say how many crowns the stage has; restrictions_unknown: the inputs do not carry this stage's lineup restrictions; enemy_abilities_unknown: the inputs do not carry enemy abilities and immunities; unmodeled_trait: an enemy has a trait whose counters bc-calc does not model; unnamed_enemy: an enemy has no name in the region's name file; enemy_base_stand_in: an enemy stands in for the enemy base; cat_deaths_trigger: a spawn line waits for a number of cat deaths; missing_field: a field the model needs is missing from the inputs; unparsed_feature: the stage has a feature this tool cannot read. | `"timed_stage"` |
-| `$defs.warning.message` | string | yes | no | none | Plain-language message shown to people. | `"This stage has a time limit."` |
+| `$defs.profile.enemy_base_enemy_id` | integer or null | yes | yes | none | Enemy standing in for the base. | `null` |
+| `$defs.profile.enemy_base_hp` | integer | yes | no | none | Hit points of the enemy base. | `20000` |
+| `$defs.profile.link` | string or null | yes | yes | none | single-source when bc-dataset links the family to the game's map numbers (its D-44); null when it does not. | `"single-source"` |
+| `$defs.profile.max_enemies` | integer | yes | no | none | Most enemies at once, raw value. | `8` |
+| `$defs.profile.rankable` | boolean | yes | no | none | False when a blocking warning applies. | `true` |
+| `$defs.profile.restrictions` | ref #/$defs/restrictions | yes | no | none | Lineup rules, or null. | `null` |
+| `$defs.profile.spawns` | array | yes | no | none | Enemies the stage spawns, by enemy_id. | `[]` |
+| `$defs.profile.spawns[].boss` | boolean | yes | no | none | A line has boss_code 1 or 2. | `false` |
+| `$defs.profile.spawns[].earliest_spawn_frames` | integer or null | yes | yes | frames | Earliest first spawn over lines that start with the battle; null if every line waits for a trigger. | `0` |
+| `$defs.profile.spawns[].enemy_id` | integer | yes | no | none | Enemy ID; base data in enemies.json. | `2` |
+| `$defs.profile.spawns[].hp_magnified` | integer or null | yes | yes | none | Hit points at that magnification and the first crown level, from bc-calc; null when bc-calc refuses (hp_magnified_note). | `400` |
+| `$defs.profile.spawns[].hp_magnified_note` | string or null | yes | yes | none | Why hp_magnified is null: readings_disagree (bc-calc's sources round differently, its Q4), alien_or_starred, or refused. | `null` |
+| `$defs.profile.spawns[].is_enemy_base` | boolean | yes | no | none | The enemy stands in for the enemy base. | `false` |
+| `$defs.profile.spawns[].magnification_atk_pct_max` | integer | yes | no | pct | Highest attack magnification over the lines, before crowns. | `100` |
+| `$defs.profile.spawns[].magnification_hp_pct_max` | integer | yes | no | pct | Highest hit point magnification over the lines, before crowns. | `100` |
+| `$defs.profile.spawns[].spawn_count_limited` | integer | yes | no | none | Sum of spawn_count over lines with a limit. | `3` |
+| `$defs.profile.spawns[].spawn_lines` | integer | yes | no | none | Spawn lines with this enemy. | `1` |
+| `$defs.profile.spawns[].unlimited` | boolean | yes | no | none | A line has spawn_count 0 (no limit). | `false` |
+| `$defs.profile.spawns[].waits_for_trigger` | boolean | yes | no | none | A line waits for a base or cat-deaths trigger, or counts its first spawn from one. | `false` |
+| `$defs.profile.stage_family` | string | yes | no | none | Family code from the stage file name. | `"RS"` |
+| `$defs.profile.stage_id` | string | yes | no | none | Stage ID as bc-dataset builds it: <family>-<map>-<stage> from the raw file name (suite contract). | `"RS-000-00"` |
+| `$defs.profile.stage_name` | string or null | yes | yes | none | Display name, or null when the region has none. | `"Rich Cat (Easy)"` |
+| `$defs.profile.stage_width` | integer | yes | no | none | Length of the battlefield, as stored. | `3200` |
+| `$defs.profile.star_count` | integer or null | yes | yes | none | Crown levels of the map (bc-dataset stage_maps.star_count); null when not linked. | `1` |
+| `$defs.profile.time_limit_min` | integer | yes | no | min | Time limit; 0 means none. | `0` |
+| `$defs.profile.warnings` | array | yes | no | none | Warning codes (messages in src/bc_counters/contract.py). | `["restrictions_crowns_unchecked"]` |
+| `$defs.restrictions.cost_max` | integer or null | yes | yes | cost | Highest allowed cost in battle; null for none. | `3000` |
+| `$defs.restrictions.cost_min` | integer or null | yes | yes | cost | Lowest allowed cost in battle; null for none. A stage with a cost rule is not ranked. | `null` |
+| `$defs.restrictions.deploy_limit` | integer or null | yes | yes | none | Most cats on the field at once; null for none. Shown, not modeled. | `10` |
+| `$defs.restrictions.first_row_only` | boolean | yes | no | none | Only the first lineup row may be deployed; the lineup then has 5 slots. | `false` |
+| `$defs.restrictions.rarity_mask` | integer or null | yes | yes | none | Allowed rarities: bit k set allows units.rarity_code k; null for no rarity rule. | `6` |
+| `$defs.restrictions.rule_count` | integer | yes | no | none | Rules that apply at the first crown level. | `1` |
+| `$defs.restrictions.unit_groups` | array | yes | no | none | Unit group rules. | `[]` |
+| `$defs.restrictions.unit_groups[].list_type` | string | yes | no | none | allow: only these units; deny: not these. | `"deny"` |
+| `$defs.restrictions.unit_groups[].unit_group_id` | integer | yes | no | none | bc-dataset unit_group_id. | `2` |
+| `$defs.restrictions.unit_groups[].unit_ids` | array | yes | no | none | The group's units (bc-dataset unit_group_members). | `[289, 300]` |
 
-## Unit profiles (unit_profiles.json)
+## Stage index
 
-File: `schemas/unit_profiles.schema.json`
+File: `schemas/stage_index.schema.json`
 
-site/data/<region>/unit_profiles.json: what each owned form can offer, computed offline from bc-dataset and bc-calc (from M2).
+site/data/<region>/stage_index.json: the stage search list.
+
+| Field | Type | Required | Nullable | Unit | Description | Example |
+|---|---|---|---|---|---|---|
+| `families` | array | yes | no | none | Families, sorted by code. | `[]` |
+| `families[].label_en` | string or null | yes | yes | none | battlecatsinfo's English label. | `"Special Stages"` |
+| `families[].label_ja` | string or null | yes | yes | none | battlecatsinfo's Japanese label. | `"イベントステージ"` |
+| `families[].linked` | boolean | yes | no | none | bc-dataset links the family to map numbers. | `true` |
+| `families[].stage_count` | integer | yes | no | none | Stages in the family. | `10` |
+| `families[].stage_family` | string | yes | no | none | Family code. | `"RS"` |
+| `game_version` | string | yes | no | none | Game version of the data, as bc-dataset writes it (suite contract); compare as integer tuples. | `"14.7.0"` |
+| `generated_by` | ref #/$defs/generated_by | yes | no | none | Which tool and version wrote the file. | `{"tool": "bc-counters", "version": "0.1.0"}` |
+| `inputs` | ref #/$defs/inputs | yes | no | none | Provenance of the inputs. | `{"bc_calc": null}` |
+| `region` | string | yes | no | none | Region code (suite contract): en, jp, kr or tw. | `"en"` |
+| `schema_version` | string | yes | no | none | Version of this file's schema, SemVer. The schema's default is the current version. | `"0.2.0"` |
+| `stages` | array | yes | no | none | Stages, sorted by stage_id. | `[]` |
+| `stages[].rankable` | boolean | yes | no | none | False when a warning replaces the ranking. | `true` |
+| `stages[].stage_family` | string | yes | no | none | Family code. | `"RS"` |
+| `stages[].stage_id` | string | yes | no | none | Stage ID as bc-dataset builds it: <family>-<map>-<stage> from the raw file name (suite contract). | `"RS-000-00"` |
+| `stages[].stage_name` | string or null | yes | yes | none | Display name, or null. | `"Rich Cat (Easy)"` |
+| `$defs.generated_by.tool` | string | yes | no | none | Tool name; always bc-counters. | `"bc-counters"` |
+| `$defs.generated_by.version` | string | yes | no | none | bc-counters version, SemVer. | `"0.1.0"` |
+| `$defs.inputs.bc_calc` | object or null | yes | yes | none | The bc-calc release used, or null when no number in the file came from bc-calc. | `null` |
+| `$defs.inputs.bc_calc.tag` | string or null | yes | yes | none | bc-calc git tag pinned by bc-counters. | `"v0.1.0"` |
+| `$defs.inputs.bc_calc.version` | string | yes | no | none | bc-calc version. | `"0.1.0"` |
+| `$defs.inputs.bc_dataset` | object | yes | no | none | The bc-dataset tables the file was built from (CLAUDE.md A2). | `{"dataset_repo": "https://github.com/ASM-21/bc-dataset", ...` |
+| `$defs.inputs.bc_dataset.dataset_commit` | string or null | yes | yes | none | bc-dataset commit that built the tables, when known; null otherwise. | `"04eb5bc61291dfd484d713c318f0d61fb42ffafa"` |
+| `$defs.inputs.bc_dataset.dataset_repo` | string | yes | no | none | bc-dataset's repository. | `"https://github.com/ASM-21/bc-dataset"` |
+| `$defs.inputs.bc_dataset.dataset_tag` | string or null | yes | yes | none | bc-dataset release tag, or null for an unpublished snapshot. | `null` |
+| `$defs.inputs.bc_dataset.game_version` | string | yes | no | none | Game version of the data, as bc-dataset writes it (suite contract); compare as integer tuples. | `"14.7.0"` |
+| `$defs.inputs.bc_dataset.origin` | string | yes | no | none | File or folder name the tables were read from. | `"bc-dataset-en-14.7.0-subset"` |
+| `$defs.inputs.bc_dataset.partial` | boolean | yes | no | none | True when at least one table holds only some of the release's rows (a fixture subset). Results from partial inputs say so. | `true` |
+| `$defs.inputs.bc_dataset.region` | string | yes | no | none | Region code (suite contract): en, jp, kr or tw. | `"en"` |
+| `$defs.inputs.bc_dataset.retrieved_utc` | string | yes | no | none | When bc-dataset fetched the upstream data, ISO 8601 UTC. | `"2026-10-31T17:49:37Z"` |
+| `$defs.inputs.bc_dataset.source_commit` | string | yes | no | none | Upstream commit bc-dataset read. | `"ce139aac2d644ecca895e90fc1151f8f1729ae74"` |
+| `$defs.inputs.bc_dataset.source_name` | string | yes | no | none | Upstream data source bc-dataset read, as its _versions table names it. | `"BCData (fieryhenry), GitHub copy"` |
+| `$defs.inputs.bc_dataset.source_repo` | string | yes | no | none | Upstream repository bc-dataset read. | `"https://github.com/fieryhenry/BCData"` |
+| `$defs.inputs.bc_dataset.table_schema_version` | string | yes | no | none | bc-dataset's table schema version. | `"1.2.0"` |
+| `$defs.inputs.bc_dataset.tables_sha256` | object | yes | no | none | Table name to the SHA-256 of the CSV file actually read. | `{"stages": "000000000000000000000000000000000000000000000...` |
+
+## Unit profiles (units.json)
+
+File: `schemas/units.schema.json`
+
+site/data/<region>/units.json: what each form offers, from bc-dataset and bc-calc v0.1.0.
 
 | Field | Type | Required | Nullable | Unit | Description | Example |
 |---|---|---|---|---|---|---|
 | `game_version` | string | yes | no | none | Game version of the data, as bc-dataset writes it (suite contract); compare as integer tuples. | `"14.7.0"` |
 | `generated_by` | ref #/$defs/generated_by | yes | no | none | Which tool and version wrote the file. | `{"tool": "bc-counters", "version": "0.1.0"}` |
 | `inputs` | ref #/$defs/inputs | yes | no | none | Provenance of the inputs. | `{"bc_calc": null}` |
-| `labels` | array | yes | no | none | Verification label of each profile field. | `[]` |
-| `level_tiers` | array | yes | no | none | Level tiers the profiles are computed at. | `[]` |
-| `level_tiers[].level` | integer | yes | no | level | Base level. | `30` |
-| `level_tiers[].plus_level` | integer | yes | no | level | Plus level. | `0` |
+| `labels` | array | yes | no | none | Verification label of each field. | `[]` |
+| `level_tiers` | array | yes | no | none | The level tiers. | `[]` |
+| `level_tiers[].level` | integer | yes | no | level | Total level (base plus plus level). | `30` |
 | `level_tiers[].tier_id` | string | yes | no | none | Tier id. | `"lv30"` |
-| `profiles` | array | yes | no | none | One profile per unit form and level tier, sorted by unit_id, form, level_tier. Empty until milestone M2 builds them. | `[]` |
-| `profiles[].abilities` | array | yes | no | none | Every ability key of the form (bc-dataset unit_form_abilities.ability). | `["strong_against"]` |
-| `profiles[].attack_cycle_lower_bound_frames` | integer or null | yes | yes | frames | Lower bound on the time between attacks: the larger of time_between_attacks_frames and the last hit's foreswing. basis: modeled. null when not scored. | `30` |
-| `profiles[].cost_eoc1_raw` | integer | yes | no | cost | Deploy cost as stored (bc-dataset); the cost shown in battle is UNKNOWN (bc-dataset OQ-3). | `50` |
-| `profiles[].damage` | array | yes | no | none | Damage per attack against each trait mix the stage profiles use; empty when not scored. No DPS: no input has the attack animation length (Andrew's decision 4b). | `[]` |
-| `profiles[].damage[].damage_per_attack` | integer | yes | no | none | Damage of one full attack (all hits) from bc-calc. | `1200` |
-| `profiles[].damage[].independence_unproven` | boolean | yes | no | none | True when status is cross-checked but the agreeing sources are not shown to be independent; people see cross-checked* (suite decision of 2026-10-31). Always false for other statuses. | `false` |
-| `profiles[].damage[].status` | string | yes | no | none | Verification status of the bc-calc result (CLAUDE.md A3). | `"single-source"` |
-| `profiles[].damage[].versus_traits` | array | yes | no | none | Traits of the hypothetical enemy the hit is computed against (bc-calc's trait-only enemy). | `["red", "floating"]` |
-| `profiles[].form` | integer | yes | no | none | Form index as bc-dataset numbers forms: 0 normal, 1 evolved, 2 true, 3 ultra (suite contract). | `0` |
-| `profiles[].hp` | integer or null | yes | yes | none | Hit points at the tier's level from bc-calc; null when bc-calc refuses. | `1500` |
-| `profiles[].knockbacks` | integer | yes | no | none | Knockbacks while losing its hit points (bc-dataset). | `3` |
-| `profiles[].level_tier` | string | yes | no | none | id of the level tier (level_tiers[].tier_id). | `"lv30"` |
-| `profiles[].not_scored_abilities` | array | yes | no | none | Abilities that make bc-calc refuse the form; empty when scored. | `[]` |
-| `profiles[].range` | integer | yes | no | none | Standing range (bc-dataset). | `140` |
-| `profiles[].recharge_frames` | integer | yes | no | frames | Recharge time (bc-dataset). | `150` |
-| `profiles[].roles` | array | yes | no | none | Roles assigned by the numeric rules in docs/HOW_IT_WORKS.md (M2). | `["frontline"]` |
-| `profiles[].scored` | boolean | yes | no | none | False when bc-calc refuses the form because it has an ability bc-calc does not model; the form is then listed as not scored on every result (Andrew's decision 3 of 2026-11-02). | `true` |
-| `profiles[].speed` | integer | yes | no | none | Movement speed as stored (bc-dataset). | `10` |
-| `profiles[].target_traits` | array | yes | no | none | Traits the form targets (bc-dataset unit_form_stats.targets_*). | `["red", "floating"]` |
-| `profiles[].unit_id` | integer | yes | no | none | Unit ID as bc-dataset assigns it (suite contract); 0 is the Cat. | `0` |
-| `profiles[].unit_name` | string or null | yes | yes | none | Display name from bc-dataset's names table; null when the region has none. | `"Cat"` |
 | `region` | string | yes | no | none | Region code (suite contract): en, jp, kr or tw. | `"en"` |
-| `schema_version` | string | yes | no | none | Version of this file's schema, SemVer. The schema's default is the current version. | `"0.1.0"` |
+| `schema_version` | string | yes | no | none | Version of this file's schema, SemVer. The schema's default is the current version. | `"0.2.0"` |
+| `treasures` | object | yes | no | none | Treasure values used (a modeled assumption: bc-calc's maximum for attack and health, no fruit). | `{"attack": 300}` |
+| `treasures.attack` | integer | yes | no | none | Attack treasure. | `300` |
+| `treasures.health` | integer | yes | no | none | Health treasure. | `300` |
+| `units` | array | yes | no | none | Every form, sorted by unit_id then form. | `[]` |
+| `units[].abilities` | array | yes | no | none | Ability keys (bc-dataset unit_form_abilities). | `["strong_against"]` |
+| `units[].attack_cycle_lower_bound_frames` | integer or null | yes | yes | frames | Lower bound on the time from one attack to the next: bc-calc's attack interval with no backswing. basis: modeled. | `37` |
+| `units[].cost_eoc1_raw` | integer | yes | no | cost | Stored deploy cost; the cost in battle is UNKNOWN (bc-dataset OQ-3). | `50` |
+| `units[].crowd_control` | array | yes | no | none | Its freeze, slow and knockback abilities, with their chance (bc-dataset). | `[{"ability": "freeze", "chance_pct": 30}]` |
+| `units[].crowd_control[].ability` | string | yes | no | none | Ability key. | `"freeze"` |
+| `units[].crowd_control[].chance_pct` | integer or null | yes | yes | pct | Chance in percent; null when bc-dataset gives none (counted as always). | `30` |
+| `units[].defensive_traits` | array | yes | no | none | Targeted traits it takes less damage from (resistant or insanely_tough; bc-dataset). | `["red", "floating"]` |
+| `units[].form` | integer | yes | no | none | Form index as bc-dataset numbers forms: 0 normal, 1 evolved, 2 true, 3 ultra (suite contract). | `0` |
+| `units[].knockbacks` | integer | yes | no | none | Knockbacks while losing its hit points. | `3` |
+| `units[].max_level` | integer | yes | no | level | Base level cap (bc-dataset). | `20` |
+| `units[].max_plus_level` | integer | yes | no | level | Plus level cap (bc-dataset). | `90` |
+| `units[].not_scored_abilities` | array | yes | no | none | Abilities behind the refusal. | `[]` |
+| `units[].not_scored_detail` | string or null | yes | yes | none | bc-calc's own message. | `null` |
+| `units[].not_scored_reason` | string or null | yes | yes | none | unmodeled_ability, critical_hit_flags (bc-dataset has no per-hit flags), readings_disagree, refused, or null when scored. | `null` |
+| `units[].offensive_traits` | array | yes | no | none | Traits it deals more damage to, by bc-calc's numbers (damage_by_trait above damage_base). | `["red", "floating"]` |
+| `units[].range` | integer | yes | no | none | Standing range. | `140` |
+| `units[].rarity_code` | integer | yes | no | none | bc-dataset units.rarity_code. | `0` |
+| `units[].recharge_frames` | integer | yes | no | frames | Recharge time. | `150` |
+| `units[].scored` | boolean | yes | no | none | False when bc-calc refuses the form; it is then listed as not scored on every result (Andrew's decision 3). | `true` |
+| `units[].speed` | integer | yes | no | none | Movement speed as stored. | `10` |
+| `units[].target_traits` | array | yes | no | none | Traits the form targets (bc-dataset targets_*). | `["red", "floating"]` |
+| `units[].tiers` | object | yes | no | none | Tier id to the numbers at that tier; empty when not scored. | `{}` |
+| `units[].unit_id` | integer | yes | no | none | Unit ID as bc-dataset assigns it (suite contract); 0 is the Cat. | `0` |
+| `units[].unit_name` | string or null | yes | yes | none | Display name, or null. | `"Cat"` |
 | `$defs.generated_by.tool` | string | yes | no | none | Tool name; always bc-counters. | `"bc-counters"` |
 | `$defs.generated_by.version` | string | yes | no | none | bc-counters version, SemVer. | `"0.1.0"` |
 | `$defs.inputs.bc_calc` | object or null | yes | yes | none | The bc-calc release used, or null when no number in the file came from bc-calc. | `null` |
@@ -361,6 +471,11 @@ site/data/<region>/unit_profiles.json: what each owned form can offer, computed 
 | `$defs.label.independence_unproven` | boolean | yes | no | none | True when status is cross-checked but the agreeing sources are not shown to be independent; people see cross-checked* (suite decision of 2026-10-31). Always false for other statuses. | `false` |
 | `$defs.label.source` | string | yes | no | none | Where the value comes from, in a few words with a location. | `"bc-dataset enemy_stats.hp"` |
 | `$defs.label.status` | string | yes | no | none | Verification status of the field (CLAUDE.md A3). | `"single-source"` |
+| `$defs.tier.base_level` | integer | yes | no | level | Base level used. | `30` |
+| `$defs.tier.damage_base` | integer | yes | no | none | Damage of one attack against a trait-less hypothetical enemy (bc-calc burst). | `1200` |
+| `$defs.tier.damage_by_trait` | object | yes | no | none | Trait to damage of one attack against an enemy with that one trait, only where it differs from damage_base. | `{"metal": 1}` |
+| `$defs.tier.hp` | integer | yes | no | none | Hit points (bc-calc cat_hp). | `1500` |
+| `$defs.tier.plus_level` | integer | yes | no | level | Plus level used. | `0` |
 
 ## Model weights (config/weights.yml)
 
@@ -370,7 +485,7 @@ Every constant of the ranking model (spec section 5). docs/WEIGHTS.md explains e
 
 | Field | Type | Required | Nullable | Unit | Description | Example |
 |---|---|---|---|---|---|---|
-| `schema_version` | string | yes | no | none | Version of this file's schema, SemVer. The schema's default is the current version. | `"0.1.0"` |
+| `schema_version` | string | yes | no | none | Version of this file's schema, SemVer. The schema's default is the current version. | `"0.2.0"` |
 | `weights` | array | yes | no | none | The constants, sorted by id. | `[]` |
 | `weights[].description` | string | yes | no | none | What the constant does, in plain words. | `"Weight of trait coverage in the lineup score."` |
 | `weights[].effect` | string | yes | no | none | How raising it changes results. | `"Raising it favors cats that counter the stage's traits."` |

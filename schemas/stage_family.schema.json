@@ -1,0 +1,959 @@
+{
+  "$defs": {
+    "generated_by": {
+      "additionalProperties": false,
+      "description": "Which tool and version wrote the file.",
+      "examples": [
+        {
+          "tool": "bc-counters",
+          "version": "0.1.0"
+        }
+      ],
+      "properties": {
+        "tool": {
+          "const": "bc-counters",
+          "description": "Tool name; always bc-counters.",
+          "examples": [
+            "bc-counters"
+          ],
+          "type": "string",
+          "x-unit": null
+        },
+        "version": {
+          "description": "bc-counters version, SemVer.",
+          "examples": [
+            "0.1.0"
+          ],
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+          "type": "string",
+          "x-unit": null
+        }
+      },
+      "required": [
+        "tool",
+        "version"
+      ],
+      "type": "object",
+      "x-unit": null
+    },
+    "inputs": {
+      "additionalProperties": false,
+      "description": "Provenance of the inputs (CLAUDE.md A2).",
+      "examples": [
+        {
+          "bc_calc": null
+        }
+      ],
+      "properties": {
+        "bc_calc": {
+          "additionalProperties": false,
+          "description": "The bc-calc release used, or null when no number in the file came from bc-calc.",
+          "examples": [
+            null,
+            {
+              "tag": "v0.1.0",
+              "version": "0.1.0"
+            }
+          ],
+          "properties": {
+            "tag": {
+              "description": "bc-calc git tag pinned by bc-counters.",
+              "examples": [
+                "v0.1.0"
+              ],
+              "type": [
+                "string",
+                "null"
+              ],
+              "x-unit": null
+            },
+            "version": {
+              "description": "bc-calc version.",
+              "examples": [
+                "0.1.0"
+              ],
+              "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+              "type": "string",
+              "x-unit": null
+            }
+          },
+          "required": [
+            "version",
+            "tag"
+          ],
+          "type": [
+            "object",
+            "null"
+          ],
+          "x-unit": null
+        },
+        "bc_dataset": {
+          "additionalProperties": false,
+          "description": "The bc-dataset tables the file was built from (CLAUDE.md A2).",
+          "examples": [
+            {
+              "dataset_repo": "https://github.com/ASM-21/bc-dataset",
+              "region": "en"
+            }
+          ],
+          "properties": {
+            "dataset_commit": {
+              "description": "bc-dataset commit that built the tables, when known; null otherwise.",
+              "examples": [
+                "04eb5bc61291dfd484d713c318f0d61fb42ffafa"
+              ],
+              "type": [
+                "string",
+                "null"
+              ],
+              "x-unit": null
+            },
+            "dataset_repo": {
+              "description": "bc-dataset's repository.",
+              "examples": [
+                "https://github.com/ASM-21/bc-dataset"
+              ],
+              "type": "string",
+              "x-unit": null
+            },
+            "dataset_tag": {
+              "description": "bc-dataset release tag, or null for an unpublished snapshot.",
+              "examples": [
+                null,
+                "en-14.7.0"
+              ],
+              "type": [
+                "string",
+                "null"
+              ],
+              "x-unit": null
+            },
+            "game_version": {
+              "description": "Game version of the data, as bc-dataset writes it (suite contract); compare as integer tuples.",
+              "examples": [
+                "14.7.0"
+              ],
+              "pattern": "^[0-9]+(\\.[0-9]+)*$",
+              "type": "string",
+              "x-unit": null
+            },
+            "origin": {
+              "description": "File or folder name the tables were read from.",
+              "examples": [
+                "bc-dataset-en-14.7.0-subset"
+              ],
+              "type": "string",
+              "x-unit": null
+            },
+            "partial": {
+              "description": "True when at least one table holds only some of the release's rows (a fixture subset). Results from partial inputs say so.",
+              "examples": [
+                true
+              ],
+              "type": "boolean",
+              "x-unit": null
+            },
+            "region": {
+              "description": "Region code (suite contract): en, jp, kr or tw.",
+              "enum": [
+                "en",
+                "jp",
+                "kr",
+                "tw"
+              ],
+              "examples": [
+                "en"
+              ],
+              "type": "string",
+              "x-unit": null
+            },
+            "retrieved_utc": {
+              "description": "When bc-dataset fetched the upstream data, ISO 8601 UTC.",
+              "examples": [
+                "2026-10-31T17:49:37Z"
+              ],
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+              "type": "string",
+              "x-unit": null
+            },
+            "source_commit": {
+              "description": "Upstream commit bc-dataset read.",
+              "examples": [
+                "ce139aac2d644ecca895e90fc1151f8f1729ae74"
+              ],
+              "type": "string",
+              "x-unit": null
+            },
+            "source_name": {
+              "description": "Upstream data source bc-dataset read, as its _versions table names it.",
+              "examples": [
+                "BCData (fieryhenry), GitHub copy"
+              ],
+              "type": "string",
+              "x-unit": null
+            },
+            "source_repo": {
+              "description": "Upstream repository bc-dataset read.",
+              "examples": [
+                "https://github.com/fieryhenry/BCData"
+              ],
+              "type": "string",
+              "x-unit": null
+            },
+            "table_schema_version": {
+              "description": "bc-dataset's table schema version.",
+              "examples": [
+                "1.2.0"
+              ],
+              "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+              "type": "string",
+              "x-unit": null
+            },
+            "tables_sha256": {
+              "additionalProperties": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "description": "Table name to the SHA-256 of the CSV file actually read.",
+              "examples": [
+                {
+                  "stages": "0000000000000000000000000000000000000000000000000000000000000000"
+                }
+              ],
+              "type": "object",
+              "x-unit": null
+            }
+          },
+          "required": [
+            "dataset_repo",
+            "dataset_commit",
+            "dataset_tag",
+            "region",
+            "game_version",
+            "table_schema_version",
+            "source_name",
+            "source_repo",
+            "source_commit",
+            "retrieved_utc",
+            "origin",
+            "partial",
+            "tables_sha256"
+          ],
+          "type": "object",
+          "x-unit": null
+        }
+      },
+      "required": [
+        "bc_dataset",
+        "bc_calc"
+      ],
+      "type": "object",
+      "x-unit": null
+    },
+    "label": {
+      "additionalProperties": false,
+      "description": "Verification label for one field of the profiles (CLAUDE.md A3).",
+      "examples": [
+        {
+          "basis": "source",
+          "field": "profiles[].enemies[].hp_base"
+        }
+      ],
+      "properties": {
+        "basis": {
+          "description": "source: read from an input; derived: computed from sources; modeled: a heuristic or forecast.",
+          "enum": [
+            "source",
+            "derived",
+            "modeled"
+          ],
+          "examples": [
+            "source"
+          ],
+          "type": "string",
+          "x-unit": null
+        },
+        "field": {
+          "description": "Dotted path of the field the label applies to.",
+          "examples": [
+            "profiles[].enemies[].hp_base"
+          ],
+          "type": "string",
+          "x-unit": null
+        },
+        "independence_unproven": {
+          "description": "True when status is cross-checked but the agreeing sources are not shown to be independent; people see cross-checked* (suite decision of 2026-10-31). Always false for other statuses.",
+          "examples": [
+            false
+          ],
+          "type": "boolean",
+          "x-unit": null
+        },
+        "source": {
+          "description": "Where the value comes from, in a few words with a location.",
+          "examples": [
+            "bc-dataset enemy_stats.hp"
+          ],
+          "type": "string",
+          "x-unit": null
+        },
+        "status": {
+          "description": "Verification status of the field (CLAUDE.md A3).",
+          "enum": [
+            "verified-in-game",
+            "cross-checked",
+            "single-source",
+            "unverified"
+          ],
+          "examples": [
+            "single-source"
+          ],
+          "type": "string",
+          "x-unit": null
+        }
+      },
+      "required": [
+        "field",
+        "status",
+        "independence_unproven",
+        "basis",
+        "source"
+      ],
+      "type": "object",
+      "x-unit": null
+    },
+    "profile": {
+      "additionalProperties": false,
+      "description": "Threat profile of one stage.",
+      "examples": [
+        {
+          "rankable": true,
+          "stage_id": "RS-000-00"
+        }
+      ],
+      "properties": {
+        "enemy_base_enemy_id": {
+          "description": "Enemy standing in for the base.",
+          "examples": [
+            null
+          ],
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ],
+          "x-unit": null
+        },
+        "enemy_base_hp": {
+          "description": "Hit points of the enemy base.",
+          "examples": [
+            20000
+          ],
+          "minimum": 0,
+          "type": "integer",
+          "x-unit": null
+        },
+        "link": {
+          "description": "single-source when bc-dataset links the family to the game's map numbers (its D-44); null when it does not.",
+          "enum": [
+            "single-source",
+            null
+          ],
+          "examples": [
+            "single-source",
+            null
+          ],
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-unit": null
+        },
+        "max_enemies": {
+          "description": "Most enemies at once, raw value.",
+          "examples": [
+            8
+          ],
+          "minimum": 0,
+          "type": "integer",
+          "x-unit": null
+        },
+        "rankable": {
+          "description": "False when a blocking warning applies.",
+          "examples": [
+            true
+          ],
+          "type": "boolean",
+          "x-unit": null
+        },
+        "restrictions": {
+          "$ref": "#/$defs/restrictions",
+          "description": "Lineup rules, or null.",
+          "examples": [
+            null
+          ],
+          "x-unit": null
+        },
+        "spawns": {
+          "description": "Enemies the stage spawns, by enemy_id.",
+          "examples": [
+            []
+          ],
+          "items": {
+            "additionalProperties": false,
+            "description": "One enemy the stage spawns, merged over its spawn lines (bc-dataset stage_spawns).",
+            "examples": [
+              {
+                "boss": false,
+                "enemy_id": 2
+              }
+            ],
+            "properties": {
+              "boss": {
+                "description": "A line has boss_code 1 or 2.",
+                "examples": [
+                  false
+                ],
+                "type": "boolean",
+                "x-unit": null
+              },
+              "earliest_spawn_frames": {
+                "description": "Earliest first spawn over lines that start with the battle; null if every line waits for a trigger.",
+                "examples": [
+                  0,
+                  null
+                ],
+                "minimum": 0,
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "x-unit": "frames"
+              },
+              "enemy_id": {
+                "description": "Enemy ID; base data in enemies.json.",
+                "examples": [
+                  2
+                ],
+                "minimum": 0,
+                "type": "integer",
+                "x-unit": null
+              },
+              "hp_magnified": {
+                "description": "Hit points at that magnification and the first crown level, from bc-calc; null when bc-calc refuses (hp_magnified_note).",
+                "examples": [
+                  400,
+                  null
+                ],
+                "minimum": 0,
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "x-unit": null
+              },
+              "hp_magnified_note": {
+                "description": "Why hp_magnified is null: readings_disagree (bc-calc's sources round differently, its Q4), alien_or_starred, or refused.",
+                "enum": [
+                  null,
+                  "readings_disagree",
+                  "alien_or_starred",
+                  "refused"
+                ],
+                "examples": [
+                  null
+                ],
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "x-unit": null
+              },
+              "is_enemy_base": {
+                "description": "The enemy stands in for the enemy base.",
+                "examples": [
+                  false
+                ],
+                "type": "boolean",
+                "x-unit": null
+              },
+              "magnification_atk_pct_max": {
+                "description": "Highest attack magnification over the lines, before crowns.",
+                "examples": [
+                  100
+                ],
+                "minimum": 0,
+                "type": "integer",
+                "x-unit": "pct"
+              },
+              "magnification_hp_pct_max": {
+                "description": "Highest hit point magnification over the lines, before crowns.",
+                "examples": [
+                  100
+                ],
+                "minimum": 0,
+                "type": "integer",
+                "x-unit": "pct"
+              },
+              "spawn_count_limited": {
+                "description": "Sum of spawn_count over lines with a limit.",
+                "examples": [
+                  3
+                ],
+                "minimum": 0,
+                "type": "integer",
+                "x-unit": null
+              },
+              "spawn_lines": {
+                "description": "Spawn lines with this enemy.",
+                "examples": [
+                  1
+                ],
+                "minimum": 1,
+                "type": "integer",
+                "x-unit": null
+              },
+              "unlimited": {
+                "description": "A line has spawn_count 0 (no limit).",
+                "examples": [
+                  false
+                ],
+                "type": "boolean",
+                "x-unit": null
+              },
+              "waits_for_trigger": {
+                "description": "A line waits for a base or cat-deaths trigger, or counts its first spawn from one.",
+                "examples": [
+                  false
+                ],
+                "type": "boolean",
+                "x-unit": null
+              }
+            },
+            "required": [
+              "enemy_id",
+              "spawn_lines",
+              "spawn_count_limited",
+              "unlimited",
+              "boss",
+              "is_enemy_base",
+              "magnification_hp_pct_max",
+              "magnification_atk_pct_max",
+              "hp_magnified",
+              "hp_magnified_note",
+              "earliest_spawn_frames",
+              "waits_for_trigger"
+            ],
+            "type": "object",
+            "x-unit": null
+          },
+          "minItems": 1,
+          "type": "array",
+          "x-unit": null
+        },
+        "stage_family": {
+          "description": "Family code from the stage file name.",
+          "examples": [
+            "RS"
+          ],
+          "pattern": "^[A-Z]+$",
+          "type": "string",
+          "x-unit": null
+        },
+        "stage_id": {
+          "description": "Stage ID as bc-dataset builds it: <family>-<map>-<stage> from the raw file name (suite contract).",
+          "examples": [
+            "RS-000-00"
+          ],
+          "pattern": "^[A-Z]+-[0-9]{3}-[0-9]{2,3}$",
+          "type": "string",
+          "x-unit": null
+        },
+        "stage_name": {
+          "description": "Display name, or null when the region has none.",
+          "examples": [
+            "Rich Cat (Easy)",
+            null
+          ],
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-unit": null
+        },
+        "stage_width": {
+          "description": "Length of the battlefield, as stored.",
+          "examples": [
+            3200
+          ],
+          "minimum": 0,
+          "type": "integer",
+          "x-unit": null
+        },
+        "star_count": {
+          "description": "Crown levels of the map (bc-dataset stage_maps.star_count); null when not linked.",
+          "examples": [
+            1,
+            null
+          ],
+          "minimum": 1,
+          "type": [
+            "integer",
+            "null"
+          ],
+          "x-unit": null
+        },
+        "time_limit_min": {
+          "description": "Time limit; 0 means none.",
+          "examples": [
+            0
+          ],
+          "minimum": 0,
+          "type": "integer",
+          "x-unit": "min"
+        },
+        "warnings": {
+          "description": "Warning codes (messages in src/bc_counters/contract.py).",
+          "examples": [
+            [
+              "restrictions_crowns_unchecked"
+            ]
+          ],
+          "items": {
+            "enum": [
+              "alien_enemy",
+              "starred_enemy",
+              "timed_stage",
+              "multi_crown",
+              "cost_restriction",
+              "restrictions_crowns_unchecked",
+              "unmodeled_trait",
+              "unnamed_enemy",
+              "enemy_base_stand_in",
+              "cat_deaths_trigger",
+              "level_above_cap"
+            ],
+            "type": "string"
+          },
+          "type": "array",
+          "x-unit": null
+        }
+      },
+      "required": [
+        "stage_id",
+        "stage_family",
+        "stage_name",
+        "rankable",
+        "warnings",
+        "link",
+        "star_count",
+        "restrictions",
+        "time_limit_min",
+        "enemy_base_hp",
+        "enemy_base_enemy_id",
+        "max_enemies",
+        "stage_width",
+        "spawns"
+      ],
+      "type": "object",
+      "x-unit": null
+    },
+    "restrictions": {
+      "additionalProperties": false,
+      "description": "The stage's lineup rules at the first crown level, combined as bc-dataset's ID_SCHEME.md describes (masks intersect, smallest limit, highest minimum, lowest maximum, every group applies). null when the stage family is not linked to the game's map numbers. Status single-source (the map link).",
+      "examples": [
+        null,
+        {
+          "rarity_mask": 6,
+          "rule_count": 1
+        }
+      ],
+      "properties": {
+        "cost_max": {
+          "description": "Highest allowed cost in battle; null for none.",
+          "examples": [
+            3000,
+            null
+          ],
+          "type": [
+            "integer",
+            "null"
+          ],
+          "x-unit": "cost"
+        },
+        "cost_min": {
+          "description": "Lowest allowed cost in battle; null for none. A stage with a cost rule is not ranked.",
+          "examples": [
+            null
+          ],
+          "type": [
+            "integer",
+            "null"
+          ],
+          "x-unit": "cost"
+        },
+        "deploy_limit": {
+          "description": "Most cats on the field at once; null for none. Shown, not modeled.",
+          "examples": [
+            10,
+            null
+          ],
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ],
+          "x-unit": null
+        },
+        "first_row_only": {
+          "description": "Only the first lineup row may be deployed; the lineup then has 5 slots.",
+          "examples": [
+            false
+          ],
+          "type": "boolean",
+          "x-unit": null
+        },
+        "rarity_mask": {
+          "description": "Allowed rarities: bit k set allows units.rarity_code k; null for no rarity rule.",
+          "examples": [
+            6,
+            null
+          ],
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ],
+          "x-unit": null
+        },
+        "rule_count": {
+          "description": "Rules that apply at the first crown level.",
+          "examples": [
+            1
+          ],
+          "minimum": 0,
+          "type": "integer",
+          "x-unit": null
+        },
+        "unit_groups": {
+          "description": "Unit group rules.",
+          "examples": [
+            []
+          ],
+          "items": {
+            "additionalProperties": false,
+            "description": "One unit group rule.",
+            "examples": [
+              {
+                "list_type": "deny",
+                "unit_group_id": 2
+              }
+            ],
+            "properties": {
+              "list_type": {
+                "description": "allow: only these units; deny: not these.",
+                "enum": [
+                  "allow",
+                  "deny"
+                ],
+                "examples": [
+                  "deny"
+                ],
+                "type": "string",
+                "x-unit": null
+              },
+              "unit_group_id": {
+                "description": "bc-dataset unit_group_id.",
+                "examples": [
+                  2
+                ],
+                "minimum": 0,
+                "type": "integer",
+                "x-unit": null
+              },
+              "unit_ids": {
+                "description": "The group's units (bc-dataset unit_group_members).",
+                "examples": [
+                  [
+                    289,
+                    300
+                  ]
+                ],
+                "items": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "type": "array",
+                "x-unit": null
+              }
+            },
+            "required": [
+              "unit_group_id",
+              "list_type",
+              "unit_ids"
+            ],
+            "type": "object",
+            "x-unit": null
+          },
+          "type": "array",
+          "x-unit": null
+        }
+      },
+      "required": [
+        "rule_count",
+        "rarity_mask",
+        "deploy_limit",
+        "first_row_only",
+        "cost_min",
+        "cost_max",
+        "unit_groups"
+      ],
+      "type": [
+        "object",
+        "null"
+      ],
+      "x-unit": null
+    }
+  },
+  "$id": "https://github.com/ASM-21/bc-counters/schemas/stage_family.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "site/data/<region>/stages/<FAMILY>.json: what each stage throws at the player, from bc-dataset and bc-calc. basis: source and derived (see labels).",
+  "properties": {
+    "game_version": {
+      "description": "Game version of the data, as bc-dataset writes it (suite contract); compare as integer tuples.",
+      "examples": [
+        "14.7.0"
+      ],
+      "pattern": "^[0-9]+(\\.[0-9]+)*$",
+      "type": "string",
+      "x-unit": null
+    },
+    "generated_by": {
+      "$ref": "#/$defs/generated_by",
+      "description": "Which tool and version wrote the file.",
+      "examples": [
+        {
+          "tool": "bc-counters",
+          "version": "0.1.0"
+        }
+      ],
+      "x-unit": null
+    },
+    "inputs": {
+      "$ref": "#/$defs/inputs",
+      "description": "Provenance of the inputs.",
+      "examples": [
+        {
+          "bc_calc": null
+        }
+      ],
+      "x-unit": null
+    },
+    "label_en": {
+      "description": "battlecatsinfo's English label for the family (bc-dataset stage_families; single-source community label).",
+      "examples": [
+        "Special Stages"
+      ],
+      "type": [
+        "string",
+        "null"
+      ],
+      "x-unit": null
+    },
+    "label_ja": {
+      "description": "battlecatsinfo's Japanese label.",
+      "examples": [
+        "イベントステージ"
+      ],
+      "type": [
+        "string",
+        "null"
+      ],
+      "x-unit": null
+    },
+    "labels": {
+      "description": "Verification label of each field.",
+      "examples": [
+        []
+      ],
+      "items": {
+        "$ref": "#/$defs/label",
+        "description": "One label.",
+        "examples": [
+          {
+            "field": "profiles[].spawns[]"
+          }
+        ],
+        "x-unit": null
+      },
+      "type": "array",
+      "x-unit": null
+    },
+    "profiles": {
+      "description": "Threat profiles, sorted by stage_id.",
+      "examples": [
+        []
+      ],
+      "items": {
+        "$ref": "#/$defs/profile",
+        "description": "One stage.",
+        "examples": [
+          {
+            "stage_id": "RS-000-00"
+          }
+        ],
+        "x-unit": null
+      },
+      "type": "array",
+      "x-unit": null
+    },
+    "region": {
+      "description": "Region code (suite contract): en, jp, kr or tw.",
+      "enum": [
+        "en",
+        "jp",
+        "kr",
+        "tw"
+      ],
+      "examples": [
+        "en"
+      ],
+      "type": "string",
+      "x-unit": null
+    },
+    "schema_version": {
+      "default": "0.2.0",
+      "description": "Version of this file's schema, SemVer. The schema's default is the current version.",
+      "examples": [
+        "0.2.0"
+      ],
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "type": "string",
+      "x-unit": null
+    },
+    "stage_family": {
+      "description": "The family code.",
+      "examples": [
+        "RS"
+      ],
+      "pattern": "^[A-Z]+$",
+      "type": "string",
+      "x-unit": null
+    }
+  },
+  "required": [
+    "schema_version",
+    "region",
+    "game_version",
+    "generated_by",
+    "inputs",
+    "stage_family",
+    "label_en",
+    "label_ja",
+    "labels",
+    "profiles"
+  ],
+  "title": "Stage threat profiles of one family",
+  "type": "object"
+}

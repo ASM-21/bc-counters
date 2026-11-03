@@ -16,6 +16,6 @@
 #        form: 2
 #    checked_by: your-github-name
 #    checked_on: "2026-11-02"
-schema_version: "0.1.0"
+schema_version: "0.2.0"
 top_k: 10
 stages: []

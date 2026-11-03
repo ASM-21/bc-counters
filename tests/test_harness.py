@@ -1,5 +1,6 @@
 """Golden runner, benchmark arithmetic, site data build and the CLI."""
 
+import hashlib
 import json
 import subprocess
 import sys
@@ -7,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from bc_counters import benchmark, build
+from bc_counters import benchmark, build, weights
 from bc_counters.cli import main as cli_main
 from bc_counters.stage_data import StageData
 from tools import build_site_data, golden
@@ -91,18 +92,19 @@ def test_committed_site_data_is_current():
 
 
 def test_build_is_deterministic_and_hashed():
-    first = build.build([DATA], dumps)
-    assert first == build.build([StageData.open(FIXTURE)], dumps)
+    _, doc, _ = weights.load()
+    first = build.build([FIXTURE], dumps, doc)
+    assert first == build.build([FIXTURE], dumps, doc)
     prov = json.loads(first["PROVENANCE.json"])
-    import hashlib
     for path, digest in prov["files_sha256"].items():
         assert hashlib.sha256(first[path].encode()).hexdigest() == digest
     assert any("partial fixture" in n for n in prov["notes"])
 
 
 def test_build_refuses_two_datasets_for_one_region():
+    _, doc, _ = weights.load()
     with pytest.raises(ValueError):
-        build.build([DATA, DATA], dumps)
+        build.build([FIXTURE, FIXTURE], dumps, doc)
 
 
 # CLI ---------------------------------------------------------------------------------

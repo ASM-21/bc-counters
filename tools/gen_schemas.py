@@ -24,6 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from bc_counters.contract import DISCLAIMER, WARNING_MESSAGES  # noqa: E402
 from tools.stable_json import dumps  # noqa: E402
 
 SCHEMA_DIR = ROOT / "schemas"
@@ -32,7 +33,7 @@ ID_BASE = "https://github.com/ASM-21/bc-counters/schemas/"
 
 # Current version of every schema written here. 0.x while the tool is in beta:
 # fields may still change before 1.0.0 (docs/DECISIONS.md D-13).
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 
 REGIONS = ["en", "jp", "kr", "tw"]
 # The fifteen trait flags bc-dataset publishes in its enemies table
@@ -47,23 +48,8 @@ SEMVER_PATTERN = "^[0-9]+\\.[0-9]+\\.[0-9]+$"
 VERSION_PATTERN = "^[0-9]+(\\.[0-9]+)*$"
 UTC_PATTERN = "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
 DATE_PATTERN = "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
-DISCLAIMER = "Suggestions, not guarantees. This does not simulate the battle."
 
-WARNING_CODES = {
-    "alien_enemy": "an enemy has the alien trait; bc-calc does not compute its stats",
-    "starred_enemy": "an enemy is a starred alien",
-    "timed_stage": "the stage has a time limit, so its triggers count damage, not percent",
-    "multi_crown": "the stage has more than one crown difficulty",
-    "crowns_unknown": "the inputs do not say how many crowns the stage has",
-    "restrictions_unknown": "the inputs do not carry this stage's lineup restrictions",
-    "enemy_abilities_unknown": "the inputs do not carry enemy abilities and immunities",
-    "unmodeled_trait": "an enemy has a trait whose counters bc-calc does not model",
-    "unnamed_enemy": "an enemy has no name in the region's name file",
-    "enemy_base_stand_in": "an enemy stands in for the enemy base",
-    "cat_deaths_trigger": "a spawn line waits for a number of cat deaths",
-    "missing_field": "a field the model needs is missing from the inputs",
-    "unparsed_feature": "the stage has a feature this tool cannot read",
-}
+WARNING_CODES = WARNING_MESSAGES
 
 
 # Building blocks ----------------------------------------------------------------------
@@ -194,21 +180,6 @@ def inputs_def() -> dict[str, Any]:
                {"bc_dataset": dataset, "bc_calc": calc})
 
 
-def warning_def() -> dict[str, Any]:
-    return obj(
-        "One warning about a stage or result. A warning with blocks_ranking true replaces "
-        "the ranking with this warning (spec section 5; Andrew's decision 4c of 2026-11-02).",
-        [{"code": "timed_stage", "message": "This stage has a time limit.",
-          "blocks_ranking": True}],
-        {"code": field("string", "Stable warning code. Codes: " + "; ".join(
-            f"{k}: {v}" for k, v in WARNING_CODES.items()) + ".", ["timed_stage"],
-                       enum=list(WARNING_CODES)),
-         "message": field("string", "Plain-language message shown to people.",
-                          ["This stage has a time limit."]),
-         "blocks_ranking": field("boolean", "True when no lineup is ranked because of this "
-                                 "warning.", [True])})
-
-
 def label_def() -> dict[str, Any]:
     props = {"field": field("string", "Dotted path of the field the label applies to.",
                             ["profiles[].enemies[].hp_base"])}
@@ -253,292 +224,368 @@ def header_props() -> dict[str, Any]:
 
 # Schemas ------------------------------------------------------------------------------
 
-def threat_profiles() -> dict[str, Any]:
-    enemy = obj(
-        "One enemy that the stage spawns, merged over all its spawn lines.",
+def restrictions_def() -> dict[str, Any]:
+    group = obj("One unit group rule.", [{"unit_group_id": 2, "list_type": "deny"}],
+                {"unit_group_id": field("integer", "bc-dataset unit_group_id.", [2], minimum=0),
+                 "list_type": field("string", "allow: only these units; deny: not these.",
+                                    ["deny"], enum=["allow", "deny"]),
+                 "unit_ids": array("The group's units (bc-dataset unit_group_members).",
+                                   [[289, 300]], {"minimum": 0, "type": "integer"})})
+    return obj(
+        "The stage's lineup rules at the first crown level, combined as bc-dataset's "
+        "ID_SCHEME.md describes (masks intersect, smallest limit, highest minimum, lowest "
+        "maximum, every group applies). null when the stage family is not linked to the "
+        "game's map numbers. Status single-source (the map link).",
+        [None, {"rule_count": 1, "rarity_mask": 6}],
+        {"rule_count": field("integer", "Rules that apply at the first crown level.", [1],
+                             minimum=0),
+         "rarity_mask": field(["integer", "null"], "Allowed rarities: bit k set allows "
+                              "units.rarity_code k; null for no rarity rule.", [6, None],
+                              minimum=0),
+         "deploy_limit": field(["integer", "null"], "Most cats on the field at once; null "
+                               "for none. Shown, not modeled.", [10, None], minimum=0),
+         "first_row_only": field("boolean", "Only the first lineup row may be deployed; the "
+                                 "lineup then has 5 slots.", [False]),
+         "cost_min": field(["integer", "null"], "Lowest allowed cost in battle; null for "
+                           "none. A stage with a cost rule is not ranked.", [None], "cost"),
+         "cost_max": field(["integer", "null"], "Highest allowed cost in battle; null for "
+                           "none.", [3000, None], "cost"),
+         "unit_groups": array("Unit group rules.", [[]], group)},
+        nullable=True)
+
+
+def stage_profile_def() -> dict[str, Any]:
+    spawn = obj(
+        "One enemy the stage spawns, merged over its spawn lines (bc-dataset stage_spawns).",
         [{"enemy_id": 2, "boss": False}],
-        {
-            "enemy_id": field("integer", "Enemy ID as bc-dataset assigns it (suite contract).",
-                              [2], minimum=0),
-            "enemy_name": field(["string", "null"], "Display name from bc-dataset's names "
-                                "table; null when the region has none.", ["Those Guys", None]),
-            "traits": traits_field("Traits of the enemy (bc-dataset enemies.trait_*)."),
-            "spawn_lines": field("integer", "How many spawn lines of the stage spawn this "
-                                 "enemy.", [1], minimum=1),
-            "spawn_count_limited": field("integer", "Sum of spawn_count over the lines that "
-                                         "have a limit.", [3], minimum=0),
-            "unlimited": field("boolean", "True when at least one line has spawn_count 0 (no "
-                               "limit).", [False]),
-            "boss": field("boolean", "True when any line has boss_code 1 or 2.", [False]),
-            "magnification_hp_pct_max": field("integer", "Highest hit point magnification "
-                                              "over the lines, before crowns.", [100], "pct",
-                                              minimum=0),
-            "magnification_atk_pct_max": field("integer", "Highest attack magnification over "
-                                               "the lines, before crowns.", [100], "pct",
-                                               minimum=0),
-            "hp_base": field("integer", "Hit points at 100% magnification (bc-dataset "
-                             "enemy_stats.hp).", [100], minimum=0),
-            "hp_magnified": field(["integer", "null"], "Hit points at the highest "
-                                  "magnification, from bc-calc; null when bc-calc refuses "
-                                  "(see hp_magnified_null_reason).", [400, None], minimum=0),
-            "hp_magnified_null_reason": field(["string", "null"], "Why hp_magnified is null, "
-                                              "in plain words; null when it has a value.",
-                                              [None]),
-            "range": field("integer", "Standing range in game distance units (bc-dataset "
-                           "enemy_stats.range).", [140], minimum=0),
-            "speed": field("integer", "Movement speed as stored (bc-dataset "
-                           "enemy_stats.speed).", [5], minimum=0),
-            "earliest_spawn_frames": field(["integer", "null"], "Smallest first_spawn_frames "
-                                           "over lines that start at the battle start; null "
-                                           "when every line waits for a trigger.", [0, None],
-                                           "frames", minimum=0),
-            "waits_for_trigger": field("boolean", "True when any line waits for a base hit "
-                                       "point trigger, a cat deaths trigger, or counts its "
-                                       "first spawn from a trigger.", [False]),
-        })
-    group = obj(
-        "Enemies of the stage that share one trait.",
-        [{"trait": "red", "share_pct": 50.0}],
-        {"trait": field("string", "The trait.", ["red"], enum=TRAITS),
-         "enemy_ids": array("Enemies with the trait.", [[2]],
-                            {"minimum": 0, "type": "integer"}),
-         "share_pct": field("number", "Share of the stage's enemies with this trait, weighted "
-                            "as docs/HOW_IT_WORKS.md defines (M2).", [50.0], "pct",
-                            minimum=0, maximum=100),
-         "modeled": field("boolean", "False when bc-calc does not model this trait's "
-                          "counters (witch, eva, colossus, behemoth, sage).", [True])})
-    profile = obj(
-        "Threat profile of one stage.",
-        [{"stage_id": "RS-000-00", "rankable": True}],
-        {
-            "stage_id": stage_id_field(),
-            "stage_family": field("string", "Family code from the stage file name, as "
-                                  "bc-dataset publishes it (not named in game terms).",
-                                  ["RS"], pattern="^[A-Z]+$"),
-            "stage_name": field(["string", "null"], "Display name from bc-dataset's names "
-                                "table; null when the region has none.",
-                                ["Rich Cat (Easy)", None]),
-            "rankable": field("boolean", "False when a warning blocks ranking.", [True]),
-            "warnings": array("Warnings for this stage.", [[]], ref(
-                "warning", "One warning.", [{"code": "timed_stage"}])),
-            "time_limit_min": field("integer", "Time limit; 0 means none (bc-dataset).", [0],
-                                    "min", minimum=0),
-            "enemy_base_hp": field("integer", "Hit points of the enemy base (bc-dataset).",
-                                   [20000], minimum=0),
-            "enemy_base_enemy_id": field(["integer", "null"], "Enemy standing in for the "
-                                         "base, or null (bc-dataset).", [None], minimum=0),
-            "max_enemies": field("integer", "Most enemies at once, raw value (bc-dataset).",
-                                 [8], minimum=0),
-            "stage_width": field("integer", "Length of the battlefield, as stored "
-                                 "(bc-dataset).", [3200], minimum=0),
-            "enemies": array("Enemies the stage spawns, by enemy_id.", [[]], enemy),
-            "trait_groups": array("Enemies grouped by trait.", [[]], group),
-            "enemy_range_max": field(["integer", "null"], "Longest enemy standing range; "
-                                     "null when the stage spawns no enemy.", [400]),
-            "enemy_range_min": field(["integer", "null"], "Shortest enemy standing range; "
-                                     "null when the stage spawns no enemy.", [110]),
-            "not_modeled": array("What the model ignores for this stage, in plain words.",
-                                 [["Enemy abilities and immunities."]], {"type": "string"}),
-        })
+        {"enemy_id": field("integer", "Enemy ID; base data in enemies.json.", [2], minimum=0),
+         "spawn_lines": field("integer", "Spawn lines with this enemy.", [1], minimum=1),
+         "spawn_count_limited": field("integer", "Sum of spawn_count over lines with a "
+                                      "limit.", [3], minimum=0),
+         "unlimited": field("boolean", "A line has spawn_count 0 (no limit).", [False]),
+         "boss": field("boolean", "A line has boss_code 1 or 2.", [False]),
+         "is_enemy_base": field("boolean", "The enemy stands in for the enemy base.", [False]),
+         "magnification_hp_pct_max": field("integer", "Highest hit point magnification over "
+                                           "the lines, before crowns.", [100], "pct",
+                                           minimum=0),
+         "magnification_atk_pct_max": field("integer", "Highest attack magnification over the "
+                                            "lines, before crowns.", [100], "pct", minimum=0),
+         "hp_magnified": field(["integer", "null"], "Hit points at that magnification and "
+                               "the first crown level, from bc-calc; null when bc-calc "
+                               "refuses (hp_magnified_note).", [400, None], minimum=0),
+         "hp_magnified_note": field(["string", "null"], "Why hp_magnified is null: "
+                                    "readings_disagree (bc-calc's sources round differently, "
+                                    "its Q4), alien_or_starred, or refused.", [None],
+                                    enum=[None, "readings_disagree", "alien_or_starred",
+                                          "refused"]),
+         "earliest_spawn_frames": field(["integer", "null"], "Earliest first spawn over lines "
+                                        "that start with the battle; null if every line "
+                                        "waits for a trigger.", [0, None], "frames",
+                                        minimum=0),
+         "waits_for_trigger": field("boolean", "A line waits for a base or cat-deaths "
+                                    "trigger, or counts its first spawn from one.", [False])})
+    return obj(
+        "Threat profile of one stage.", [{"stage_id": "RS-000-00", "rankable": True}],
+        {"stage_id": stage_id_field(),
+         "stage_family": field("string", "Family code from the stage file name.", ["RS"],
+                               pattern="^[A-Z]+$"),
+         "stage_name": field(["string", "null"], "Display name, or null when the region has "
+                             "none.", ["Rich Cat (Easy)", None]),
+         "rankable": field("boolean", "False when a blocking warning applies.", [True]),
+         "warnings": array("Warning codes (messages in src/bc_counters/contract.py).",
+                           [["restrictions_crowns_unchecked"]],
+                           {"enum": list(WARNING_CODES), "type": "string"}),
+         "link": field(["string", "null"], "single-source when bc-dataset links the family "
+                       "to the game's map numbers (its D-44); null when it does not.",
+                       ["single-source", None], enum=["single-source", None]),
+         "star_count": field(["integer", "null"], "Crown levels of the map (bc-dataset "
+                             "stage_maps.star_count); null when not linked.", [1, None],
+                             minimum=1),
+         "restrictions": ref("restrictions", "Lineup rules, or null.", [None]),
+         "time_limit_min": field("integer", "Time limit; 0 means none.", [0], "min",
+                                 minimum=0),
+         "enemy_base_hp": field("integer", "Hit points of the enemy base.", [20000],
+                                minimum=0),
+         "enemy_base_enemy_id": field(["integer", "null"], "Enemy standing in for the base.",
+                                      [None], minimum=0),
+         "max_enemies": field("integer", "Most enemies at once, raw value.", [8], minimum=0),
+         "stage_width": field("integer", "Length of the battlefield, as stored.", [3200],
+                              minimum=0),
+         "spawns": array("Enemies the stage spawns, by enemy_id.", [[]], spawn, minItems=1)})
+
+
+def stage_family() -> dict[str, Any]:
     props = header_props()
-    props["labels"] = array("Verification label of each profile field.", [[]],
-                            ref("label", "One label.", [{"field": "profiles[].stage_id"}]))
-    props["profiles"] = array("One threat profile per stage, sorted by stage_id. Empty until "
-                              "milestone M2 builds them.", [[]], profile)
+    props.update({
+        "stage_family": field("string", "The family code.", ["RS"], pattern="^[A-Z]+$"),
+        "label_en": field(["string", "null"], "battlecatsinfo's English label for the family "
+                          "(bc-dataset stage_families; single-source community label).",
+                          ["Special Stages"]),
+        "label_ja": field(["string", "null"], "battlecatsinfo's Japanese label.",
+                          ["イベントステージ"]),
+        "labels": array("Verification label of each field.", [[]],
+                        ref("label", "One label.", [{"field": "profiles[].spawns[]"}])),
+        "profiles": array("Threat profiles, sorted by stage_id.", [[]],
+                          ref("profile", "One stage.", [{"stage_id": "RS-000-00"}]))})
     return base_doc(
-        "Threat profiles (threat_profiles.json)",
-        "site/data/<region>/threat_profiles.json: what each stage throws at the player, "
-        "computed offline from bc-dataset (and bc-calc from M2). basis: derived from sources.",
-        "threat_profiles.schema.json", props,
+        "Stage threat profiles of one family",
+        "site/data/<region>/stages/<FAMILY>.json: what each stage throws at the player, from "
+        "bc-dataset and bc-calc. basis: source and derived (see labels).",
+        "stage_family.schema.json", props,
         defs={"generated_by": generated_by_def(), "inputs": inputs_def(),
-              "warning": warning_def(), "label": label_def()})
+              "label": label_def(), "profile": stage_profile_def(),
+              "restrictions": restrictions_def()})
 
 
-def unit_profiles() -> dict[str, Any]:
-    damage_props = {
-        "versus_traits": traits_field("Traits of the hypothetical enemy the hit is computed "
-                                      "against (bc-calc's trait-only enemy)."),
-        "damage_per_attack": field("integer", "Damage of one full attack (all hits) from "
-                                   "bc-calc.", [1200], minimum=0),
-    }
-    damage_props.update(status_props("the bc-calc result"))
-    profile = obj(
-        "Profile of one unit form at one level tier.",
-        [{"unit_id": 0, "form": 0, "scored": True}],
+def stage_index() -> dict[str, Any]:
+    fam = obj("One stage family.", [{"stage_family": "RS", "linked": True}],
+              {"stage_family": field("string", "Family code.", ["RS"], pattern="^[A-Z]+$"),
+               "label_en": field(["string", "null"], "battlecatsinfo's English label.",
+                                 ["Special Stages"]),
+               "label_ja": field(["string", "null"], "battlecatsinfo's Japanese label.",
+                                 ["イベントステージ"]),
+               "linked": field("boolean", "bc-dataset links the family to map numbers.",
+                               [True]),
+               "stage_count": field("integer", "Stages in the family.", [10], minimum=1)})
+    stage = obj("One stage.", [{"stage_id": "RS-000-00", "rankable": True}],
+                {"stage_id": stage_id_field(),
+                 "stage_name": field(["string", "null"], "Display name, or null.",
+                                     ["Rich Cat (Easy)"]),
+                 "stage_family": field("string", "Family code.", ["RS"], pattern="^[A-Z]+$"),
+                 "rankable": field("boolean", "False when a warning replaces the ranking.",
+                                   [True])})
+    props = header_props()
+    props["families"] = array("Families, sorted by code.", [[]], fam)
+    props["stages"] = array("Stages, sorted by stage_id.", [[]], stage)
+    return base_doc("Stage index", "site/data/<region>/stage_index.json: the stage search "
+                    "list.", "stage_index.schema.json", props,
+                    defs={"generated_by": generated_by_def(), "inputs": inputs_def()})
+
+
+def enemies() -> dict[str, Any]:
+    enemy = obj("One enemy (bc-dataset enemies, enemy_stats, enemy_abilities, names).",
+                [{"enemy_id": 2, "traits": ["traitless"]}],
+                {"enemy_id": field("integer", "Enemy ID.", [2], minimum=0),
+                 "enemy_name": field(["string", "null"], "Display name, or null.",
+                                     ["Those Guys", None]),
+                 "traits": traits_field("Traits (bc-dataset enemies.trait_*)."),
+                 "star_code": field("integer", "Star treasure multiplier code (bc-dataset "
+                                    "enemies.star_code; 0 none).", [0], minimum=0),
+                 "abilities": array("Ability keys (bc-dataset enemy_abilities).",
+                                    [["freeze_immune"]], {"type": "string"}),
+                 "hp_base": field("integer", "Hit points at 100% magnification.", [200],
+                                  minimum=0),
+                 "range": field("integer", "Standing range.", [110], minimum=0),
+                 "speed": field("integer", "Movement speed as stored.", [10], minimum=0),
+                 "knockbacks": field("integer", "Knockbacks while losing its hit points.",
+                                     [1], minimum=0)})
+    props = header_props()
+    props["enemies"] = array("Every enemy, sorted by enemy_id.", [[]], enemy)
+    return base_doc("Enemies", "site/data/<region>/enemies.json: base data of every enemy. "
+                    "basis: source.", "enemies.schema.json", props,
+                    defs={"generated_by": generated_by_def(), "inputs": inputs_def()})
+
+
+def units() -> dict[str, Any]:
+    tier_entry = obj(
+        "bc-calc numbers at one level tier; null when the tier is above the unit's caps or "
+        "bc-calc's readings disagree there.", [None, {"hp": 1500}],
+        {"base_level": field("integer", "Base level used.", [30], "level", minimum=1),
+         "plus_level": field("integer", "Plus level used.", [0], "level", minimum=0),
+         "hp": field("integer", "Hit points (bc-calc cat_hp).", [1500], minimum=0),
+         "damage_base": field("integer", "Damage of one attack against a trait-less "
+                              "hypothetical enemy (bc-calc burst).", [1200], minimum=0),
+         "damage_by_trait": field("object", "Trait to damage of one attack against an enemy "
+                                  "with that one trait, only where it differs from "
+                                  "damage_base.", [{"metal": 1}],
+                                  additionalProperties={"minimum": 0, "type": "integer"},
+                                  propertyNames={"enum": TRAITS})},
+        nullable=True)
+    unit = obj(
+        "Profile of one unit form.", [{"unit_id": 0, "form": 0, "scored": True}],
         dict(unit_ref_props(), **{
-            "unit_name": field(["string", "null"], "Display name from bc-dataset's names "
-                               "table; null when the region has none.", ["Cat", None]),
-            "level_tier": field("string", "id of the level tier (level_tiers[].tier_id).",
-                                ["lv30"]),
-            "scored": field("boolean", "False when bc-calc refuses the form because it has an "
-                            "ability bc-calc does not model; the form is then listed as not "
-                            "scored on every result (Andrew's decision 3 of 2026-11-02).",
+            "unit_name": field(["string", "null"], "Display name, or null.", ["Cat", None]),
+            "rarity_code": field("integer", "bc-dataset units.rarity_code.", [0], minimum=0),
+            "max_level": field("integer", "Base level cap (bc-dataset).", [20], "level",
+                               minimum=1),
+            "max_plus_level": field("integer", "Plus level cap (bc-dataset).", [90], "level",
+                                    minimum=0),
+            "cost_eoc1_raw": field("integer", "Stored deploy cost; the cost in battle is "
+                                   "UNKNOWN (bc-dataset OQ-3).", [50], "cost", minimum=0),
+            "recharge_frames": field("integer", "Recharge time.", [150], "frames", minimum=0),
+            "range": field("integer", "Standing range.", [140], minimum=0),
+            "speed": field("integer", "Movement speed as stored.", [10], minimum=0),
+            "knockbacks": field("integer", "Knockbacks while losing its hit points.", [3],
+                                minimum=0),
+            "target_traits": traits_field("Traits the form targets (bc-dataset targets_*)."),
+            "abilities": array("Ability keys (bc-dataset unit_form_abilities).",
+                               [["strong_against"]], {"type": "string"}),
+            "crowd_control": array(
+                "Its freeze, slow and knockback abilities, with their chance (bc-dataset).",
+                [[{"ability": "freeze", "chance_pct": 30}]],
+                obj("One crowd-control ability.", [{"ability": "freeze", "chance_pct": 30}],
+                    {"ability": field("string", "Ability key.", ["freeze"],
+                                      enum=["freeze", "slow", "knockback"]),
+                     "chance_pct": field(["integer", "null"], "Chance in percent; null when "
+                                         "bc-dataset gives none (counted as always).", [30],
+                                         "pct", minimum=0, maximum=100)})),
+            "offensive_traits": traits_field("Traits it deals more damage to, by bc-calc's "
+                                             "numbers (damage_by_trait above damage_base)."),
+            "defensive_traits": traits_field("Targeted traits it takes less damage from "
+                                             "(resistant or insanely_tough; bc-dataset)."),
+            "scored": field("boolean", "False when bc-calc refuses the form; it is then "
+                            "listed as not scored on every result (Andrew's decision 3).",
                             [True]),
-            "not_scored_abilities": array("Abilities that make bc-calc refuse the form; "
-                                          "empty when scored.", [[], ["wave"]],
+            "not_scored_abilities": array("Abilities behind the refusal.", [[], ["wave"]],
                                           {"type": "string"}),
-            "abilities": array("Every ability key of the form (bc-dataset "
-                               "unit_form_abilities.ability).", [["strong_against"]],
-                               {"type": "string"}),
-            "cost_eoc1_raw": field("integer", "Deploy cost as stored (bc-dataset); the cost "
-                                   "shown in battle is UNKNOWN (bc-dataset OQ-3).", [50],
-                                   "cost", minimum=0),
-            "recharge_frames": field("integer", "Recharge time (bc-dataset).", [150],
-                                     "frames", minimum=0),
-            "range": field("integer", "Standing range (bc-dataset).", [140], minimum=0),
-            "speed": field("integer", "Movement speed as stored (bc-dataset).", [10],
-                           minimum=0),
-            "knockbacks": field("integer", "Knockbacks while losing its hit points "
-                                "(bc-dataset).", [3], minimum=0),
-            "hp": field(["integer", "null"], "Hit points at the tier's level from bc-calc; "
-                        "null when bc-calc refuses.", [1500, None], minimum=0),
-            "target_traits": traits_field("Traits the form targets (bc-dataset "
-                                          "unit_form_stats.targets_*)."),
-            "damage": array("Damage per attack against each trait mix the stage profiles "
-                            "use; empty when not scored. No DPS: no input has the attack "
-                            "animation length (Andrew's decision 4b).", [[]],
-                            obj("Damage against one trait mix.", [{"versus_traits": []}],
-                                damage_props)),
+            "not_scored_reason": field(["string", "null"], "unmodeled_ability, "
+                                       "critical_hit_flags (bc-dataset has no per-hit flags), "
+                                       "readings_disagree, refused, or null when scored.",
+                                       [None], enum=[None, "unmodeled_ability",
+                                                     "critical_hit_flags",
+                                                     "readings_disagree", "refused"]),
+            "not_scored_detail": field(["string", "null"], "bc-calc's own message.", [None]),
             "attack_cycle_lower_bound_frames": field(
-                ["integer", "null"], "Lower bound on the time between attacks: the larger "
-                "of time_between_attacks_frames and the last hit's foreswing. basis: modeled. "
-                "null when not scored.", [30, None], "frames", minimum=0),
-            "roles": array("Roles assigned by the numeric rules in docs/HOW_IT_WORKS.md (M2).",
-                           [["frontline"]], {"type": "string"}),
+                ["integer", "null"], "Lower bound on the time from one attack to the next: "
+                "bc-calc's attack interval with no backswing. basis: modeled.", [37, None],
+                "frames", minimum=0),
+            "tiers": field("object", "Tier id to the numbers at that tier; empty when not "
+                           "scored.", [{}], additionalProperties={"$ref": "#/$defs/tier"}),
         }))
-    tier = obj("One level tier the profiles are computed at.",
-               [{"tier_id": "lv30", "level": 30, "plus_level": 0}],
-               {"tier_id": field("string", "Tier id.", ["lv30"], pattern="^[a-z0-9_]+$"),
-                "level": field("integer", "Base level.", [30], "level", minimum=1),
-                "plus_level": field("integer", "Plus level.", [0], "level", minimum=0)})
+    tier = obj("One level tier.", [{"tier_id": "lv30", "level": 30}],
+               {"tier_id": field("string", "Tier id.", ["lv30"], pattern="^lv[0-9]+$"),
+                "level": field("integer", "Total level (base plus plus level).", [30],
+                               "level", minimum=1)})
     props = header_props()
-    props["level_tiers"] = array("Level tiers the profiles are computed at.", [[]], tier)
-    props["labels"] = array("Verification label of each profile field.", [[]],
-                            ref("label", "One label.", [{"field": "profiles[].hp"}]))
-    props["profiles"] = array("One profile per unit form and level tier, sorted by unit_id, "
-                              "form, level_tier. Empty until milestone M2 builds them.", [[]],
-                              profile)
-    return base_doc(
-        "Unit profiles (unit_profiles.json)",
-        "site/data/<region>/unit_profiles.json: what each owned form can offer, computed "
-        "offline from bc-dataset and bc-calc (from M2).",
-        "unit_profiles.schema.json", props,
-        defs={"generated_by": generated_by_def(), "inputs": inputs_def(),
-              "label": label_def()})
+    props["level_tiers"] = array("The level tiers.", [[]], tier)
+    props["treasures"] = obj("Treasure values used (a modeled assumption: bc-calc's maximum "
+                             "for attack and health, no fruit).", [{"attack": 300}],
+                             {"attack": field("integer", "Attack treasure.", [300]),
+                              "health": field("integer", "Health treasure.", [300])})
+    props["labels"] = array("Verification label of each field.", [[]],
+                            ref("label", "One label.", [{"field": "units[].range"}]))
+    props["units"] = array("Every form, sorted by unit_id then form.", [[]], unit)
+    return base_doc("Unit profiles (units.json)", "site/data/<region>/units.json: what each "
+                    "form offers, from bc-dataset and bc-calc v0.1.0.", "units.schema.json",
+                    props, defs={"generated_by": generated_by_def(), "inputs": inputs_def(),
+                                 "label": label_def(), "tier": tier_entry})
 
 
 def lineup_result() -> dict[str, Any]:
     unit = obj("A unit form.", [{"unit_id": 0, "form": 0}], unit_ref_props())
     reason = obj(
         "One reason, built from a template with real numbers.",
-        [{"template_id": "anti_trait", "text": "Strong against red: 1.5x damage.",
-          "numbers": {"multiplier": 1.5}}],
-        {"template_id": field("string", "Template the text was built from "
-                              "(docs/HOW_IT_WORKS.md, M2).", ["anti_trait"]),
+        [{"template_id": "damage", "text": "About 120 damage per attack.", "numbers": {}}],
+        {"template_id": field("string", "Template (docs/HOW_IT_WORKS.md).", ["damage"],
+                              enum=["level", "damage", "anti_trait", "defense_trait",
+                                    "frontline", "range", "crowd_control", "economy",
+                                    "cycle"]),
          "text": field("string", "The reason in plain words.",
-                       ["Strong against red: 1.5x damage."]),
-         "numbers": field("object", "The numbers filled into the template, by name.",
-                          [{"multiplier": 1.5}],
-                          additionalProperties={"type": ["number", "string", "boolean"]})})
+                       ["About 120 damage per attack."]),
+         "numbers": field("object", "The numbers in the text, by name.", [{"hp": 1500}],
+                          additionalProperties={"type": ["number", "string"]})})
     slot = obj(
-        "One slot of a lineup.", [{"row": 1, "position": 1, "unit_id": 0, "form": 0}],
-        dict({"row": field("integer", "Lineup row, 1 or 2 (lineup size: 2 rows of 5, "
-                           "single-source, docs/DECISIONS.md D-11).", [1], minimum=1,
-                           maximum=2),
+        "One slot.", [{"row": 1, "position": 1, "unit_id": 0, "form": 0}],
+        dict({"row": field("integer", "Row, 1 or 2 (2 rows of 5, single-source).", [1],
+                           minimum=1, maximum=2),
               "position": field("integer", "Position in the row, 1 to 5.", [1], minimum=1,
                                 maximum=5)},
              **unit_ref_props(),
              **{"unit_name": field(["string", "null"], "Display name, or null.", ["Cat"]),
-                "roles": array("Roles of the form (numeric rules, M2).", [["frontline"]],
-                               {"type": "string"}),
-                "reasons": array("Why this form is in the lineup.", [[]], reason)}))
+                "level_tier": field("string", "Tier used.", ["lv30"], pattern="^lv[0-9]+$"),
+                "roles": array("Role labels (numeric rules, docs/HOW_IT_WORKS.md).",
+                               [["damage"]], {"enum": ["damage", "frontline", "long range",
+                                                       "economy", "crowd control",
+                                                       "anti-trait"], "type": "string"}),
+                "reasons": array("Why this form is here.", [[]], reason)}))
     coverage = obj(
-        "How one trait group of the stage is covered.", [{"trait": "red", "share_pct": 50.0}],
+        "How one trait group is covered.", [{"trait": "red", "share_pct": 50.0}],
         {"trait": field("string", "The trait.", ["red"], enum=TRAITS),
-         "share_pct": field("number", "Share of the stage's threat (threat profile).", [50.0],
-                            "pct", minimum=0, maximum=100),
-         "covered_by": array("Slots whose forms counter the trait.", [[]], unit),
-         "modeled": field("boolean", "False when the trait's counters are not modeled.",
+         "share_pct": field("number", "Share of the threat (modeled weights).", [50.0], "pct",
+                            minimum=0, maximum=100),
+         "covered_by": array("Forms with a damage or defense bonus against it.", [[]], unit),
+         "modeled": field("boolean", "False for traits whose counters are not modeled.",
                           [True])})
     swap = obj(
-        "One single swap that would change the ranking.",
-        [{"note": "Swapping changes rank 1 to rank 2."}],
+        "One single swap and what it does to the score.", [{"new_rank": None}],
         {"swap_out": ref("unit", "Form taken out.", [{"unit_id": 0, "form": 0}]),
          "swap_in": ref("unit", "Owned form put in.", [{"unit_id": 1, "form": 0}]),
-         "new_rank": field(["integer", "null"], "Rank of the changed lineup, or null when it "
-                           "falls out of the top three.", [2, None], minimum=1),
-         "note": field("string", "Plain explanation.", ["Swapping changes rank 1 to rank 2."])})
+         "score": field("number", "Score of the changed lineup.", [1.5]),
+         "new_rank": field(["integer", "null"], "Rank the changed lineup would take, or null "
+                           "below the top three.", [2, None], minimum=1, maximum=3),
+         "note": field("string", "Plain explanation.", ["Score 2.1 becomes 1.9."])})
     lineup = obj(
-        "One ranked lineup.", [{"rank": 1, "score": 0.5}],
+        "One ranked lineup.", [{"rank": 1, "score": 2.5}],
         {"rank": field("integer", "Rank, 1 is best.", [1], minimum=1, maximum=3),
-         "score": field("number", "Coverage objective value (docs/HOW_IT_WORKS.md, M2). "
-                        "basis: modeled.", [0.5]),
-         "slots": array("The slots, at most the lineup size.", [[]], slot, maxItems=10),
-         "coverage": array("Coverage table against the stage's trait groups.", [[]],
-                           coverage),
-         "weak_points": array("Weak points of the lineup, in plain words.", [[]],
-                              {"type": "string"}),
-         "sensitivity": array("Single swaps that would change the ranking.", [[]], swap)})
+         "score": field("number", "Lineup value (docs/HOW_IT_WORKS.md). basis: modeled.",
+                        [2.5]),
+         "slots": array("The slots.", [[]], slot, maxItems=10),
+         "coverage": array("Coverage of the stage's trait groups.", [[]], coverage),
+         "weak_points": array("Weak points, in plain words.", [[]], {"type": "string"}),
+         "sensitivity": array("Best single swaps (rank 1 only).", [[]], swap, maxItems=3)})
     not_scored = obj(
-        "An owned form that is not scored (Andrew's decision 3 of 2026-11-02).",
+        "An owned form that is not scored (Andrew's decision 3).",
         [{"unit_id": 59, "form": 2, "abilities": ["wave"]}],
         dict(unit_ref_props(), **{
             "unit_name": field(["string", "null"], "Display name, or null.", [None]),
-            "abilities": array("Ability names bc-calc does not model.", [["wave"]],
-                               {"type": "string"}, minItems=1)}))
+            "abilities": array("Ability names behind the refusal (empty when the reason is "
+                               "readings_disagree).", [["wave"]], {"type": "string"})}))
+    excluded = obj("An owned form the stage's rules do not allow.",
+                   [{"unit_id": 0, "form": 0, "reason": "rarity"}],
+                   dict(unit_ref_props(), reason=field("string", "rarity or unit_group.",
+                                                       ["rarity"],
+                                                       enum=["rarity", "unit_group"])))
+    warning = obj("One warning.", [{"code": "timed_stage", "blocks_ranking": True}],
+                  {"code": field("string", "Warning code.", ["timed_stage"],
+                                 enum=list(WARNING_CODES)),
+                   "message": field("string", "Message shown to people.", ["..."]),
+                   "blocks_ranking": field("boolean", "True when it replaces the ranking.",
+                                           [True])})
     props = {
         "schema_version": schema_version_field(),
         "disclaimer": field("string", "Shown on every result (spec section 6).", [DISCLAIMER],
                             const=DISCLAIMER),
         "release_label": field("string", "beta until a human has filled and reviewed the "
-                               "benchmark (spec acceptance criterion 9).", ["beta"],
-                               enum=["beta"]),
-        "basis": field("string", "Always modeled: the ranking is a heuristic.", ["modeled"],
-                       const="modeled"),
-        "status": field("string", "Always heuristic: no ground truth without simulation.",
-                        ["heuristic"], const="heuristic"),
+                               "benchmark.", ["beta"], enum=["beta"]),
+        "basis": field("string", "Always modeled.", ["modeled"], const="modeled"),
+        "status": field("string", "Always heuristic.", ["heuristic"], const="heuristic"),
         "region": region_field(),
         "game_version": game_version_field(),
         "stage_id": stage_id_field(),
         "stage_name": field(["string", "null"], "Display name, or null.", ["Rich Cat (Easy)"]),
-        "generated_by": ref("generated_by", "Which tool and version wrote the result.",
-                            [{"tool": "bc-counters"}]),
+        "generated_by": ref("generated_by", "Which tool and version.", [{"tool": "bc-counters"}]),
         "inputs": ref("inputs", "Provenance of the inputs.", [{"bc_calc": None}]),
-        "settings": obj(
-            "Settings the result was computed with.", [{"wallet_level": 1}],
-            {"wallet_level": field("integer", "Wallet level the user set; a modeled "
-                                   "setting, not a game fact (docs/OPEN_QUESTIONS.md OQ-8).",
-                                   [1], minimum=1),
-             "weights_sha256": field("string", "SHA-256 of the weights used, so a result can "
-                                     "be reproduced.", ["0" * 64], pattern=SHA256_PATTERN),
-             "default_level_tier": field("string", "Level tier for forms with no level "
-                                         "given.", ["lv30"])}),
-        "owned": obj(
-            "What was done with the owned forms.", [{"forms_given": 2}],
-            {"forms_given": field("integer", "Owned forms in the input.", [2], minimum=0),
-             "forms_missing_from_data": array(
-                 "Owned forms the data version lacks; ignored and listed "
-                 "(docs/DECISIONS.md I-9).", [[]], unit)}),
-        "ranked": field("boolean", "False when a warning blocks ranking; lineups is then "
-                        "empty.", [True]),
-        "warnings": array("Warnings for this stage and input.", [[]],
-                          ref("warning", "One warning.", [{"code": "timed_stage"}])),
-        "lineups": array("Up to three ranked lineups (spec section 1).", [[]], lineup,
-                         maxItems=3),
-        "not_scored": array("Owned forms that were not scored, with the ability names.", [[]],
+        "settings": obj("Settings used.", [{"wallet_level": 5}],
+                        {"wallet_level": field("integer", "Wallet setting 1 to 10 (a modeled "
+                                               "knob, not a game level; OQ-8).", [5],
+                                               minimum=1, maximum=10),
+                         "default_level_tier": field("string", "Tier for forms with no "
+                                                     "level given.", ["lv30"],
+                                                     pattern="^lv[0-9]+$")}),
+        "weights": field("object", "The model constants used, by id (config/weights.yml).",
+                         [{"offense": 1.0}], additionalProperties={"type": "number"}),
+        "owned": obj("What happened to the owned forms.", [{"forms_given": 2}],
+                     {"forms_given": field("integer", "Owned forms given.", [2], minimum=0),
+                      "forms_missing_from_data": array("Forms this data version lacks; "
+                                                       "ignored (DECISIONS I-9).", [[]], unit),
+                      "forms_excluded": array("Forms the stage's rules exclude.", [[]],
+                                              excluded)}),
+        "restrictions": ref("restrictions", "The stage's lineup rules, or null.", [None]),
+        "ranked": field("boolean", "False when a warning replaces the ranking.", [True]),
+        "warnings": array("Warnings.", [[]], warning),
+        "lineups": array("Up to three ranked lineups.", [[]], lineup, maxItems=3),
+        "not_scored": array("Owned forms not scored, with the ability names.", [[]],
                             not_scored),
         "not_modeled": array("What the model ignores, shown with every result.",
-                             [["Enemy abilities and immunities."]], {"type": "string"},
-                             minItems=1),
+                             [["Combos, talents and orbs."]], {"type": "string"}, minItems=1),
     }
     return base_doc(
         "Lineup result",
-        "What the CLI prints with --json and the site shows: up to three ranked lineups for "
-        "one stage and one owned set, with reasons, coverage, weak points and what is not "
-        "modeled. basis: modeled; status: heuristic.",
+        "What `bc-counters stage --json` prints and the site shows: up to three ranked lineups "
+        "for one stage and one owned set. basis: modeled; status: heuristic.",
         "lineup_result.schema.json", props,
-        defs={"generated_by": generated_by_def(), "inputs": inputs_def(),
-              "warning": warning_def(), "unit": unit})
+        defs={"generated_by": generated_by_def(), "inputs": inputs_def(), "unit": unit,
+              "restrictions": restrictions_def()})
 
 
 def weights() -> dict[str, Any]:
@@ -715,8 +762,10 @@ def site_provenance() -> dict[str, Any]:
 
 
 SCHEMAS = {
-    "threat_profiles.schema.json": threat_profiles,
-    "unit_profiles.schema.json": unit_profiles,
+    "stage_family.schema.json": stage_family,
+    "stage_index.schema.json": stage_index,
+    "enemies.schema.json": enemies,
+    "units.schema.json": units,
     "lineup_result.schema.json": lineup_result,
     "weights.schema.json": weights,
     "golden_case.schema.json": golden_case,

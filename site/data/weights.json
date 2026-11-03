@@ -1,0 +1,115 @@
+{
+  "schema_version": "0.2.0",
+  "weights": [
+    {
+      "description": "Multiplies the threat weight of an enemy that appears as a boss.",
+      "effect": "Raising it makes the stage's bosses count for more in shares and coverage.",
+      "id": "boss_weight",
+      "max": 5.0,
+      "min": 1.0,
+      "step": 0.5,
+      "unit": null,
+      "value": 2.0
+    },
+    {
+      "description": "Bonus for each trait group a lineup covers, times that group's share of the threat.",
+      "effect": "Raising it favors lineups that answer every enemy trait over raw strength.",
+      "id": "coverage",
+      "max": 3.0,
+      "min": 0.0,
+      "step": 0.1,
+      "unit": null,
+      "value": 1.0
+    },
+    {
+      "description": "Weight of the share of the threat a cat can freeze, slow or knock back (enemies immune to it do not count).",
+      "effect": "Raising it favors crowd-control cats.",
+      "id": "crowd_control",
+      "max": 2.0,
+      "min": 0.0,
+      "step": 0.1,
+      "unit": null,
+      "value": 0.5
+    },
+    {
+      "description": "Weight of low stored cost and short recharge, scaled down as the wallet level rises.",
+      "effect": "Raising it favors cheap, fast-recharging cats.",
+      "id": "economy",
+      "max": 2.0,
+      "min": 0.0,
+      "step": 0.1,
+      "unit": null,
+      "value": 0.5
+    },
+    {
+      "description": "Most slots one lineup may give to cats with the same main role (the diversity rule).",
+      "effect": "Lowering it forces more varied lineups.",
+      "id": "max_same_role",
+      "max": 10,
+      "min": 1,
+      "step": 1,
+      "unit": "slots",
+      "value": 4
+    },
+    {
+      "description": "Weight of damage per attack against the stage's enemies, relative to the best owned cat.",
+      "effect": "Raising it favors hard hitters.",
+      "id": "offense",
+      "max": 3.0,
+      "min": 0.0,
+      "step": 0.1,
+      "unit": null,
+      "value": 1.0
+    },
+    {
+      "description": "Weight of the share of the threat whose standing range is shorter than the cat's.",
+      "effect": "Raising it favors long-range cats.",
+      "id": "range",
+      "max": 2.0,
+      "min": 0.0,
+      "step": 0.1,
+      "unit": null,
+      "value": 0.5
+    },
+    {
+      "description": "A cat gets a role label when its value for that part of the score is at least this (0 to 1).",
+      "effect": "Changes only the role labels and the main role used by the diversity rule.",
+      "id": "role_threshold",
+      "max": 1.0,
+      "min": 0.1,
+      "step": 0.05,
+      "unit": null,
+      "value": 0.5
+    },
+    {
+      "description": "Weight of hit points per unit of stored cost, relative to the best owned cat.",
+      "effect": "Raising it favors sturdy, cheap meat shields.",
+      "id": "survivability",
+      "max": 2.0,
+      "min": 0.0,
+      "step": 0.1,
+      "unit": null,
+      "value": 0.5
+    },
+    {
+      "description": "How many spawns a spawn line with no limit counts as when weighing the threat.",
+      "effect": "Raising it makes endlessly spawning enemies count for more.",
+      "id": "unlimited_spawn_count",
+      "max": 50,
+      "min": 1,
+      "step": 1,
+      "unit": "spawns",
+      "value": 10
+    },
+    {
+      "description": "A trait group with at least this share of the threat that no cat covers is listed as a weak point.",
+      "effect": "Lowering it lists more weak points.",
+      "id": "weak_share_pct",
+      "max": 100,
+      "min": 0,
+      "step": 5,
+      "unit": "pct",
+      "value": 20
+    }
+  ]
+}

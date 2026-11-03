@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 from jsonschema import Draft202012Validator
 
-from bc_counters import contract
+from bc_counters import contract, service, weights
 from tools import gen_schemas
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -60,18 +60,29 @@ def test_lineup_size_is_two_rows_of_five_and_labeled():
     assert slot  # $defs exist; slot bounds are checked below through validation
 
 
-def result(name="SYNTHETIC_result_ranked.json"):
-    return json.loads((ROOT / "tests/fixtures/results/valid" / name).read_text())
+FIXTURE = ROOT / "fixtures" / "bc-dataset-en-14.7.0-subset"
+SETTINGS = {"wallet_level": 5, "default_level_tier": "lv30"}
+
+
+@pytest.fixture(scope="module")
+def bundle():
+    return service.from_dataset(FIXTURE)
+
+
+def make_result(bundle, stage_id="EX-029-01"):
+    values, _, _ = weights.load()
+    return service.rank_stage(bundle, stage_id, service.all_forms(bundle), SETTINGS, values)
 
 
 def errors(doc):
     v = Draft202012Validator(load("lineup_result.schema.json"))
-    return list(v.iter_errors(doc))
+    return list(v.iter_errors(json.loads(json.dumps(doc))))
 
 
-def test_synthetic_results_are_valid():
-    assert errors(result()) == []
-    assert errors(result("SYNTHETIC_result_blocked.json")) == []
+@pytest.mark.parametrize("stage_id", ["EX-029-01", "RS-130-00", "RC-081-01", "RR-000-00",
+                                      "L-000-22", "EX-036-01"])
+def test_real_results_are_valid(bundle, stage_id):
+    assert errors(make_result(bundle, stage_id)) == []
 
 
 @pytest.mark.parametrize("change", [
@@ -82,16 +93,16 @@ def test_synthetic_results_are_valid():
     lambda d: d.update(lineups=d["lineups"] * 4),
     lambda d: d["lineups"][0]["slots"][0].update(row=3),
     lambda d: d["lineups"][0]["slots"][0].update(position=6),
-    lambda d: d["not_scored"][0].update(abilities=[]),
+    lambda d: d["not_scored"][0].update(unit_id=-1),
     lambda d: d.update(release_label="stable"),
 ])
-def test_result_schema_refuses(change):
-    doc = result()
+def test_result_schema_refuses(bundle, change):
+    doc = json.loads(json.dumps(make_result(bundle)))
     change(doc)
     assert errors(doc)
 
 
-def test_warning_codes_documented_in_schema():
-    codes = load("threat_profiles.schema.json")["$defs"]["warning"]["properties"]["code"]
-    for code in codes["enum"]:
-        assert code in codes["description"]
+def test_warning_codes_match_code():
+    enum = load("stage_family.schema.json")["$defs"]["profile"]["properties"]["warnings"]
+    assert set(enum["items"]["enum"]) == set(contract.WARNING_MESSAGES)
+    assert set(contract.WARNING_MESSAGES) >= contract.BLOCKING_WARNINGS

@@ -250,6 +250,162 @@
       "type": "object",
       "x-unit": null
     },
+    "restrictions": {
+      "additionalProperties": false,
+      "description": "The stage's lineup rules at the first crown level, combined as bc-dataset's ID_SCHEME.md describes (masks intersect, smallest limit, highest minimum, lowest maximum, every group applies). null when the stage family is not linked to the game's map numbers. Status single-source (the map link).",
+      "examples": [
+        null,
+        {
+          "rarity_mask": 6,
+          "rule_count": 1
+        }
+      ],
+      "properties": {
+        "cost_max": {
+          "description": "Highest allowed cost in battle; null for none.",
+          "examples": [
+            3000,
+            null
+          ],
+          "type": [
+            "integer",
+            "null"
+          ],
+          "x-unit": "cost"
+        },
+        "cost_min": {
+          "description": "Lowest allowed cost in battle; null for none. A stage with a cost rule is not ranked.",
+          "examples": [
+            null
+          ],
+          "type": [
+            "integer",
+            "null"
+          ],
+          "x-unit": "cost"
+        },
+        "deploy_limit": {
+          "description": "Most cats on the field at once; null for none. Shown, not modeled.",
+          "examples": [
+            10,
+            null
+          ],
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ],
+          "x-unit": null
+        },
+        "first_row_only": {
+          "description": "Only the first lineup row may be deployed; the lineup then has 5 slots.",
+          "examples": [
+            false
+          ],
+          "type": "boolean",
+          "x-unit": null
+        },
+        "rarity_mask": {
+          "description": "Allowed rarities: bit k set allows units.rarity_code k; null for no rarity rule.",
+          "examples": [
+            6,
+            null
+          ],
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ],
+          "x-unit": null
+        },
+        "rule_count": {
+          "description": "Rules that apply at the first crown level.",
+          "examples": [
+            1
+          ],
+          "minimum": 0,
+          "type": "integer",
+          "x-unit": null
+        },
+        "unit_groups": {
+          "description": "Unit group rules.",
+          "examples": [
+            []
+          ],
+          "items": {
+            "additionalProperties": false,
+            "description": "One unit group rule.",
+            "examples": [
+              {
+                "list_type": "deny",
+                "unit_group_id": 2
+              }
+            ],
+            "properties": {
+              "list_type": {
+                "description": "allow: only these units; deny: not these.",
+                "enum": [
+                  "allow",
+                  "deny"
+                ],
+                "examples": [
+                  "deny"
+                ],
+                "type": "string",
+                "x-unit": null
+              },
+              "unit_group_id": {
+                "description": "bc-dataset unit_group_id.",
+                "examples": [
+                  2
+                ],
+                "minimum": 0,
+                "type": "integer",
+                "x-unit": null
+              },
+              "unit_ids": {
+                "description": "The group's units (bc-dataset unit_group_members).",
+                "examples": [
+                  [
+                    289,
+                    300
+                  ]
+                ],
+                "items": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "type": "array",
+                "x-unit": null
+              }
+            },
+            "required": [
+              "unit_group_id",
+              "list_type",
+              "unit_ids"
+            ],
+            "type": "object",
+            "x-unit": null
+          },
+          "type": "array",
+          "x-unit": null
+        }
+      },
+      "required": [
+        "rule_count",
+        "rarity_mask",
+        "deploy_limit",
+        "first_row_only",
+        "cost_min",
+        "cost_max",
+        "unit_groups"
+      ],
+      "type": [
+        "object",
+        "null"
+      ],
+      "x-unit": null
+    },
     "unit": {
       "additionalProperties": false,
       "description": "A unit form.",
@@ -286,75 +442,16 @@
       ],
       "type": "object",
       "x-unit": null
-    },
-    "warning": {
-      "additionalProperties": false,
-      "description": "One warning about a stage or result. A warning with blocks_ranking true replaces the ranking with this warning (spec section 5; Andrew's decision 4c of 2026-11-02).",
-      "examples": [
-        {
-          "blocks_ranking": true,
-          "code": "timed_stage",
-          "message": "This stage has a time limit."
-        }
-      ],
-      "properties": {
-        "blocks_ranking": {
-          "description": "True when no lineup is ranked because of this warning.",
-          "examples": [
-            true
-          ],
-          "type": "boolean",
-          "x-unit": null
-        },
-        "code": {
-          "description": "Stable warning code. Codes: alien_enemy: an enemy has the alien trait; bc-calc does not compute its stats; starred_enemy: an enemy is a starred alien; timed_stage: the stage has a time limit, so its triggers count damage, not percent; multi_crown: the stage has more than one crown difficulty; crowns_unknown: the inputs do not say how many crowns the stage has; restrictions_unknown: the inputs do not carry this stage's lineup restrictions; enemy_abilities_unknown: the inputs do not carry enemy abilities and immunities; unmodeled_trait: an enemy has a trait whose counters bc-calc does not model; unnamed_enemy: an enemy has no name in the region's name file; enemy_base_stand_in: an enemy stands in for the enemy base; cat_deaths_trigger: a spawn line waits for a number of cat deaths; missing_field: a field the model needs is missing from the inputs; unparsed_feature: the stage has a feature this tool cannot read.",
-          "enum": [
-            "alien_enemy",
-            "starred_enemy",
-            "timed_stage",
-            "multi_crown",
-            "crowns_unknown",
-            "restrictions_unknown",
-            "enemy_abilities_unknown",
-            "unmodeled_trait",
-            "unnamed_enemy",
-            "enemy_base_stand_in",
-            "cat_deaths_trigger",
-            "missing_field",
-            "unparsed_feature"
-          ],
-          "examples": [
-            "timed_stage"
-          ],
-          "type": "string",
-          "x-unit": null
-        },
-        "message": {
-          "description": "Plain-language message shown to people.",
-          "examples": [
-            "This stage has a time limit."
-          ],
-          "type": "string",
-          "x-unit": null
-        }
-      },
-      "required": [
-        "code",
-        "message",
-        "blocks_ranking"
-      ],
-      "type": "object",
-      "x-unit": null
     }
   },
   "$id": "https://github.com/ASM-21/bc-counters/schemas/lineup_result.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
-  "description": "What the CLI prints with --json and the site shows: up to three ranked lineups for one stage and one owned set, with reasons, coverage, weak points and what is not modeled. basis: modeled; status: heuristic.",
+  "description": "What `bc-counters stage --json` prints and the site shows: up to three ranked lineups for one stage and one owned set. basis: modeled; status: heuristic.",
   "properties": {
     "basis": {
       "const": "modeled",
-      "description": "Always modeled: the ranking is a heuristic.",
+      "description": "Always modeled.",
       "examples": [
         "modeled"
       ],
@@ -381,7 +478,7 @@
     },
     "generated_by": {
       "$ref": "#/$defs/generated_by",
-      "description": "Which tool and version wrote the result.",
+      "description": "Which tool and version.",
       "examples": [
         {
           "tool": "bc-counters"
@@ -400,7 +497,7 @@
       "x-unit": null
     },
     "lineups": {
-      "description": "Up to three ranked lineups (spec section 1).",
+      "description": "Up to three ranked lineups.",
       "examples": [
         []
       ],
@@ -410,18 +507,18 @@
         "examples": [
           {
             "rank": 1,
-            "score": 0.5
+            "score": 2.5
           }
         ],
         "properties": {
           "coverage": {
-            "description": "Coverage table against the stage's trait groups.",
+            "description": "Coverage of the stage's trait groups.",
             "examples": [
               []
             ],
             "items": {
               "additionalProperties": false,
-              "description": "How one trait group of the stage is covered.",
+              "description": "How one trait group is covered.",
               "examples": [
                 {
                   "share_pct": 50.0,
@@ -430,7 +527,7 @@
               ],
               "properties": {
                 "covered_by": {
-                  "description": "Slots whose forms counter the trait.",
+                  "description": "Forms with a damage or defense bonus against it.",
                   "examples": [
                     []
                   ],
@@ -475,7 +572,7 @@
                   "x-unit": null
                 },
                 "modeled": {
-                  "description": "False when the trait's counters are not modeled.",
+                  "description": "False for traits whose counters are not modeled.",
                   "examples": [
                     true
                   ],
@@ -483,7 +580,7 @@
                   "x-unit": null
                 },
                 "share_pct": {
-                  "description": "Share of the stage's threat (threat profile).",
+                  "description": "Share of the threat (modeled weights).",
                   "examples": [
                     50.0
                   ],
@@ -541,33 +638,34 @@
             "x-unit": null
           },
           "score": {
-            "description": "Coverage objective value (docs/HOW_IT_WORKS.md, M2). basis: modeled.",
+            "description": "Lineup value (docs/HOW_IT_WORKS.md). basis: modeled.",
             "examples": [
-              0.5
+              2.5
             ],
             "type": "number",
             "x-unit": null
           },
           "sensitivity": {
-            "description": "Single swaps that would change the ranking.",
+            "description": "Best single swaps (rank 1 only).",
             "examples": [
               []
             ],
             "items": {
               "additionalProperties": false,
-              "description": "One single swap that would change the ranking.",
+              "description": "One single swap and what it does to the score.",
               "examples": [
                 {
-                  "note": "Swapping changes rank 1 to rank 2."
+                  "new_rank": null
                 }
               ],
               "properties": {
                 "new_rank": {
-                  "description": "Rank of the changed lineup, or null when it falls out of the top three.",
+                  "description": "Rank the changed lineup would take, or null below the top three.",
                   "examples": [
                     2,
                     null
                   ],
+                  "maximum": 3,
                   "minimum": 1,
                   "type": [
                     "integer",
@@ -578,9 +676,17 @@
                 "note": {
                   "description": "Plain explanation.",
                   "examples": [
-                    "Swapping changes rank 1 to rank 2."
+                    "Score 2.1 becomes 1.9."
                   ],
                   "type": "string",
+                  "x-unit": null
+                },
+                "score": {
+                  "description": "Score of the changed lineup.",
+                  "examples": [
+                    1.5
+                  ],
+                  "type": "number",
                   "x-unit": null
                 },
                 "swap_in": {
@@ -609,23 +715,25 @@
               "required": [
                 "swap_out",
                 "swap_in",
+                "score",
                 "new_rank",
                 "note"
               ],
               "type": "object",
               "x-unit": null
             },
+            "maxItems": 3,
             "type": "array",
             "x-unit": null
           },
           "slots": {
-            "description": "The slots, at most the lineup size.",
+            "description": "The slots.",
             "examples": [
               []
             ],
             "items": {
               "additionalProperties": false,
-              "description": "One slot of a lineup.",
+              "description": "One slot.",
               "examples": [
                 {
                   "form": 0,
@@ -645,6 +753,15 @@
                   "type": "integer",
                   "x-unit": null
                 },
+                "level_tier": {
+                  "description": "Tier used.",
+                  "examples": [
+                    "lv30"
+                  ],
+                  "pattern": "^lv[0-9]+$",
+                  "type": "string",
+                  "x-unit": null
+                },
                 "position": {
                   "description": "Position in the row, 1 to 5.",
                   "examples": [
@@ -656,7 +773,7 @@
                   "x-unit": null
                 },
                 "reasons": {
-                  "description": "Why this form is in the lineup.",
+                  "description": "Why this form is here.",
                   "examples": [
                     []
                   ],
@@ -665,11 +782,9 @@
                     "description": "One reason, built from a template with real numbers.",
                     "examples": [
                       {
-                        "numbers": {
-                          "multiplier": 1.5
-                        },
-                        "template_id": "anti_trait",
-                        "text": "Strong against red: 1.5x damage."
+                        "numbers": {},
+                        "template_id": "damage",
+                        "text": "About 120 damage per attack."
                       }
                     ],
                     "properties": {
@@ -677,23 +792,33 @@
                         "additionalProperties": {
                           "type": [
                             "number",
-                            "string",
-                            "boolean"
+                            "string"
                           ]
                         },
-                        "description": "The numbers filled into the template, by name.",
+                        "description": "The numbers in the text, by name.",
                         "examples": [
                           {
-                            "multiplier": 1.5
+                            "hp": 1500
                           }
                         ],
                         "type": "object",
                         "x-unit": null
                       },
                       "template_id": {
-                        "description": "Template the text was built from (docs/HOW_IT_WORKS.md, M2).",
+                        "description": "Template (docs/HOW_IT_WORKS.md).",
+                        "enum": [
+                          "level",
+                          "damage",
+                          "anti_trait",
+                          "defense_trait",
+                          "frontline",
+                          "range",
+                          "crowd_control",
+                          "economy",
+                          "cycle"
+                        ],
                         "examples": [
-                          "anti_trait"
+                          "damage"
                         ],
                         "type": "string",
                         "x-unit": null
@@ -701,7 +826,7 @@
                       "text": {
                         "description": "The reason in plain words.",
                         "examples": [
-                          "Strong against red: 1.5x damage."
+                          "About 120 damage per attack."
                         ],
                         "type": "string",
                         "x-unit": null
@@ -719,20 +844,28 @@
                   "x-unit": null
                 },
                 "roles": {
-                  "description": "Roles of the form (numeric rules, M2).",
+                  "description": "Role labels (numeric rules, docs/HOW_IT_WORKS.md).",
                   "examples": [
                     [
-                      "frontline"
+                      "damage"
                     ]
                   ],
                   "items": {
+                    "enum": [
+                      "damage",
+                      "frontline",
+                      "long range",
+                      "economy",
+                      "crowd control",
+                      "anti-trait"
+                    ],
                     "type": "string"
                   },
                   "type": "array",
                   "x-unit": null
                 },
                 "row": {
-                  "description": "Lineup row, 1 or 2 (lineup size: 2 rows of 5, single-source, docs/DECISIONS.md D-11).",
+                  "description": "Row, 1 or 2 (2 rows of 5, single-source).",
                   "examples": [
                     1
                   ],
@@ -768,6 +901,7 @@
                 "unit_id",
                 "form",
                 "unit_name",
+                "level_tier",
                 "roles",
                 "reasons"
               ],
@@ -779,7 +913,7 @@
             "x-unit": null
           },
           "weak_points": {
-            "description": "Weak points of the lineup, in plain words.",
+            "description": "Weak points, in plain words.",
             "examples": [
               []
             ],
@@ -809,7 +943,7 @@
       "description": "What the model ignores, shown with every result.",
       "examples": [
         [
-          "Enemy abilities and immunities."
+          "Combos, talents and orbs."
         ]
       ],
       "items": {
@@ -820,13 +954,13 @@
       "x-unit": null
     },
     "not_scored": {
-      "description": "Owned forms that were not scored, with the ability names.",
+      "description": "Owned forms not scored, with the ability names.",
       "examples": [
         []
       ],
       "items": {
         "additionalProperties": false,
-        "description": "An owned form that is not scored (Andrew's decision 3 of 2026-11-02).",
+        "description": "An owned form that is not scored (Andrew's decision 3).",
         "examples": [
           {
             "abilities": [
@@ -838,7 +972,7 @@
         ],
         "properties": {
           "abilities": {
-            "description": "Ability names bc-calc does not model.",
+            "description": "Ability names behind the refusal (empty when the reason is readings_disagree).",
             "examples": [
               [
                 "wave"
@@ -847,7 +981,6 @@
             "items": {
               "type": "string"
             },
-            "minItems": 1,
             "type": "array",
             "x-unit": null
           },
@@ -896,15 +1029,74 @@
     },
     "owned": {
       "additionalProperties": false,
-      "description": "What was done with the owned forms.",
+      "description": "What happened to the owned forms.",
       "examples": [
         {
           "forms_given": 2
         }
       ],
       "properties": {
+        "forms_excluded": {
+          "description": "Forms the stage's rules exclude.",
+          "examples": [
+            []
+          ],
+          "items": {
+            "additionalProperties": false,
+            "description": "An owned form the stage's rules do not allow.",
+            "examples": [
+              {
+                "form": 0,
+                "reason": "rarity",
+                "unit_id": 0
+              }
+            ],
+            "properties": {
+              "form": {
+                "description": "Form index as bc-dataset numbers forms: 0 normal, 1 evolved, 2 true, 3 ultra (suite contract).",
+                "examples": [
+                  0
+                ],
+                "maximum": 3,
+                "minimum": 0,
+                "type": "integer",
+                "x-unit": null
+              },
+              "reason": {
+                "description": "rarity or unit_group.",
+                "enum": [
+                  "rarity",
+                  "unit_group"
+                ],
+                "examples": [
+                  "rarity"
+                ],
+                "type": "string",
+                "x-unit": null
+              },
+              "unit_id": {
+                "description": "Unit ID as bc-dataset assigns it (suite contract); 0 is the Cat.",
+                "examples": [
+                  0
+                ],
+                "minimum": 0,
+                "type": "integer",
+                "x-unit": null
+              }
+            },
+            "required": [
+              "unit_id",
+              "form",
+              "reason"
+            ],
+            "type": "object",
+            "x-unit": null
+          },
+          "type": "array",
+          "x-unit": null
+        },
         "forms_given": {
-          "description": "Owned forms in the input.",
+          "description": "Owned forms given.",
           "examples": [
             2
           ],
@@ -913,7 +1105,7 @@
           "x-unit": null
         },
         "forms_missing_from_data": {
-          "description": "Owned forms the data version lacks; ignored and listed (docs/DECISIONS.md I-9).",
+          "description": "Forms this data version lacks; ignored (DECISIONS I-9).",
           "examples": [
             []
           ],
@@ -960,13 +1152,14 @@
       },
       "required": [
         "forms_given",
-        "forms_missing_from_data"
+        "forms_missing_from_data",
+        "forms_excluded"
       ],
       "type": "object",
       "x-unit": null
     },
     "ranked": {
-      "description": "False when a warning blocks ranking; lineups is then empty.",
+      "description": "False when a warning replaces the ranking.",
       "examples": [
         true
       ],
@@ -988,7 +1181,7 @@
       "x-unit": null
     },
     "release_label": {
-      "description": "beta until a human has filled and reviewed the benchmark (spec acceptance criterion 9).",
+      "description": "beta until a human has filled and reviewed the benchmark.",
       "enum": [
         "beta"
       ],
@@ -998,11 +1191,19 @@
       "type": "string",
       "x-unit": null
     },
+    "restrictions": {
+      "$ref": "#/$defs/restrictions",
+      "description": "The stage's lineup rules, or null.",
+      "examples": [
+        null
+      ],
+      "x-unit": null
+    },
     "schema_version": {
-      "default": "0.1.0",
+      "default": "0.2.0",
       "description": "Version of this file's schema, SemVer. The schema's default is the current version.",
       "examples": [
-        "0.1.0"
+        "0.2.0"
       ],
       "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
       "type": "string",
@@ -1010,43 +1211,35 @@
     },
     "settings": {
       "additionalProperties": false,
-      "description": "Settings the result was computed with.",
+      "description": "Settings used.",
       "examples": [
         {
-          "wallet_level": 1
+          "wallet_level": 5
         }
       ],
       "properties": {
         "default_level_tier": {
-          "description": "Level tier for forms with no level given.",
+          "description": "Tier for forms with no level given.",
           "examples": [
             "lv30"
           ],
+          "pattern": "^lv[0-9]+$",
           "type": "string",
           "x-unit": null
         },
         "wallet_level": {
-          "description": "Wallet level the user set; a modeled setting, not a game fact (docs/OPEN_QUESTIONS.md OQ-8).",
+          "description": "Wallet setting 1 to 10 (a modeled knob, not a game level; OQ-8).",
           "examples": [
-            1
+            5
           ],
+          "maximum": 10,
           "minimum": 1,
           "type": "integer",
-          "x-unit": null
-        },
-        "weights_sha256": {
-          "description": "SHA-256 of the weights used, so a result can be reproduced.",
-          "examples": [
-            "0000000000000000000000000000000000000000000000000000000000000000"
-          ],
-          "pattern": "^[0-9a-f]{64}$",
-          "type": "string",
           "x-unit": null
         }
       },
       "required": [
         "wallet_level",
-        "weights_sha256",
         "default_level_tier"
       ],
       "type": "object",
@@ -1074,7 +1267,7 @@
     },
     "status": {
       "const": "heuristic",
-      "description": "Always heuristic: no ground truth without simulation.",
+      "description": "Always heuristic.",
       "examples": [
         "heuristic"
       ],
@@ -1082,21 +1275,80 @@
       "x-unit": null
     },
     "warnings": {
-      "description": "Warnings for this stage and input.",
+      "description": "Warnings.",
       "examples": [
         []
       ],
       "items": {
-        "$ref": "#/$defs/warning",
+        "additionalProperties": false,
         "description": "One warning.",
         "examples": [
           {
+            "blocks_ranking": true,
             "code": "timed_stage"
           }
         ],
+        "properties": {
+          "blocks_ranking": {
+            "description": "True when it replaces the ranking.",
+            "examples": [
+              true
+            ],
+            "type": "boolean",
+            "x-unit": null
+          },
+          "code": {
+            "description": "Warning code.",
+            "enum": [
+              "alien_enemy",
+              "starred_enemy",
+              "timed_stage",
+              "multi_crown",
+              "cost_restriction",
+              "restrictions_crowns_unchecked",
+              "unmodeled_trait",
+              "unnamed_enemy",
+              "enemy_base_stand_in",
+              "cat_deaths_trigger",
+              "level_above_cap"
+            ],
+            "examples": [
+              "timed_stage"
+            ],
+            "type": "string",
+            "x-unit": null
+          },
+          "message": {
+            "description": "Message shown to people.",
+            "examples": [
+              "..."
+            ],
+            "type": "string",
+            "x-unit": null
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "blocks_ranking"
+        ],
+        "type": "object",
         "x-unit": null
       },
       "type": "array",
+      "x-unit": null
+    },
+    "weights": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "description": "The model constants used, by id (config/weights.yml).",
+      "examples": [
+        {
+          "offense": 1.0
+        }
+      ],
+      "type": "object",
       "x-unit": null
     }
   },
@@ -1113,7 +1365,9 @@
     "generated_by",
     "inputs",
     "settings",
+    "weights",
     "owned",
+    "restrictions",
     "ranked",
     "warnings",
     "lineups",

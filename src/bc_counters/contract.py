@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 # Version of bc-counters' own schemas (tools/gen_schemas.py). 0.x while in beta.
-SCHEMA_VERSION = "0.1.0"
+SCHEMA_VERSION = "0.2.0"
 # bc-checklist's owned.json: readers accept any 1.x.y (its DATA_MODEL.md).
 OWNED_SUPPORTED_MAJOR = 1
 # bc-dataset's table schema: this version reads 1.x.y.
@@ -62,3 +62,38 @@ def lineup_slots() -> int:
 def version_tuple(version: str) -> tuple[int, ...]:
     """Compare game versions as integer tuples (suite contract, CLAUDE.md section 8)."""
     return tuple(int(part) for part in version.split("."))
+
+
+# Frames per second: bc-calc's frames.py (formula frame_rate, cross-checked*).
+FRAMES_PER_SECOND = 30
+
+# A lineup holds at most one form of each unit: BCU removes another form of the same
+# unit when it places one (battle/LineUp.java lines 165-175 at 8920447e). single-source.
+ONE_FORM_PER_UNIT_SOURCE = ("Battle Cats Ultimate, battle/LineUp.java lines 165-175 at "
+                            "8920447e: a same-unit form is removed when one is placed")
+
+# Stage warnings: code -> message shown to people. A blocking code replaces the ranking
+# with the warning (Andrew's decisions 4c of 2026-11-02 and of 2026-11-03).
+WARNING_MESSAGES = {
+    "alien_enemy": "An enemy is an alien. Its stats under magnification are not computed, "
+                   "so this stage is not ranked.",
+    "starred_enemy": "An enemy has a star treasure multiplier. This stage is not ranked.",
+    "timed_stage": "This stage has a time limit; its triggers count damage, not percent. "
+                   "It is not ranked.",
+    "multi_crown": "This map has more than one crown level. Crowns are not modeled, so this "
+                   "stage is not ranked.",
+    "cost_restriction": "This stage limits deploy cost, and the cost a unit has in battle is "
+                        "unknown. It is not ranked.",
+    "restrictions_crowns_unchecked": "Restrictions and crowns not checked: this stage "
+                                     "family is not linked to the game's map numbers.",
+    "unmodeled_trait": "An enemy has a trait (witch, eva, colossus, behemoth or sage) whose "
+                       "killer and slayer abilities are not modeled.",
+    "unnamed_enemy": "An enemy has no name in this region's name file.",
+    "enemy_base_stand_in": "An enemy stands in for the enemy base.",
+    "cat_deaths_trigger": "Some enemies appear only after a number of your cats are "
+                          "defeated.",
+    "level_above_cap": "A level in your list is above the unit's level cap; the highest "
+                       "computed tier at or below it is used.",
+}
+BLOCKING_WARNINGS = frozenset({"alien_enemy", "starred_enemy", "timed_stage", "multi_crown",
+                               "cost_restriction"})

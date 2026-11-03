@@ -1,60 +1,141 @@
 """Build the site's data files from checked inputs (spec section 4).
 
-Milestone M1 writes the files empty but valid: the headers and the input
-provenance are real, and the profile lists are empty until M2 computes them
-with bc-calc. tools/build_site_data.py writes what build() returns.
+Per region, under site/data/<region>/:
+  stage_index.json        every stage with its name, family and whether it is ranked
+  enemies.json            the enemies the stages refer to (base data from bc-dataset)
+  stages/<FAMILY>.json    threat profiles of one stage family
+  units.json              unit profiles (bc-calc numbers at the level tiers)
+and site/data/weights.json (config/weights.yml as JSON) and site/data/PROVENANCE.json.
+tools/build_site_data.py writes what build() returns. Profiles come from
+bc_counters.profiles; nothing here computes a game number.
 """
 
 from __future__ import annotations
 
 import hashlib
+from collections.abc import Callable
 from typing import Any
 
-from bc_counters import __version__
+from bc_calc.dataset import Dataset
+
+from bc_counters import __version__, profiles
 from bc_counters.contract import SCHEMA_VERSION
+from bc_counters.errors import DatasetError, explain
 from bc_counters.stage_data import StageData
 
 GENERATED_BY = {"tool": "bc-counters", "version": __version__}
+BC_CALC = {"version": "0.1.0", "tag": "v0.1.0"}
 
 
 def inputs(data: StageData) -> dict[str, Any]:
-    """The inputs block: bc-dataset provenance; bc-calc is null until M2 uses it."""
-    return {"bc_dataset": data.inputs_block(), "bc_calc": None}
+    return {"bc_dataset": data.inputs_block(), "bc_calc": dict(BC_CALC)}
 
 
-def threat_profiles(data: StageData) -> dict[str, Any]:
+def header(data: StageData) -> dict[str, Any]:
     return {"schema_version": SCHEMA_VERSION, "region": data.region,
             "game_version": data.game_version, "generated_by": dict(GENERATED_BY),
-            "inputs": inputs(data), "labels": [], "profiles": []}
+            "inputs": inputs(data)}
 
 
-def unit_profiles(data: StageData) -> dict[str, Any]:
-    return {"schema_version": SCHEMA_VERSION, "region": data.region,
-            "game_version": data.game_version, "generated_by": dict(GENERATED_BY),
-            "inputs": inputs(data), "level_tiers": [], "labels": [], "profiles": []}
+def _label(field: str, status: str, basis: str, source: str) -> dict[str, Any]:
+    star = status.endswith("*")
+    return {"field": field, "status": status.rstrip("*"), "independence_unproven": star,
+            "basis": basis, "source": source}
 
 
-def build(datasets: list[StageData], dumps) -> dict[str, str]:
-    """Path under site/data/ to file text, including PROVENANCE.json.
+THREAT_LABELS = [
+    _label("profiles[].spawns[]", "cross-checked*", "source",
+           "bc-dataset stage_spawns (counts, magnification, boss, triggers)"),
+    _label("profiles[].spawns[].hp_magnified", "cross-checked*", "derived",
+           "bc-calc enemy_hp; null where bc-calc refuses"),
+    _label("profiles[].restrictions", "single-source", "derived",
+           "bc-dataset stage_restrictions combined at the first crown level; the map link "
+           "rests on battlecatsinfo alone (bc-dataset D-44)"),
+    _label("profiles[].star_count", "single-source", "source",
+           "bc-dataset stage_maps; the map link rests on battlecatsinfo alone"),
+    _label("profiles[].warnings", "single-source", "derived",
+           "rules in src/bc_counters/profiles.py from the fields above"),
+]
+
+
+def unit_labels(seen: dict[str, list[str]]) -> list[dict[str, Any]]:
+    for kind, statuses in seen.items():
+        if len(statuses) > 1:
+            raise DatasetError(explain(
+                f"bc-calc returned {kind} results with more than one status ({statuses})",
+                "units.json labels each field with one status",
+                "label the field per entry before publishing"))
+    hp = seen["hp"][0] if seen["hp"] else "single-source"
+    dmg = seen["damage"][0] if seen["damage"] else "single-source"
+    return [
+        _label("units[].tiers.*.hp", hp, "derived", "bc-calc cat_hp, treasures at 300"),
+        _label("units[].tiers.*.damage_base", dmg, "derived",
+               "bc-calc burst against a trait-less hypothetical enemy"),
+        _label("units[].tiers.*.damage_by_trait", dmg, "derived",
+               "bc-calc burst against a hypothetical enemy with that one trait"),
+        _label("units[].cost_eoc1_raw", "cross-checked*", "source", "bc-dataset"),
+        _label("units[].range", "cross-checked*", "source", "bc-dataset"),
+        _label("units[].attack_cycle_lower_bound_frames", "single-source", "modeled",
+               "bc-calc attack_interval with no backswing (a lower bound)"),
+    ]
+
+
+def region_files(data: StageData, calc: Dataset) -> dict[str, Any]:
+    head = header(data)
+    region = data.region
+    threats = profiles.threat_profiles(data)
+    families: dict[str, list[dict[str, Any]]] = {}
+    for p in threats:
+        families.setdefault(p["stage_family"], []).append(p)
+    files: dict[str, Any] = {}
+    for fam, items in sorted(families.items()):
+        label = data.families.get(fam, (None, None))
+        files[f"{region}/stages/{fam}.json"] = dict(head, stage_family=fam,
+                                                    label_en=label[0], label_ja=label[1],
+                                                    labels=THREAT_LABELS, profiles=items)
+    files[f"{region}/stage_index.json"] = dict(head, families=[
+        {"stage_family": fam, "label_en": data.families.get(fam, (None, None))[0],
+         "label_ja": data.families.get(fam, (None, None))[1],
+         "linked": any(p["link"] for p in items), "stage_count": len(items)}
+        for fam, items in sorted(families.items())], stages=[
+        {"stage_id": p["stage_id"], "stage_name": p["stage_name"],
+         "stage_family": p["stage_family"], "rankable": p["rankable"]} for p in threats])
+    files[f"{region}/enemies.json"] = dict(head, enemies=profiles.enemy_table(data))
+    units, seen = profiles.unit_profiles(data, calc)
+    files[f"{region}/units.json"] = dict(
+        head, level_tiers=[{"tier_id": profiles.tier_id(level), "level": level}
+                           for level in profiles.LEVEL_TIERS],
+        treasures=dict(profiles.TREASURES), labels=unit_labels(seen), units=units)
+    return files
+
+
+def build(paths: list[Any], dumps: Callable[[Any], str],
+          weights_doc: dict[str, Any]) -> dict[str, str]:
+    """Path under site/data/ to file text, including weights.json and PROVENANCE.json.
 
     dumps is the canonical JSON writer (tools/stable_json.dumps), passed in so the
     package does not import the repo's tools/ folder.
     """
-    regions = [d.region for d in datasets]
+    datasets = [(StageData.open(p), Dataset.open(p)) for p in paths]
+    regions = [d.region for d, _ in datasets]
     if len(set(regions)) != len(regions):
         raise ValueError("one dataset per region")
-    files: dict[str, str] = {}
-    for data in sorted(datasets, key=lambda d: d.region):
-        files[f"{data.region}/threat_profiles.json"] = dumps(threat_profiles(data))
-        files[f"{data.region}/unit_profiles.json"] = dumps(unit_profiles(data))
-    notes = ["Profiles are empty until milestone M2 computes them."]
-    if any(d.partial for d in datasets):
+    objects: dict[str, Any] = {}
+    for data, calc in sorted(datasets, key=lambda x: x[0].region):
+        objects.update(region_files(data, calc))
+    objects["weights.json"] = weights_doc
+    files = {path: dumps(obj) for path, obj in sorted(objects.items())}
+    notes = []
+    if any(d.partial for d, _ in datasets):
         notes.append("Built from a partial fixture subset, not a published bc-dataset "
                      "release. Rebuild from a published release before launch "
                      "(docs/LAUNCH_CHECKLIST.md).")
+    if any(d.provenance.get("dataset_tag") is None for d, _ in datasets):
+        notes.append("bc-dataset has no published release yet; the inputs are an unpublished "
+                     "snapshot (docs/DECISIONS.md D-7).")
     provenance = {
         "schema_version": SCHEMA_VERSION, "generated_by": dict(GENERATED_BY),
-        "regions": {d.region: inputs(d) for d in datasets},
+        "regions": {d.region: inputs(d) for d, _ in datasets},
         "files_sha256": {path: hashlib.sha256(text.encode("utf-8")).hexdigest()
                          for path, text in sorted(files.items())},
         "notes": notes,

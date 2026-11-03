@@ -1,5 +1,94 @@
 # Every constant of the ranking model (spec section 5), checked against
-# schemas/weights.schema.json. Empty until milestone M2 defines the model;
-# docs/WEIGHTS.md will explain each constant then.
-schema_version: "0.1.0"
-weights: []
+# schemas/weights.schema.json. docs/WEIGHTS.md explains each one and how
+# changing it moves results. None of these is a game fact: they are the
+# model's choices (basis modeled), shown as sliders in the site.
+schema_version: "0.2.0"
+weights:
+  - id: boss_weight
+    value: 2.0
+    min: 1.0
+    max: 5.0
+    step: 0.5
+    unit: null
+    description: Multiplies the threat weight of an enemy that appears as a boss.
+    effect: Raising it makes the stage's bosses count for more in shares and coverage.
+  - id: coverage
+    value: 1.0
+    min: 0.0
+    max: 3.0
+    step: 0.1
+    unit: null
+    description: Bonus for each trait group a lineup covers, times that group's share of the threat.
+    effect: Raising it favors lineups that answer every enemy trait over raw strength.
+  - id: crowd_control
+    value: 0.5
+    min: 0.0
+    max: 2.0
+    step: 0.1
+    unit: null
+    description: Weight of the share of the threat a cat can freeze, slow or knock back (enemies immune to it do not count).
+    effect: Raising it favors crowd-control cats.
+  - id: economy
+    value: 0.5
+    min: 0.0
+    max: 2.0
+    step: 0.1
+    unit: null
+    description: Weight of low stored cost and short recharge, scaled down as the wallet level rises.
+    effect: Raising it favors cheap, fast-recharging cats.
+  - id: max_same_role
+    value: 4
+    min: 1
+    max: 10
+    step: 1
+    unit: slots
+    description: Most slots one lineup may give to cats with the same main role (the diversity rule).
+    effect: Lowering it forces more varied lineups.
+  - id: offense
+    value: 1.0
+    min: 0.0
+    max: 3.0
+    step: 0.1
+    unit: null
+    description: Weight of damage per attack against the stage's enemies, relative to the best owned cat.
+    effect: Raising it favors hard hitters.
+  - id: range
+    value: 0.5
+    min: 0.0
+    max: 2.0
+    step: 0.1
+    unit: null
+    description: Weight of the share of the threat whose standing range is shorter than the cat's.
+    effect: Raising it favors long-range cats.
+  - id: role_threshold
+    value: 0.5
+    min: 0.1
+    max: 1.0
+    step: 0.05
+    unit: null
+    description: A cat gets a role label when its value for that part of the score is at least this (0 to 1).
+    effect: Changes only the role labels and the main role used by the diversity rule.
+  - id: survivability
+    value: 0.5
+    min: 0.0
+    max: 2.0
+    step: 0.1
+    unit: null
+    description: Weight of hit points per unit of stored cost, relative to the best owned cat.
+    effect: Raising it favors sturdy, cheap meat shields.
+  - id: unlimited_spawn_count
+    value: 10
+    min: 1
+    max: 50
+    step: 1
+    unit: spawns
+    description: How many spawns a spawn line with no limit counts as when weighing the threat.
+    effect: Raising it makes endlessly spawning enemies count for more.
+  - id: weak_share_pct
+    value: 20
+    min: 0
+    max: 100
+    step: 5
+    unit: pct
+    description: A trait group with at least this share of the threat that no cat covers is listed as a weak point.
+    effect: Lowering it lists more weak points.
