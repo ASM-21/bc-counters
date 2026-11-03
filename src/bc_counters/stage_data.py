@@ -243,7 +243,7 @@ class StageData:
                 names = set(zf.namelist())
                 files = {f"{t}.csv": zf.read(f"csv/{t}.csv")
                          for t in TABLES if f"csv/{t}.csv" in names}
-            return cls(files, path.name, None)
+            return cls(files, path.name, {})
         folder = path / "csv" if (path / "csv").is_dir() else path
         files = {p.name: p.read_bytes() for p in sorted(folder.glob("*.csv"))
                  if p.stem in TABLES}

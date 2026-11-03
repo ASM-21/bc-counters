@@ -87,8 +87,23 @@ def test_benchmark_template_is_empty_and_honest():
 
 # Site data ---------------------------------------------------------------------------
 
-def test_committed_site_data_is_current():
-    assert build_site_data.main(["--check"]) == 0
+def test_committed_site_data_matches_its_provenance():
+    """site/data is built from the dev-only release zips (not in CI); check its integrity."""
+    data = ROOT / "site" / "data"
+    prov = json.loads((data / "PROVENANCE.json").read_text(encoding="utf-8"))
+    files = {p.relative_to(data).as_posix() for p in data.rglob("*.json")} - {"PROVENANCE.json"}
+    assert set(prov["files_sha256"]) == files
+    for path, digest in prov["files_sha256"].items():
+        assert hashlib.sha256((data / path).read_bytes()).hexdigest() == digest, path
+    for region, inputs in prov["regions"].items():
+        assert inputs["bc_dataset"]["region"] == region
+        assert inputs["bc_dataset"]["dataset_commit"] == json.loads(
+            (ROOT / "docs/inputs/bc-dataset/PROVENANCE.json").read_text())["source_commit"]
+
+
+def test_fixture_build_matches_tool_output(tmp_path):
+    assert build_site_data.main(["--out", str(tmp_path)]) == 0
+    assert build_site_data.main(["--out", str(tmp_path), "--check"]) == 0
 
 
 def test_build_is_deterministic_and_hashed():

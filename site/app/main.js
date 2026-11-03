@@ -300,6 +300,9 @@ async function start() {
       $("sharestatus").textContent = "Copy the address bar: it now holds your settings.";
     }
   });
+  // A pasted share link changes only the hash; start over with its settings. The page's
+  // own updates use replaceState, which does not fire this event.
+  window.addEventListener("hashchange", () => location.reload());
   if (h.s) go();
 }
 

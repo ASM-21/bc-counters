@@ -135,13 +135,18 @@ def messages() -> dict[str, Any]:
 
 
 def build(paths: list[Any], dumps: Callable[[Any], str],
-          weights_doc: dict[str, Any]) -> dict[str, str]:
+          weights_doc: dict[str, Any],
+          known: Callable[[Any], dict[str, Any]] | None = None) -> dict[str, str]:
     """Path under site/data/ to file text, including weights.json and PROVENANCE.json.
 
     dumps is the canonical JSON writer (tools/stable_json.dumps), passed in so the
     package does not import the repo's tools/ folder.
     """
     datasets = [(StageData.open(p), Dataset.open(p)) for p in paths]
+    for (data, _), path in zip(datasets, paths, strict=True):
+        if known is not None:  # provenance the caller knows, such as the commit of a zip
+            for key, value in known(path).items():
+                data.provenance.setdefault(key, value)
     regions = [d.region for d, _ in datasets]
     if len(set(regions)) != len(regions):
         raise ValueError("one dataset per region")
@@ -156,7 +161,7 @@ def build(paths: list[Any], dumps: Callable[[Any], str],
         notes.append("Built from a partial fixture subset, not a published bc-dataset "
                      "release. Rebuild from a published release before launch "
                      "(docs/LAUNCH_CHECKLIST.md).")
-    if any(d.provenance.get("dataset_tag") is None for d, _ in datasets):
+    if any(d.provenance.get("dataset_tag") is None for d, _ in datasets):  # unpublished
         notes.append("bc-dataset has no published release yet; the inputs are an unpublished "
                      "snapshot (docs/DECISIONS.md D-7).")
     provenance = {

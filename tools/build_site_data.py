@@ -33,6 +33,24 @@ DEFAULT_OUT = ROOT / "site" / "data"
 DEFAULT_DATASET = ROOT / "fixtures" / "bc-dataset-en-14.7.0-subset"
 
 
+INPUTS = ROOT / "docs" / "inputs" / "bc-dataset" / "PROVENANCE.json"
+
+
+def known_zip(path: Path) -> dict:
+    """The bc-dataset commit of a dev-only zip listed in docs/inputs (matched by sha256)."""
+    import hashlib
+    import json
+    path = Path(path)
+    if not path.is_file() or not INPUTS.is_file():
+        return {}
+    prov = json.loads(INPUTS.read_text(encoding="utf-8"))
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    for asset in prov.get("release_assets_dev_only", {}).values():
+        if asset["sha256"] == digest:
+            return {"dataset_commit": prov["source_commit"], "dataset_tag": prov.get("tag")}
+    return {}
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Build site/data/ from bc-dataset inputs.",
@@ -51,7 +69,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         _, doc, _ = weights.load()
-        files = build(args.dataset or [DEFAULT_DATASET], dumps_line, doc)
+        files = build(args.dataset or [DEFAULT_DATASET], dumps_line, doc, known_zip)
         for small in ("PROVENANCE.json", "weights.json", "messages.json"):
             import json
             files[small] = dumps(json.loads(files[small]))

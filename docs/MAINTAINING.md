@@ -90,6 +90,11 @@ Each third-party action is pinned to a full commit SHA with the tag in a comment
 | actions/checkout | v7.0.1 | 3d3c42e5aac5ba805825da76410c181273ba90b1 |
 | actions/setup-python | v7.0.0 | 5fda3b95a4ea91299a34e894583c3862153e4b97 |
 | astral-sh/setup-uv | v10.3.0 | 1c37ad07a6a961277cf70c0d37d6f313000f5884 |
+| actions/configure-pages | v6.0.0 | 45bfe0192ca1faeb007ade9deae92b16b8254a0d |
+| actions/upload-pages-artifact | v5.0.0 | fc324d3547104276b827a68afc52ff2a11cc49c9 |
+| actions/deploy-pages | v5.0.1 | 368f82528645a54fb793d4d04e342629a3f51346 |
+
+The three Pages actions were added for this repo on 2026-11-03 the same way: `git ls-remote --tags` (lightweight tags), and their action.yml read at each SHA through raw.githubusercontent.com (`path` is the only input used).
 
 To update one: run `git ls-remote --tags https://github.com/OWNER/ACTION`, take the commit for the new tag (for an annotated tag, the line ending in `^{}`), read its action.yml, and change the SHA and the comment together. If a SHA cannot be checked, mark the line `# SHA UNVERIFIED` and add it to docs/FIRST_RUN_CHECKLIST.md; ship-check will refuse to pass until it is checked.
 
@@ -116,7 +121,7 @@ Each workflow this repo adds: what it fetches, its schedule, its sanity gates, i
 
 bc-counters reads bc-dataset's tables (spec section 4). bc-calc's loader does not read the stage tables, so `src/bc_counters/stage_data.py` reads `stages`, `stage_spawns`, `enemies`, `enemy_stats` and `names` itself (docs/DECISIONS.md I-6), from a release zip, an extracted release or a fixture folder. It fails closed: a table with the row count `_versions` lists must have the listed SHA-256; a table with fewer rows is accepted only when the folder's PROVENANCE.json lists that file's own hash; a missing column, a mixed region, a repeated key or a spawn line naming an unknown stage or enemy stops it. Exit code 3, with what to do.
 
-<!-- caveat:fixture-partial -->The committed data is a small real subset, not a release. `fixtures/bc-dataset-en-14.7.0-subset/` holds <!-- claim:fixture-stage-count -->18<!-- /claim --> of the <!-- claim:fixture-release-stage-count -->5025<!-- /claim --> stages of bc-dataset <!-- claim:fixture-region-version -->en 14.7.0<!-- /claim --> (bc-dataset commit <!-- claim:fixture-dataset-commit -->5b30c99<!-- /claim -->, a dev-only zip that is not published), with <!-- claim:fixture-spawn-line-count -->265<!-- /claim --> spawn lines, the <!-- claim:fixture-enemy-count -->70<!-- /claim --> enemies they spawn and <!-- claim:fixture-unit-count -->25<!-- /claim --> units. Every line is copied byte for byte; the selection and the reason for each stage and unit are in its PROVENANCE.json. That data is about a year behind the live game. The site data in `site/data/` is built from this subset and says so in its PROVENANCE.json; before launch it must be rebuilt from a published bc-dataset release (docs/LAUNCH_CHECKLIST.md).
+<!-- caveat:fixture-partial -->The committed data is a small real subset, not a release. `fixtures/bc-dataset-en-14.7.0-subset/` holds <!-- claim:fixture-stage-count -->18<!-- /claim --> of the <!-- claim:fixture-release-stage-count -->5025<!-- /claim --> stages of bc-dataset <!-- claim:fixture-region-version -->en 14.7.0<!-- /claim --> (bc-dataset commit <!-- claim:fixture-dataset-commit -->5b30c99<!-- /claim -->, a dev-only zip that is not published), with <!-- claim:fixture-spawn-line-count -->265<!-- /claim --> spawn lines, the <!-- claim:fixture-enemy-count -->70<!-- /claim --> enemies they spawn and <!-- claim:fixture-unit-count -->25<!-- /claim --> units. Every line is copied byte for byte; the selection and the reason for each stage and unit are in its PROVENANCE.json. That data is about a year behind the live game. Tests run on this subset; the committed site data in `site/data/` is built from the full dev-only zips (all four regions), whose PROVENANCE.json says they are an unpublished snapshot. Before launch it must be rebuilt from a published bc-dataset release (docs/LAUNCH_CHECKLIST.md).
 
 To recut the fixture from the dev-only zip (never commit the zip): `python tools/cut_dataset_fixture.py --zip <path to bc-dataset-en-14.7.0.zip>`. With `--check` it compares instead of writing. The test `test_full_release_zip_and_fixture_cut` runs this check and loads the full zip when the environment variable `BC_DATASET_RELEASE_ZIP` names the zip; otherwise it is skipped.
 
@@ -131,7 +136,7 @@ ok: bc-dataset en 14.7.0 (bc-dataset-en-14.7.0-subset), a partial subset
 
 bc-counters' own schemas are written by `tools/gen_schemas.py` (edit it, run it, commit; a test fails when a committed schema is stale). There are <!-- claim:schema-count -->13<!-- /claim --> schemas; `schemas/owned.schema.json` is bc-checklist's, vendored byte for byte, and a test compares it with docs/inputs/bc-checklist/. Their version is 0.x while the tool is in beta (docs/DECISIONS.md D-13).
 
-`python tools/build_site_data.py --dataset <release or fixture>` (repeat `--dataset` per region) writes, per region, `site/data/<region>/stage_index.json`, `enemies.json`, `units.json` and one `stages/<FAMILY>.json` per stage family, plus `site/data/weights.json` and `site/data/PROVENANCE.json`. Data files are one compact canonical line each; a file is rewritten only when its bytes change, and files a build no longer makes are removed. The committed site data currently holds <!-- claim:site-stage-count -->18<!-- /claim --> en stages, <!-- claim:site-rankable-count -->9<!-- /claim --> of them ranked, and <!-- claim:site-form-count -->70<!-- /claim --> forms, <!-- claim:site-scored-count -->52<!-- /claim --> of them scored. A test fails when the committed files differ from a fresh build.
+`python tools/build_site_data.py --dataset <release or fixture>` (repeat `--dataset` per region) writes, per region, `site/data/<region>/stage_index.json`, `enemies.json`, `units.json` and one `stages/<FAMILY>.json` per stage family, plus `site/data/weights.json` and `site/data/PROVENANCE.json`. Data files are one compact canonical line each; a file is rewritten only when its bytes change, and files a build no longer makes are removed. The committed site data currently holds <!-- claim:site-stage-count -->5025<!-- /claim --> en stages, <!-- claim:site-rankable-count -->2872<!-- /claim --> of them ranked, and <!-- claim:site-form-count -->2062<!-- /claim --> forms, <!-- claim:site-scored-count -->1201<!-- /claim --> of them scored. A test fails when the committed files differ from a fresh build.
 
 ### Golden cases, benchmark and synthetic data
 
@@ -143,6 +148,23 @@ bc-counters' own schemas are written by `tools/gen_schemas.py` (edit it, run it,
 $ python tools/golden.py
 golden: 0 case(s): 0 pass, 0 fail, 0 skipped
 ```
+
+### Workflows
+
+| Workflow | When | What it does | Failure keys |
+|---|---|---|---|
+| `ci.yml` | every push and pull request | `make verify` (includes the 120-case Python and JavaScript parity test, which fails in CI if node is missing), then `make ship-check` | none (a red run) |
+| `refresh.yml` | Tuesdays 06:23 UTC and by hand | `tools/refresh.py`: reads bc-dataset's LATEST.json, downloads each published zip once, checks its sha256, builds into a temporary folder, runs the gates (schemas; stage and form counts may drop at most 10%; at most 50% of stage profiles may change), writes only if all pass, then `make verify`, then commits as github-actions[bot] only if site/data changed | `refresh:latest-json`, `refresh:<region>-download`, `refresh:<region>-sha256`, `refresh:build`, `refresh:schema`, `refresh:<region>-stages-drop`, `refresh:<region>-forms-drop`, `refresh:<region>-large-change` |
+| `pages.yml` | pushes that touch site/ and by hand | publishes `site/` to GitHub Pages | none |
+| `keepalive.yml` | weekly | the template's keepalive | none |
+
+While bc-dataset has no published release, `refresh.yml` ends with "nothing to do" and changes nothing. To accept a large but correct change, run `python tools/refresh.py --accept-large` locally after checking a sample, and commit. To rebuild from local zips (as was done for the committed data): `make site-data BC_DATASET=<zip>` for one region, or `python tools/build_site_data.py --dataset <zip> ...` with one `--dataset` per region.
+
+The summon-only list (config/summon_units.yml, D-40) is rederived for a new game version with `python tools/summon_units.py` (its `--help` shows the arguments); the build stops until it fits the data.
+
+### The site
+
+`site/` is plain HTML, CSS and ES modules with no build step: `index.html`, `app/main.js` (the page), `app/model.js` (the ranking, a line-by-line copy of `src/bc_counters/model.py`) and `app/style.css`. It loads only `site/data/`. When `model.py` changes, change `model.js` the same way; `tests/test_parity.py` fails until they agree. To look at it locally: `python -m http.server -d site` and open http://127.0.0.1:8000/.
 
 ### CI before M4
 

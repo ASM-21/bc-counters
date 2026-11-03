@@ -1,0 +1,57 @@
+# Rebuilds site/data/ from bc-dataset's published releases, weekly and by hand.
+# Fails closed: a failed gate changes nothing and opens or updates one issue per
+# failure key. Commits only when a file changed. See docs/MAINTAINING.md.
+name: refresh
+
+on:
+  schedule:
+    - cron: "23 6 * * 2"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
+        with:
+          version: "0.11.32"
+          python-version: "3.12"
+      - name: refresh site/data
+        run: uv run --frozen python tools/refresh.py
+      - name: verify
+        run: make verify
+      - name: commit if anything changed
+        run: |
+          if [ -n "$(git status --porcelain site/data)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add site/data
+            git commit -m "Refresh site data from bc-dataset releases"
+            git push
+          else
+            echo "site/data unchanged; nothing to commit"
+          fi
+      - name: report the failure (one issue per key)
+        if: failure()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          key="$(head -n 1 .cache/refresh-key.txt 2>/dev/null || echo refresh:workflow)"
+          body=.cache/refresh-report.md
+          [ -f "$body" ] || echo "The refresh workflow failed outside its gates; see the run log." > "$body"
+          uv run --frozen python tools/gh_issue.py --key "$key" --title "Site data refresh failed ($key)" --body-file "$body" --label pipeline-failure
