@@ -25,14 +25,24 @@ ROOT = Path(__file__).resolve().parent.parent
 REAL_FIXTURE = ROOT / "fixtures" / "bc-dataset-en-14.7.0-subset" / "csv"
 SYNTHETIC_VERSION = "0.0.0"
 TABLES = ("stages", "stage_spawns", "enemies", "enemy_stats", "names", "units",
-          "unit_forms", "unit_form_stats", "unit_form_abilities")
+          "unit_forms", "unit_form_stats", "unit_form_abilities", "enemy_abilities",
+          "stage_families", "stage_maps", "stage_restrictions", "unit_groups",
+          "unit_group_members")
 # Columns that are empty (null) unless a test sets them.
 NULLABLE = {("stages", "enemy_base_enemy_id"), ("names", "unit_id"), ("names", "form"),
             ("names", "enemy_id"), ("names", "stage_id"),
             ("unit_form_abilities", "chance_pct"), ("unit_form_abilities", "duration_frames"),
             ("unit_form_abilities", "level"), ("unit_form_abilities", "value_pct"),
             ("unit_form_abilities", "threshold_pct"), ("unit_form_abilities", "distance_min"),
-            ("unit_form_abilities", "distance_width")}
+            ("unit_form_abilities", "distance_width")} | {
+                ("enemy_abilities", c) for c in ("chance_pct", "duration_frames", "level",
+                                                 "value_pct", "threshold_pct", "distance_min",
+                                                 "distance_width", "distance_max", "distance",
+                                                 "count", "hit_points")} | {
+                ("stage_maps", f"star_{k}_magnification_pct") for k in (2, 3, 4)} | {
+                ("stage_restrictions", c) for c in ("star_level", "rarity_mask",
+                                                    "deploy_limit", "cost_min", "cost_max",
+                                                    "unit_group_id")}
 
 
 def _dtypes() -> dict[tuple[str, str], str]:
@@ -56,6 +66,8 @@ def _cell(value: Any) -> str:
 def _default(table: str, column: str, dtype: str) -> Any:
     if (table, column) in NULLABLE:
         return None
+    if table == "units" and column.startswith("growth_pct"):
+        return 20  # bc-calc reads the level multiplier only when the first growth is 20
     return {"integer": 0, "boolean": False}.get(dtype, "")
 
 
@@ -65,7 +77,9 @@ def write_release(folder: Path, *, stages: list[dict[str, Any]],
                   forms: list[dict[str, Any]] | None = None,
                   abilities: list[dict[str, Any]] | None = None,
                   region: str = "en", extra_rows: dict[str, list[dict[str, Any]]] | None = None,
-                  schema_version: str = "1.2.0") -> Path:
+                  schema_version: str = "1.3.0", linked: bool = True,
+                  restrictions: list[dict[str, Any]] | None = None,
+                  groups: dict[int, tuple[str, list[int]]] | None = None) -> Path:
     """Write a SYNTHETIC release folder and return it.
 
     stages: dicts with stage_id and any stages columns; stage_family, map_index and
@@ -86,6 +100,24 @@ def write_release(folder: Path, *, stages: list[dict[str, Any]],
         rows["stages"].append(row)
         rows["names"].append({"lang": "en", "entity_type": "stage", "stage_id": s["stage_id"],
                               "name": f"SYNTHETIC stage {s['stage_id']}"})
+    maps = sorted({(r["stage_family"], r["map_index"]) for r in rows["stages"]})
+    for fam in sorted({f for f, _ in maps}):
+        rows["stage_families"].append({"stage_family": fam, "label_en": f"SYNTHETIC {fam}",
+                                       "label_ja": f"SYNTHETIC {fam}"})
+    if linked:
+        for fam, m in maps:
+            star = next((s.get("star_count", 1) for s in stages
+                         if s["stage_id"].startswith(f"{fam}-{m:03d}-")), 1)
+            rows["stage_maps"].append({"stage_family": fam, "map_index": m, "star_count": star,
+                                       "star_1_magnification_pct": 100})
+    for n, r in enumerate(restrictions or []):
+        rows["stage_restrictions"].append(dict({"rule_index": n, "star_level": 1}, **r))
+    for gid, (kind, members) in sorted((groups or {}).items()):
+        rows["unit_groups"].append({"unit_group_id": gid, "list_type": kind})
+        rows["unit_group_members"].extend({"unit_group_id": gid, "unit_id": u}
+                                          for u in members)
+    for row in rows["stages"]:
+        row.pop("star_count", None)
     line_index: dict[str, int] = {}
     for sp in spawns:
         n = line_index.get(sp["stage_id"], 0)
@@ -96,9 +128,12 @@ def write_release(folder: Path, *, stages: list[dict[str, Any]],
         rows["stage_spawns"].append(row)
     for e in enemies:
         traits = set(e.get("traits", []))
-        rows["enemies"].append(dict({"enemy_id": e["enemy_id"]},
+        rows["enemies"].append(dict({"enemy_id": e["enemy_id"],
+                                     "star_code": e.get("star_code", 0)},
                                     **{f"trait_{t}": True for t in traits}))
-        stats = {k: v for k, v in e.items() if k != "traits"}
+        for ability in e.get("abilities", []):
+            rows["enemy_abilities"].append({"enemy_id": e["enemy_id"], "ability": ability})
+        stats = {k: v for k, v in e.items() if k not in ("traits", "abilities", "star_code")}
         rows["enemy_stats"].append(dict({"hp": 100, "speed": 10, "range": 100}, **stats))
         rows["names"].append({"lang": "en", "entity_type": "enemy", "enemy_id": e["enemy_id"],
                               "name": f"SYNTHETIC enemy {e['enemy_id']}"})
@@ -107,11 +142,20 @@ def write_release(folder: Path, *, stages: list[dict[str, Any]],
     for f in forms or []:
         key = {"unit_id": f["unit_id"], "form": f["form"]}
         rows["unit_forms"].append(dict(key))
+        f = {k: v for k, v in f.items() if k != "abilities"}
         rows["unit_form_stats"].append(dict({"hp": 100, "attack_1_damage": 10, "range": 140,
-                                             "recharge_frames": 60, "cost_eoc1_raw": 100},
+                                             "recharge_frames": 60, "cost_eoc1_raw": 100,
+                                             "foreswing_frames": 8,
+                                             "time_between_attacks_frames": 30},
                                             **f))
         rows["names"].append(dict(key, lang="en", entity_type="unit_form",
                                   name=f"SYNTHETIC cat {f['unit_id']}-{f['form']}"))
+    have = {u["unit_id"] for u in rows["units"]}
+    for f in forms or []:
+        if f["unit_id"] not in have:
+            rows["units"].append({"unit_id": f["unit_id"], "max_level": 50,
+                                  "max_plus_level": 0})
+            have.add(f["unit_id"])
     rows["unit_form_abilities"].extend(abilities or [])
     for table, extra in (extra_rows or {}).items():
         rows[table].extend(extra)

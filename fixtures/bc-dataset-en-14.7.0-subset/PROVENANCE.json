@@ -1,6 +1,6 @@
 {
   "cut_by": "tools/cut_dataset_fixture.py",
-  "dataset_commit": "04eb5bc61291dfd484d713c318f0d61fb42ffafa",
+  "dataset_commit": "5b30c999c95c3fbbf1c6d70128eee6ef0cb7165c",
   "dataset_published": false,
   "dataset_repo": "https://github.com/ASM-21/bc-dataset",
   "game_version": "14.7.0",
@@ -12,25 +12,32 @@
   ],
   "region": "en",
   "release_zip": {
-    "bytes": 41567044,
+    "bytes": 43173452,
     "name": "bc-dataset-en-14.7.0.zip",
-    "sha256": "b94acba26486a9bf2dc7b292a4416307f88acc0169a24c4cf83098157068d29a"
+    "sha256": "920a0dab98fea11d43b954d549cd0e347a9fae9d3792dc646c6afd617607f094"
   },
-  "schema_version": "0.1.0",
+  "schema_version": "0.2.0",
   "selection": {
-    "rule": "stages and stage_spawns: the listed stages with every spawn line; enemies and enemy_stats: every enemy those stages spawn or use as the base; units, unit_forms, unit_form_stats and unit_form_abilities: the listed units with every form; names: names of the kept stages, enemies and unit forms; _versions and _columns: whole. Every line is copied byte for byte.",
+    "rule": "stages and stage_spawns: the listed stages with every spawn line; enemies and enemy_stats: every enemy those stages spawn or use as the base; units, unit_forms, unit_form_stats and unit_form_abilities: the listed units with every form; names: names of the kept stages, enemies and unit forms; enemy_abilities: the kept enemies; stage_maps: the kept stages' maps; stage_restrictions: the kept stages; unit_groups and unit_group_members: the groups those restrictions name, with every member (members may name units outside the fixture); _versions, _columns and stage_families: whole. Every line is copied byte for byte.",
     "stage_ids": [
+      "EX-029-01",
       "EX-031-00",
+      "EX-036-01",
       "EX-051-00",
       "L-000-00",
       "L-000-18",
       "L-000-22",
+      "RA-021-00",
       "RC-004-00",
+      "RC-081-01",
+      "RC-086-01",
+      "RC-086-02",
       "RN-000-00",
       "RNA-020-05",
       "RNA-046-05",
       "RR-000-00",
-      "RS-000-00"
+      "RS-000-00",
+      "RS-130-00"
     ],
     "unit_ids": [
       0,
@@ -53,87 +60,130 @@
       24,
       59,
       138,
+      289,
       339
     ],
-    "why": "EX-031-00: An alien enemy (bc-calc refuses alien stats). EX-051-00: An enemy stands in for the base on a short stage. L-000-00: Wiki check list item 4; a boss line. L-000-18: A spawn line that counts its first spawn from the trigger. L-000-22: An enemy with a trait whose counters bc-calc does not model. RC-004-00: A stage with no name in the en name file. RN-000-00: Wiki check list item 4; a short ordinary stage. RNA-020-05: A boss with the boss shockwave (boss_code 2). RNA-046-05: Wiki check list item 4; cat-deaths triggers. RR-000-00: Wiki check list item 4; a timed stage with an enemy standing in for the base. RS-000-00: Wiki check list item 4 (docs/STAGE1_REPORT.md); boss line and base hit point triggers. Units: 0: The Cat, unit_id 0 (ID scheme anchor). 1: No abilities. 2: strong_against on every form. 3: strong_against on form 2. 4: No abilities. 5: weaken on form 2 (bc-calc refuses weaken). 6: critical on form 2. 7: No abilities. 8: knockback on form 2. 9: No abilities. 10: An immunity only (ignored for damage by bc-calc). 11: zombie_killer on form 2 (refused). 16: critical on form 0. 19: zombie_killer with strong_against. 20: slow. 22: knockback. 23: barrier_breaker (refused). 24: freeze. 59: wave (refused) and four forms. 138: metal_killer and four forms. 339: A unit with one form."
+    "why": "EX-029-01: Red, floating and black enemies on a one-star map with no rule. EX-031-00: An alien enemy (bc-calc refuses alien stats). EX-036-01: Starred aliens (star_code 1). EX-051-00: An enemy stands in for the base on a short stage. L-000-00: Wiki check list item 4; a boss line. L-000-18: A spawn line that counts its first spawn from the trigger. L-000-22: An enemy with a trait whose counters bc-calc does not model. RA-021-00: A deploy limit on a one-star map. RC-004-00: A stage with no name in the en name file. RC-081-01: A deny-list unit group restriction. RC-086-01: First-row-only restrictions on a four-star map. RC-086-02: A cost restriction (the cost in battle is UNKNOWN). RN-000-00: Wiki check list item 4; a short ordinary stage. RNA-020-05: A boss with the boss shockwave (boss_code 2). RNA-046-05: Wiki check list item 4; cat-deaths triggers. RR-000-00: Wiki check list item 4; a timed stage with an enemy standing in for the base. RS-000-00: Wiki check list item 4 (docs/STAGE1_REPORT.md); boss line and base hit point triggers. RS-130-00: A rarity restriction on a one-star map. Units: 0: The Cat, unit_id 0 (ID scheme anchor). 1: No abilities. 2: strong_against on every form. 3: strong_against on form 2. 4: No abilities. 5: weaken on form 2 (bc-calc refuses weaken). 6: critical on form 2. 7: No abilities. 8: knockback on form 2. 9: No abilities. 10: An immunity only (ignored for damage by bc-calc). 11: zombie_killer on form 2 (refused). 16: critical on form 0. 19: zombie_killer with strong_against. 20: slow. 22: knockback. 23: barrier_breaker (refused). 24: freeze. 59: wave (refused) and four forms. 138: metal_killer and four forms. 289: In the deny group of RC-081-01. 339: A unit with one form."
   },
   "tables": {
     "_columns": {
       "copied": "whole",
-      "release_rows": 150,
-      "release_sha256": "576d39b71c45ea1e4f773394191a5c45370d9c16077575f0460cc737f08a117a",
-      "rows": 150,
-      "sha256": "576d39b71c45ea1e4f773394191a5c45370d9c16077575f0460cc737f08a117a"
+      "release_rows": 200,
+      "release_sha256": "0511ea3aaaf6a6f02059f738c9811284f8296b9fcab2be8bde5d771aebd5e7ac",
+      "rows": 200,
+      "sha256": "0511ea3aaaf6a6f02059f738c9811284f8296b9fcab2be8bde5d771aebd5e7ac"
     },
     "_versions": {
       "copied": "whole",
-      "release_rows": 10,
-      "release_sha256": "f43ea74e3bd8b897dfbdc0682ad1542350fb579f5fde436adaf23d149fcebab8",
-      "rows": 10,
-      "sha256": "f43ea74e3bd8b897dfbdc0682ad1542350fb579f5fde436adaf23d149fcebab8"
+      "release_rows": 16,
+      "release_sha256": "ef4fed32f83d00582187b58c371973f6b680b23a145f299a75e73a1fb5a6736a",
+      "rows": 16,
+      "sha256": "ef4fed32f83d00582187b58c371973f6b680b23a145f299a75e73a1fb5a6736a"
     },
     "enemies": {
       "copied": "subset",
       "release_rows": 750,
-      "release_sha256": "7ad6703fdb445690986a16e9b726d4e226d335acbccef19ea30049ec90a06ad6",
-      "rows": 43,
-      "sha256": "f068186866562353e6e58497ab4f676f854d852d93e755d9d85d5dc32f2accf9"
+      "release_sha256": "0906634fe1ee644484352e7449d0ae71b78ea321e3b112787dfed5c48d907335",
+      "rows": 70,
+      "sha256": "4d4b85b7049a7a7a2e833d8eb8ca3b5abca6bae7f441496340f36ef287bf77ef"
+    },
+    "enemy_abilities": {
+      "copied": "subset",
+      "release_rows": 945,
+      "release_sha256": "284a6c19ef2c3fd14f5afb3d78d1272a110c3f10f584b281c678a4eb490debb1",
+      "rows": 53,
+      "sha256": "1ecec109cc930d4224f33f5dbc6965ca81fac8da265ef67dbc3c98493acb6754"
     },
     "enemy_stats": {
       "copied": "subset",
       "release_rows": 750,
       "release_sha256": "795942c90616f5095c8cdd6dc830ab7412a12f81e5887ad5aba18fe1002df21f",
-      "rows": 43,
-      "sha256": "58d0524f21f9c4a1fe1ae6557975a7ba2e3e2ad67d721508b06627f65737bc72"
+      "rows": 70,
+      "sha256": "bb1ae3a36aebfaabb41e40c2764c9809e076efc9a19dc7042ad050f190e7cac8"
     },
     "names": {
       "copied": "subset",
       "release_rows": 6932,
       "release_sha256": "5ae516b98fd7c58180ebc9de9d26b0adbe3f579bb68fabe64a8c113e414ba40d",
-      "rows": 112,
-      "sha256": "6ecafee9a8308d6918097ff5f9653e050f3d88ac849ea3c9d9ce4601c50cbec9"
+      "rows": 149,
+      "sha256": "9e48b23890694715f80c7b6ed97f4610923926e03c247163e88b12edd266c3aa"
+    },
+    "stage_families": {
+      "copied": "whole",
+      "release_rows": 18,
+      "release_sha256": "4d2e0acdc14b79f374d49e83dc601eda010e7b15c1c29e9fc925576e78c75462",
+      "rows": 18,
+      "sha256": "4d2e0acdc14b79f374d49e83dc601eda010e7b15c1c29e9fc925576e78c75462"
+    },
+    "stage_maps": {
+      "copied": "subset",
+      "release_rows": 1032,
+      "release_sha256": "1f111879bc89c10540387591497922e0640e6ffd027540c21c9e9028c53ca59a",
+      "rows": 14,
+      "sha256": "57cf3d498498a7be33521b9f3c9678cc44b44ab7d83ba29fa0342d41fac0b040"
+    },
+    "stage_restrictions": {
+      "copied": "subset",
+      "release_rows": 1410,
+      "release_sha256": "d3fbb3b8343361cf29d879ef9f39e36ea2eb9909f00d8d79644fcaa303ca8fc1",
+      "rows": 14,
+      "sha256": "872d11b580877bd818d62cf6d67769e458ac4887623ab5d2416a80e8567fa3a5"
     },
     "stage_spawns": {
       "copied": "subset",
       "release_rows": 49043,
       "release_sha256": "77ab25bce98e76933b3550081a97b9e041952348d02b3bc30caf2d083f906602",
-      "rows": 203,
-      "sha256": "4b80299dff0212fe2326a9cfcf67bc159114c27ee68a2265d41a315df48f3509"
+      "rows": 265,
+      "sha256": "5fd4ecf06d0a3f1fa0e362a9e8d7c85e4507a7ea6eef0cc423ef71c65957a93d"
     },
     "stages": {
       "copied": "subset",
       "release_rows": 5025,
       "release_sha256": "5d723ac241ea3b98ba2536a37d3ca54f1472418f2a4da021f15c9455f12743ae",
-      "rows": 11,
-      "sha256": "346a88f7091259046ff925e90753acbcdbeee323311166c9247136876a663313"
+      "rows": 18,
+      "sha256": "5c74ff1bc25434b6223f8c78ee204d655a2e9afe01ceadff06cfe57274b712fa"
     },
     "unit_form_abilities": {
       "copied": "subset",
       "release_rows": 3884,
       "release_sha256": "bb9655b33de7a5b4c584f677f39c3ecd2b29acef022fe71d71593858a3a67d40",
-      "rows": 46,
-      "sha256": "777f5983d4a860b702193f731b11c31b72769b899474b2d89e60013cb98f9ca2"
+      "rows": 56,
+      "sha256": "1e44a0fa38c05c6ce88da3bbc4ed86d6b32d253ccf010e46a4722ae701b7f74e"
     },
     "unit_form_stats": {
       "copied": "subset",
       "release_rows": 2062,
       "release_sha256": "dc58d9cc01f1133000d7b7488b46b20d8a4e89304ab6f163560800aaa50a2855",
-      "rows": 63,
-      "sha256": "d7c44690ed049d6ca05d4dd0972866e00be0231375e88f7c98e73620b4d16599"
+      "rows": 66,
+      "sha256": "cc8c4f6269b689fdb0f007b337d997a2abeb63478ee522c178f4ec9a99be3cdb"
     },
     "unit_forms": {
       "copied": "subset",
       "release_rows": 2062,
       "release_sha256": "f5c801cc8a3faeb86d09bc2c31550699878f36f781f8460ca4a8f7ec6712528b",
-      "rows": 63,
-      "sha256": "eca4c85c1930685522c291a60c681d06f84901854c4f63cc37077d0f567909c3"
+      "rows": 66,
+      "sha256": "fc08e454804cab87a586ed4dc19691661b43eec27d7139517e911c28ac9c14c5"
+    },
+    "unit_group_members": {
+      "copied": "subset",
+      "release_rows": 32,
+      "release_sha256": "60dab2e509b2f7b6cdd87784165c48fcb12c93387c61563fce28782fb604e2b9",
+      "rows": 2,
+      "sha256": "e5f0a2fc2327f34cb9824c80ea4bfb00786263d623a89a0eb77606b5aeda311a"
+    },
+    "unit_groups": {
+      "copied": "subset",
+      "release_rows": 9,
+      "release_sha256": "69019287869fdd3e1894e47c6d05e4740a0af00dcd821fdeed5e117844792a5e",
+      "rows": 1,
+      "sha256": "af2dbdb6d42ebf524e073319cb5d50c7f6ce57675da0ccaa6fe6b5e1d32604d6"
     },
     "units": {
       "copied": "subset",
       "release_rows": 830,
       "release_sha256": "09324ca0f68870264583714748a44d41aa9bc92311a8d60c69b2c2520e779ddb",
-      "rows": 21,
-      "sha256": "960b875e2b14885e8222e1b5b36930aaaa7538d58a33d453b72a51829476deab"
+      "rows": 22,
+      "sha256": "7fc27d6b809e350a6f115b5477bf08de3293a8d7441e7c80a3a3d844ca9659e1"
     }
   }
 }

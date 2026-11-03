@@ -4,19 +4,37 @@ en,14.7.0,en,enemy,,,1,,Snache
 en,14.7.0,en,enemy,,,2,,Those Guys
 en,14.7.0,en,enemy,,,3,,Hippoe
 en,14.7.0,en,enemy,,,8,,Sir Seal
+en,14.7.0,en,enemy,,,12,,Teacher Bear
 en,14.7.0,en,enemy,,,14,,B.B.Bunny
+en,14.7.0,en,enemy,,,17,,Shy Boy
 en,14.7.0,en,enemy,,,21,,Ms. Sign
 en,14.7.0,en,enemy,,,22,,Mooth
+en,14.7.0,en,enemy,,,23,,Dark Emperor Nyandam
 en,14.7.0,en,enemy,,,36,,Duche
 en,14.7.0,en,enemy,,,38,,Bore
 en,14.7.0,en,enemy,,,40,,Rain D.
 en,14.7.0,en,enemy,,,42,,Celeboodle
 en,14.7.0,en,enemy,,,44,,Dober P.D
+en,14.7.0,en,enemy,,,46,,Doge Dark
 en,14.7.0,en,enemy,,,48,,St. Pigge the 2nd
+en,14.7.0,en,enemy,,,51,,Gory Black
+en,14.7.0,en,enemy,,,88,,Celesse
+en,14.7.0,en,enemy,,,90,,Olga
+en,14.7.0,en,enemy,,,91,,Norn
+en,14.7.0,en,enemy,,,92,,Yoichi
+en,14.7.0,en,enemy,,,93,,Serum
+en,14.7.0,en,enemy,,,94,,Fuu
+en,14.7.0,en,enemy,,,101,,Lord Enma
+en,14.7.0,en,enemy,,,102,,Dashing Face
+en,14.7.0,en,enemy,,,103,,Ghost Doge
+en,14.7.0,en,enemy,,,104,,Ghost Snache
+en,14.7.0,en,enemy,,,105,,Ghost Baa Baa
 en,14.7.0,en,enemy,,,106,,Fireworks Guys (High-Yield)
 en,14.7.0,en,enemy,,,107,,Fireworks Guys (Low-Yield)
 en,14.7.0,en,enemy,,,114,,Gabriel
 en,14.7.0,en,enemy,,,115,,Angelic Gory
+en,14.7.0,en,enemy,,,118,,Ginger Snache
+en,14.7.0,en,enemy,,,123,,Pigeon de Sable
 en,14.7.0,en,enemy,,,125,,Angelic Sleipnir
 en,14.7.0,en,enemy,,,146,,Trolly Blogger
 en,14.7.0,en,enemy,,,160,,Chickful A
@@ -26,12 +44,21 @@ en,14.7.0,en,enemy,,,173,,Helmut Krabbe
 en,14.7.0,en,enemy,,,175,,Ursamajor
 en,14.7.0,en,enemy,,,184,,Mistress Celeboodle
 en,14.7.0,en,enemy,,,185,,Professor A.
+en,14.7.0,en,enemy,,,286,,Zomboe
+en,14.7.0,en,enemy,,,292,,Zroco
+en,14.7.0,en,enemy,,,322,,Li'l Mohawk Cat
+en,14.7.0,en,enemy,,,348,,Orthos
+en,14.7.0,en,enemy,,,349,,Michelia
+en,14.7.0,en,enemy,,,350,,Todomeki
 en,14.7.0,en,enemy,,,361,,Star Peng
 en,14.7.0,en,enemy,,,362,,General GreGory
 en,14.7.0,en,enemy,,,363,,Le'Solar
+en,14.7.0,en,enemy,,,364,,Project A
+en,14.7.0,en,enemy,,,366,,Spacefish Jones
 en,14.7.0,en,enemy,,,406,,Relic Bun-Bun
 en,14.7.0,en,enemy,,,412,,Sir Rel
 en,14.7.0,en,enemy,,,423,,Lowkey
+en,14.7.0,en,enemy,,,429,,Nutcracker Witch
 en,14.7.0,en,enemy,,,496,,Urs & Fenrir
 en,14.7.0,en,enemy,,,497,,Croconator
 en,14.7.0,en,enemy,,,552,,Aku Doge
@@ -39,16 +66,23 @@ en,14.7.0,en,enemy,,,553,,Sinner Snache
 en,14.7.0,en,enemy,,,603,,Wild Doge
 en,14.7.0,en,enemy,,,608,,Li'l Doge
 en,14.7.0,en,enemy,,,615,,Great Angel Chibinel
+en,14.7.0,en,stage,,,,EX-029-01,4th Round: Dusk (Veteran)
 en,14.7.0,en,stage,,,,EX-031-00,2nd Round: Dawn (Expert)
+en,14.7.0,en,stage,,,,EX-036-01,3rd Round: Dusk (Deadly)
 en,14.7.0,en,stage,,,,EX-051-00,Sudden Call From Your Crush
 en,14.7.0,en,stage,,,,L-000-00,Underground B1F
 en,14.7.0,en,stage,,,,L-000-18,Underground B19F
 en,14.7.0,en,stage,,,,L-000-22,Underground B23F
+en,14.7.0,en,stage,,,,RA-021-00,Houseguests Lv.1
+en,14.7.0,en,stage,,,,RC-081-01,The Nutcracker Witch (Merciless)
+en,14.7.0,en,stage,,,,RC-086-01,On Holy Wings
+en,14.7.0,en,stage,,,,RC-086-02,Blade Ritual
 en,14.7.0,en,stage,,,,RN-000-00,Earthshaker
 en,14.7.0,en,stage,,,,RNA-020-05,Lifesaving Shovel
 en,14.7.0,en,stage,,,,RNA-046-05,Neverending Footsteps
 en,14.7.0,en,stage,,,,RR-000-00,Crimson Trial
 en,14.7.0,en,stage,,,,RS-000-00,Rich Cat (Easy)
+en,14.7.0,en,stage,,,,RS-130-00,Tiny Meows (Deadly)
 en,14.7.0,en,unit_form,0,0,,,Cat
 en,14.7.0,en,unit_form,0,1,,,Macho Cat
 en,14.7.0,en,unit_form,0,2,,,Mohawk Cat
@@ -111,3 +145,6 @@ en,14.7.0,en,unit_form,138,0,,,Princess Kaguya
 en,14.7.0,en,unit_form,138,1,,,The Death Moon
 en,14.7.0,en,unit_form,138,2,,,The Chaos Moon
 en,14.7.0,en,unit_form,138,3,,,Ultra Kaguya
+en,14.7.0,en,unit_form,289,0,,,Homura Akemi
+en,14.7.0,en,unit_form,289,1,,,Homura & Cat
+en,14.7.0,en,unit_form,289,2,,,Devil Homura

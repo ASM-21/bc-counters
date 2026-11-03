@@ -1,0 +1,15 @@
+region,game_version,stage_family,map_index,star_count,star_1_magnification_pct,star_2_magnification_pct,star_3_magnification_pct,star_4_magnification_pct
+en,14.7.0,EX,29,1,100,,,
+en,14.7.0,EX,31,1,100,,,
+en,14.7.0,EX,36,1,100,,,
+en,14.7.0,EX,51,1,100,,,
+en,14.7.0,RA,21,1,100,,,
+en,14.7.0,RC,4,1,100,,,
+en,14.7.0,RC,81,1,100,,,
+en,14.7.0,RC,86,4,100,150,200,300
+en,14.7.0,RN,0,4,100,150,200,300
+en,14.7.0,RNA,20,4,100,140,180,100
+en,14.7.0,RNA,46,4,100,120,140,100
+en,14.7.0,RR,0,1,100,,,
+en,14.7.0,RS,0,1,100,,,
+en,14.7.0,RS,130,1,100,,,

@@ -55,8 +55,8 @@ COLUMNS: dict[str, dict[str, str]] = {
                      "magnification_hp_pct": "int", "magnification_atk_pct": "int",
                      "first_spawn_after_trigger": "bool", "cat_deaths_trigger": "int",
                      "is_enemy_base": "bool"},
-    "enemies": dict({"region": "str", "game_version": "str", "enemy_id": "int"},
-                    **{f"trait_{t}": "bool" for t in TRAITS}),
+    "enemies": dict({"region": "str", "game_version": "str", "enemy_id": "int",
+                     "star_code": "int"}, **{f"trait_{t}": "bool" for t in TRAITS}),
     "enemy_stats": {"region": "str", "game_version": "str", "enemy_id": "int", "hp": "int",
                     "knockbacks": "int", "speed": "int", "range": "int",
                     "area_attack": "bool", "long_distance_start": "int",
@@ -64,7 +64,44 @@ COLUMNS: dict[str, dict[str, str]] = {
     "names": {"region": "str", "game_version": "str", "lang": "str", "entity_type": "str",
               "unit_id": "int?", "form": "int?", "enemy_id": "int?", "stage_id": "str?",
               "name": "str"},
+    # Added by bc-dataset table schema 1.3.0 (its second increment, 2026-11-03).
+    "enemy_abilities": {"region": "str", "game_version": "str", "enemy_id": "int",
+                        "ability": "str", "chance_pct": "int?"},
+    "stage_families": {"region": "str", "game_version": "str", "stage_family": "str",
+                       "label_en": "str", "label_ja": "str"},
+    "stage_maps": {"region": "str", "game_version": "str", "stage_family": "str",
+                   "map_index": "int", "star_count": "int",
+                   "star_1_magnification_pct": "int", "star_2_magnification_pct": "int?",
+                   "star_3_magnification_pct": "int?", "star_4_magnification_pct": "int?"},
+    "stage_restrictions": {"region": "str", "game_version": "str", "stage_id": "str",
+                           "rule_index": "int", "star_level": "int?",
+                           "applies_to_whole_map": "bool", "rarity_mask": "int?",
+                           "deploy_limit": "int?", "first_row_only": "bool",
+                           "cost_min": "int?", "cost_max": "int?", "unit_group_id": "int?"},
+    "unit_groups": {"region": "str", "game_version": "str", "unit_group_id": "int",
+                    "list_type": "str"},
+    "unit_group_members": {"region": "str", "game_version": "str", "unit_group_id": "int",
+                           "unit_id": "int"},
+    "units": {"region": "str", "game_version": "str", "unit_id": "int", "rarity_code": "int",
+              "max_level": "int", "max_plus_level": "int"},
+    "unit_form_stats": dict({"region": "str", "game_version": "str", "unit_id": "int",
+                             "form": "int", "hp": "int", "knockbacks": "int", "speed": "int",
+                             "range": "int", "cost_eoc1_raw": "int", "recharge_frames": "int",
+                             "time_between_attacks_frames": "int", "foreswing_frames": "int",
+                             "attack_2_damage": "int", "attack_3_damage": "int",
+                             "attack_2_foreswing_frames": "int",
+                             "attack_3_foreswing_frames": "int"},
+                            **{f"targets_{t}": "bool" for t in (
+                                "red", "floating", "black", "metal", "traitless", "angel",
+                                "alien", "zombie", "relic", "aku")}),
+    "unit_form_abilities": {"region": "str", "game_version": "str", "unit_id": "int",
+                            "form": "int", "ability": "str", "chance_pct": "int?"},
 }
+# bc-dataset table schema 1.3.0 is the first with the stage restriction tables.
+MIN_TABLE_MINOR = 3
+# Traits a unit can target (bc-dataset unit_form_stats.targets_*).
+TARGET_TRAITS = ("red", "floating", "black", "metal", "traitless", "angel", "alien", "zombie",
+                 "relic", "aku")
 TABLES = tuple(COLUMNS)
 
 
@@ -105,6 +142,8 @@ class SpawnLine:
 class Enemy:
     enemy_id: int
     traits: tuple[str, ...]
+    star_code: int
+    abilities: tuple[str, ...]
     hp: int
     knockbacks: int
     speed: int
@@ -161,10 +200,16 @@ class StageData:
             major = int(self.table_schema_version.split(".")[0])
         except ValueError:
             major = -1
-        if major != DATASET_SUPPORTED_MAJOR:
+        try:
+            minor = int(self.table_schema_version.split(".")[1])
+        except (ValueError, IndexError):
+            minor = -1
+        if major != DATASET_SUPPORTED_MAJOR or minor < MIN_TABLE_MINOR:
             raise DatasetError(explain(
                 f"{origin} has table schema_version {self.table_schema_version!r}",
-                f"this bc-counters reads bc-dataset table schema {DATASET_SUPPORTED_MAJOR}.x",
+                f"this bc-counters reads bc-dataset table schema {DATASET_SUPPORTED_MAJOR}."
+                f"{MIN_TABLE_MINOR} or a later {DATASET_SUPPORTED_MAJOR}.x (it needs the stage "
+                "restriction tables)",
                 "use a matching bc-dataset release, or a bc-counters version that reads it"))
         for row in versions.values():
             if (row["region"], row["game_version"]) != (self.region, self.game_version):
@@ -314,6 +359,7 @@ class StageData:
             s = stats[(enemy_id,)]
             self._enemies[enemy_id] = Enemy(
                 enemy_id=enemy_id, traits=tuple(t for t in TRAITS if row[f"trait_{t}"]),
+                star_code=row["star_code"], abilities=(),
                 hp=s["hp"], knockbacks=s["knockbacks"], speed=s["speed"], range=s["range"],
                 area_attack=s["area_attack"], long_distance_start=s["long_distance_start"],
                 long_distance_width=s["long_distance_width"])
@@ -328,6 +374,62 @@ class StageData:
                     f"stage {stage_id} spawns enemy {row['enemy_id']}, which table enemies "
                     "lacks", "every spawned enemy must exist", "download the release again"))
             self._spawns[stage_id].append(SpawnLine(**drop_meta(row)))
+        abilities: dict[int, list[str]] = {}
+        for (enemy_id, ability), _row in sorted(unique("enemy_abilities",
+                                                       ("enemy_id", "ability")).items()):
+            if enemy_id not in self._enemies:
+                raise DatasetError(explain(
+                    f"enemy_abilities names enemy {enemy_id}, which table enemies lacks",
+                    "every ability belongs to an enemy", "download the release again"))
+            abilities.setdefault(enemy_id, []).append(ability)
+        for enemy_id, names in abilities.items():
+            e = self._enemies[enemy_id]
+            self._enemies[enemy_id] = Enemy(**{**e.__dict__, "abilities": tuple(names)})
+        self.families = {r["stage_family"]: (r["label_en"], r["label_ja"])
+                         for r in raw["stage_families"]}
+        missing = {s.stage_family for s in self._stages.values()} - set(self.families)
+        if missing and not self.partial:
+            raise DatasetError(explain(
+                "stage_families lacks " + ", ".join(sorted(missing)),
+                "every family in stages has a row", "download the release again"))
+        self.maps = {(k[0], k[1]): r for k, r in unique(
+            "stage_maps", ("stage_family", "map_index")).items()}
+        self.restrictions: dict[str, list[dict[str, Any]]] = {}
+        for (stage_id, _), row in sorted(unique("stage_restrictions",
+                                                ("stage_id", "rule_index")).items()):
+            if stage_id not in self._stages:
+                raise DatasetError(explain(
+                    f"a restriction names stage {stage_id}, which table stages lacks",
+                    "every restriction belongs to a stage", "download the release again"))
+            self.restrictions.setdefault(stage_id, []).append(drop_meta(row))
+        self.groups = {k[0]: {"list_type": r["list_type"], "unit_ids": []}
+                       for k, r in unique("unit_groups", ("unit_group_id",)).items()}
+        for (group_id, unit_id), _row in sorted(unique(
+                "unit_group_members", ("unit_group_id", "unit_id")).items()):
+            if group_id not in self.groups:
+                raise DatasetError(explain(
+                    f"unit_group_members names group {group_id}, which unit_groups lacks",
+                    "every member belongs to a group", "download the release again"))
+            self.groups[group_id]["unit_ids"].append(unit_id)
+        for rules in self.restrictions.values():
+            for rule in rules:
+                if rule["unit_group_id"] is not None and rule["unit_group_id"] not in self.groups:
+                    raise DatasetError(explain(
+                        f"a restriction names unit group {rule['unit_group_id']}, which "
+                        "unit_groups lacks", "every named group must exist",
+                        "download the release again"))
+        self.units = {k[0]: drop_meta(r) for k, r in unique("units", ("unit_id",)).items()}
+        self.form_stats = {k: drop_meta(r) for k, r in unique(
+            "unit_form_stats", ("unit_id", "form")).items()}
+        for (unit_id, form) in self.form_stats:
+            if unit_id not in self.units:
+                raise DatasetError(explain(
+                    f"unit_form_stats has unit {unit_id} form {form}, which units lacks",
+                    "every form belongs to a unit", "download the release again"))
+        self.form_abilities: dict[tuple[int, int], list[dict[str, Any]]] = {}
+        for (unit_id, form, _), row in sorted(unique(
+                "unit_form_abilities", ("unit_id", "form", "ability")).items()):
+            self.form_abilities.setdefault((unit_id, form), []).append(drop_meta(row))
         self._stage_names = {r["stage_id"]: r["name"] for r in raw["names"]
                              if r["entity_type"] == "stage"}
         self._enemy_names = {r["enemy_id"]: r["name"] for r in raw["names"]

@@ -37,7 +37,7 @@ def test_real_fixture_loads_as_partial():
     assert data.unit_name(0, 0) == "Cat"
     block = data.inputs_block()
     assert block["partial"] is True
-    assert block["dataset_commit"] == "04eb5bc61291dfd484d713c318f0d61fb42ffafa"
+    assert block["dataset_commit"] == "5b30c999c95c3fbbf1c6d70128eee6ef0cb7165c"
 
 
 def test_every_spawned_enemy_is_known():
@@ -122,6 +122,8 @@ def test_missing_column_fails(tmp_path):
 def test_other_schema_major_fails(tmp_path):
     with pytest.raises(DatasetError, match="table schema_version '2.0.0'"):
         StageData.open(small_release(tmp_path / "rel", schema_version="2.0.0"))
+    with pytest.raises(DatasetError, match="needs the stage restriction tables"):
+        StageData.open(small_release(tmp_path / "rel2", schema_version="1.2.0"))
 
 
 def test_unknown_enemy_on_spawn_line_fails(tmp_path):

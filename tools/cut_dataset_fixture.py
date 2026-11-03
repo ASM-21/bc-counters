@@ -36,6 +36,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from bc_counters.contract import SCHEMA_VERSION  # noqa: E402
 from tools.stable_json import dumps  # noqa: E402
 
 DEFAULT_OUT = ROOT / "fixtures" / "bc-dataset-en-14.7.0-subset"
@@ -56,6 +57,13 @@ STAGES = {
     "L-000-18": "A spawn line that counts its first spawn from the trigger.",
     "EX-031-00": "An alien enemy (bc-calc refuses alien stats).",
     "L-000-22": "An enemy with a trait whose counters bc-calc does not model.",
+    "RS-130-00": "A rarity restriction on a one-star map.",
+    "RC-081-01": "A deny-list unit group restriction.",
+    "RC-086-01": "First-row-only restrictions on a four-star map.",
+    "RC-086-02": "A cost restriction (the cost in battle is UNKNOWN).",
+    "RA-021-00": "A deploy limit on a one-star map.",
+    "EX-036-01": "Starred aliens (star_code 1).",
+    "EX-029-01": "Red, floating and black enemies on a one-star map with no rule.",
 }
 # Unit IDs and why.
 UNITS = {
@@ -69,10 +77,12 @@ UNITS = {
     23: "barrier_breaker (refused).", 24: "freeze.",
     59: "wave (refused) and four forms.", 138: "metal_killer and four forms.",
     339: "A unit with one form.",
+    289: "In the deny group of RC-081-01.",
 }
 SUBSET_TABLES = ("stages", "stage_spawns", "enemies", "enemy_stats", "names", "units",
-                 "unit_forms", "unit_form_stats", "unit_form_abilities")
-WHOLE_TABLES = ("_versions", "_columns")
+                 "unit_forms", "unit_form_stats", "unit_form_abilities", "enemy_abilities",
+                 "stage_maps", "stage_restrictions", "unit_groups", "unit_group_members")
+WHOLE_TABLES = ("_versions", "_columns", "stage_families")
 
 
 class CutError(Exception):
@@ -127,7 +137,18 @@ def cut(zip_path: Path) -> tuple[dict[str, bytes], dict]:
     out: dict[str, bytes] = {t: files[t] for t in WHOLE_TABLES}
     out["stages"] = keep("stages", lambda r: r[st] in stage_ids)
     out["stage_spawns"] = keep("stage_spawns", lambda r: r[sid] in stage_ids)
-    for t in ("enemies", "enemy_stats"):
+    fam, mi = col("stages", "stage_family"), col("stages", "map_index")
+    kept_maps = {(r[fam], r[mi]) for r in parsed["stages"][2] if r[st] in stage_ids}
+    mf, mm = col("stage_maps", "stage_family"), col("stage_maps", "map_index")
+    out["stage_maps"] = keep("stage_maps", lambda r: (r[mf], r[mm]) in kept_maps)
+    rsid, rgid = col("stage_restrictions", "stage_id"), col("stage_restrictions", "unit_group_id")
+    out["stage_restrictions"] = keep("stage_restrictions", lambda r: r[rsid] in stage_ids)
+    group_ids = {r[rgid] for r in parsed["stage_restrictions"][2]
+                 if r[rsid] in stage_ids and r[rgid]}
+    for t in ("unit_groups", "unit_group_members"):
+        c = col(t, "unit_group_id")
+        out[t] = keep(t, lambda r, c=c: r[c] in group_ids)
+    for t in ("enemies", "enemy_stats", "enemy_abilities"):
         c = col(t, "enemy_id")
         out[t] = keep(t, lambda r, c=c: r[c] in enemy_ids)
     for t in ("units", "unit_forms", "unit_form_stats", "unit_form_abilities"):
@@ -158,7 +179,7 @@ def cut(zip_path: Path) -> tuple[dict[str, bytes], dict]:
                      "release_sha256": release_sha}
     inputs = json.loads(INPUT_PROVENANCE.read_text(encoding="utf-8"))
     provenance = {
-        "schema_version": "0.1.0",
+        "schema_version": SCHEMA_VERSION,
         "kind": "bc-dataset-subset",
         "dataset_repo": "https://github.com/ASM-21/bc-dataset",
         "dataset_commit": inputs["source_commit"],
@@ -175,8 +196,11 @@ def cut(zip_path: Path) -> tuple[dict[str, bytes], dict]:
                     "enemies and enemy_stats: every enemy those stages spawn or use as the "
                     "base; units, unit_forms, unit_form_stats and unit_form_abilities: the "
                     "listed units with every form; names: names of the kept stages, enemies "
-                    "and unit forms; _versions and _columns: whole. Every line is copied byte "
-                    "for byte.",
+                    "and unit forms; enemy_abilities: the kept enemies; stage_maps: the kept "
+                    "stages' maps; stage_restrictions: the kept stages; unit_groups and "
+                    "unit_group_members: the groups those restrictions name, with every member "
+                    "(members may name units outside the fixture); _versions, _columns and "
+                    "stage_families: whole. Every line is copied byte for byte.",
             "why": " ".join(f"{k}: {v}" for k, v in sorted(STAGES.items())) + " Units: "
                    + " ".join(f"{k}: {v}" for k, v in sorted(UNITS.items())),
         },
