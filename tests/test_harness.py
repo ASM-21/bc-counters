@@ -140,3 +140,18 @@ def test_errors_are_plain_with_exit_3():
 
 def test_usage_error_exit_2():
     assert run_cli("rank").returncode == 2
+
+
+def test_benchmark_runner_on_a_synthetic_entry(tmp_path):
+    from tools import benchmark as bench_tool
+    entry = {"schema_version": "0.2.0", "top_k": 10, "stages": [{
+        "stage_id": "EX-029-01", "region": "en", "game_version": "14.7.0",
+        "wiki_url": "https://battlecats.miraheze.org/w/index.php?title=SYNTHETIC&oldid=1",
+        "recommended": [{"unit_id": 2}, {"unit_id": 9999, "form": 0}],
+        "checked_by": "SYNTHETIC", "checked_on": "2000-01-01"}]}
+    path = tmp_path / "SYNTHETIC_known_stages.yml"
+    path.write_text(json.dumps(entry))
+    assert bench_tool.main(["--file", str(path)]) == 0
+    (entry_, result), = bench_tool.run(entry, ROOT / "site" / "data")
+    assert (result.matched, result.recommended) == (1, 2)
+    assert bench_tool.main([]) == 0
