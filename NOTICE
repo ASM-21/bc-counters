@@ -24,6 +24,11 @@ Third-party components
 |---|---|---|---|---|
 | Aileron Regular font, the copy embedded in Pillow | text in .github/social-preview.png | CC0 1.0 (public domain dedication) | single-source: the font's own name table says "No Rights Reserved." and the designer's page (dotcolon.net/fonts/aileron, read 2026-10-19 through a fetch tool) says "Aileron is No Rights Reserved." with a link to CC0 1.0 | Pillow's ImageFont.load_default; no font file is copied into this repo |
 
+bc-calc 0.1.0 (this suite, Apache-2.0, Copyright 2026 Andrew Morrissey) is
+included as vendor/bc-calc/bc_calc-0.1.0-py3-none-any.whl, a wheel built from
+its tag v0.1.0 (commit 06d6b3c); its LICENSE and NOTICE are inside the wheel.
+PyYAML is a runtime dependency, installed from PyPI at the version in uv.lock.
+
 Python packages used by tools/ (Pillow, jsonschema, PyYAML and their
 dependencies) are installed from PyPI at the versions pinned in uv.lock. They
 are not copied into this repo.

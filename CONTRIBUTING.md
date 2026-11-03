@@ -31,6 +31,8 @@ pull request should leave it passing.
 - Fix a typo or an unclear sentence in the README or docs/.
 - Add a FAQ entry, in the words players actually use, to the README.
 - Add a test for a case that is not covered yet.
+- Add a stage to the benchmark (`benchmarks/known_stages.yml`): a wiki revision
+  link and the unit IDs it recommends (docs/BENCHMARKS.md).
 
 ## How a wrong-value report becomes a fix
 
@@ -43,9 +45,12 @@ pull request should leave it passing.
    - a golden case in `tests/golden/` when it is something the player saw in
      the game (status `verified-in-game`), with the game version, region,
      date and a link to the issue; or
-   - a registry correction (the tool's own registry file, named in its README)
-     when it fixes how the tool reads or names upstream data, with the source
-     and a link to the issue.
+   - a correction to one of this tool's registry files when it fixes how the
+     tool reads upstream data: `config/summon_units.yml` (summon-only units,
+     rederived with `tools/summon_units.py`) or, for a model choice,
+     `config/weights.yml`; with the source and a link to the issue.
+   Values that come from bc-dataset or bc-calc are fixed there, not here: the
+   report is passed on to that repo.
 4. The golden case or correction lands first, so the test fails. Then the fix
    lands and the test passes. Both go in the same pull request.
 5. docs/ACCURACY.md and the CHANGELOG are updated, and the issue is closed

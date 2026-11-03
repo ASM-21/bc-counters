@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this software, please cite it using these metadata."
 title: "bc-counters"
 type: software
-abstract: "Shared starter folder for the Battle Cats community tool suite."
+abstract: "Battle Cats lineup suggestions for a stage from the cats a player owns, with every reason shown. Heuristic, offline, not a battle simulator."
 authors:
   - family-names: Morrissey
     given-names: Andrew
@@ -14,3 +14,4 @@ keywords:
   - battle-cats
   - the-battle-cats
   - nyanko-daisensou
+  - lineup

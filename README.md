@@ -1,44 +1,147 @@
-<!-- skeleton -->
 # bc-counters
 
-One sentence: what this Battle Cats tool is and who it is for, using the words players search for (for example "Battle Cats", the tool's job, the regions).
+Stuck on a Battle Cats stage? bc-counters takes the stage and the cats you own and suggests up to three lineups, with every reason shown in plain words, for the en, jp, kr and tw versions of The Battle Cats (Nyanko Daisensou). It is a transparent scoring tool for players and content creators, not a battle simulator, and it is in beta.
 
-> Warning: this tool never asks for, stores or sends transfer codes, confirmation codes or any account data. Never paste them anywhere.
+> Warning: bc-counters never asks for, stores or sends transfer codes, confirmation codes or any account data. Never paste them anywhere. Your list of cats stays on your device.
 
 ## Use it in 30 seconds
 
-Copy-paste steps that work from a fresh clone, written as `console example` blocks so `make examples` runs them.
+In a browser, once the site is published: open the GitHub Pages site of this repository, search for a stage by name or ID, choose "Assume I own everything" or import the `owned.json` that bc-checklist exports, and press "Suggest lineups".
+
+From a clone, with Python 3.12 or later and [uv](https://docs.astral.sh/uv/) (`uv sync` once):
+
+```console example
+$ python -m bc_counters stage RS-000-00 --all --data site/data --region en
+RS-000-00 Rich Cat (Easy): en 14.7.0
+Suggestions, not guarantees. This does not simulate the battle. Status: heuristic, basis: modeled, beta.
+
+Lineup 1 (score 8.279)
+  row 1 slot 1: unit 466 form 1 Dark Lord Zeus [damage, anti-trait]
+...
+```
+
+With your own cats, use `--owned owned.json`. The file below is a SYNTHETIC two-line list used for testing (the Cat, forms 0 and 1, level 30 plus 5):
+
+```console example
+$ python -m bc_counters stage RS-000-00 --owned tests/fixtures/owned/valid/SYNTHETIC_owned_two_forms.json --data site/data
+RS-000-00 Rich Cat (Easy): en 14.7.0
+Suggestions, not guarantees. This does not simulate the battle. Status: heuristic, basis: modeled, beta.
+
+Lineup 1 (score 0.028)
+  row 1 slot 1: unit 0 form 0 Cat []
+      Level 35 (from your list); tier lv30 used.
+...
+```
 
 ## Example output
 
-Real output from the latest run. Every number sits inside a claim marker and is written by `make claims`.
+For <!-- claim:example-stage -->Rich Cat (Easy) (RS-000-00)<!-- /claim --> on <!-- claim:example-data -->en 14.7.0<!-- /claim -->, assuming every form is owned, at level 30 and the default weights, lineup 1 scores <!-- claim:example-score -->8.28<!-- /claim -->:
+<!-- claim:example-lineup -->
+| Row | Slot | Cat | unit/form | Roles |
+|---|---|---|---|---|
+| 1 | 1 | Dark Lord Zeus | 466/1 | damage, anti-trait |
+| 1 | 2 | Ultima Galaxy Cosmo | 135/2 | long range, crowd control |
+| 1 | 3 | Cyberpunk Cat | 35/2 | long range, crowd control |
+| 1 | 4 | Assassinlan Pasalan | 168/2 | long range, crowd control |
+| 1 | 5 | Evangelist Cat | 53/0 | long range, crowd control |
+| 2 | 1 | Heracrist | 471/0 | damage, anti-trait |
+| 2 | 2 | Mega Cat EX | 103/2 | long range |
+| 2 | 3 | Izanami of Dusk | 738/0 | anti-trait |
+| 2 | 4 | Dawnbringer Izanagi | 731/1 | anti-trait |
+| 2 | 5 | Stone Cat | 581/0 | frontline |
+<!-- /claim -->
+The reasons shown for slot 1, <!-- claim:example-first-cat -->Dark Lord Zeus (466/1)<!-- /claim -->:
+<!-- claim:example-first-reasons -->
+- Level 30 (the default); tier lv30 used.
+- About 197705 damage per attack against this stage's enemies, weighted by their share of the threat.
+- Deals 212500 per attack to traitless enemies, against 42500 to others; traitless enemies are 91% of the threat.
+- 76500 hit points for a stored cost of 3300.
+- Range 455: longer than 13% of the threat.
+- Stored cost 3300, recharge 160.0 s.
+- At least 9.5 s between attacks (a modeled lower bound).
+<!-- /claim -->
+Coverage of the stage's enemy traits: <!-- claim:example-coverage -->floating 9% (covered by Heracrist, Dawnbringer Izanagi); traitless 91% (covered by Dark Lord Zeus, Izanami of Dusk)<!-- /claim -->. In this mode <!-- claim:example-not-scored -->806<!-- /claim --> forms are listed as not scored, because bc-calc gives no number for an ability they have. Every result also lists its weak points, the closest single swaps, and what the model does not model.
 
 ## What it is not
 
-What this tool does not do, with links to the Battle Cats Wiki on Miraheze for explanations and to the sibling suite tools.
+- Not a battle simulator. It never plays the battle; it scores cats against what the stage spawns. For full battles see Battle Cats Ultimate; docs/CROSSCHECK_BCU.md says how a person could compare the two.
+- Not the wiki. For what a stage, unit or ability is, read [The Battle Cats Wiki](https://battlecats.miraheze.org/) on Miraheze.
+- Not complete. Waves, surges, barriers, killers and slayers, combos, talents, orbs, crowns above the first and timed stages are not modeled; stages with alien, starred, timed or multi-crown content get a warning instead of a ranking (docs/LIMITATIONS.md).
+- Not a data source. Stage and unit data come from the sibling tool bc-dataset, and every damage and hit point number from bc-calc. Other suite tools: bc-events, bc-changes and bc-checklist (which exports your owned list).
+- Not a save editor. It never touches an account.
 
 ## How accurate it is
 
-A status table (verified-in-game, cross-checked, single-source, unverified) with a link to [docs/ACCURACY.md](docs/ACCURACY.md).
+<!-- caveat:readme-heuristic -->The ranking is a heuristic: there is no ground truth for "the best lineup" without simulating the battle. No suggestion has been checked against the game, and the benchmark of wiki-recommended units is empty, so the tool is in beta.
 
+Statuses of the facts and rules it uses (details and sources in [docs/ACCURACY.md](docs/ACCURACY.md)):
+
+| Status | Items | Meaning |
+|---|---|---|
+| verified-in-game | <!-- claim:accuracy-verified -->0<!-- /claim --> | Matches what a person saw in the game. |
+| cross-checked | <!-- claim:accuracy-cross-checked -->0<!-- /claim --> | Two independent sources agree. |
+| cross-checked\* | <!-- claim:accuracy-cross-checked-star -->12<!-- /claim --> | Two sources agree, but they have not been shown to be independent. |
+| single-source | <!-- claim:accuracy-single-source -->13<!-- /claim --> | One source so far. |
+| unverified | <!-- claim:accuracy-unverified -->0<!-- /claim --> | No source; would ship disabled. |
+| modeled | <!-- claim:accuracy-modeled -->6<!-- /claim --> | A choice of the model (weights, wallet, treasures), not a game fact. |
+
+The data is bc-dataset's: about a year behind the live game.
+<!-- claim:region-table -->
+| Region | Game version | Stages | Ranked | Forms | Scored |
+|---|---|---|---|---|---|
+| en | 14.7.0 | 5025 | 2872 | 2062 | 1201 |
+| jp | 15.0.0 | 5102 | 2926 | 2080 | 1228 |
+| kr | 14.7.0 | 5025 | 2872 | 2063 | 1201 |
+| tw | 14.7.0 | 5025 | 2872 | 2062 | 1201 |
+<!-- /claim -->
 ## Install and usage
 
-Install from a git tag (`pip install git+https://github.com/ASM-21/<repo>@vX.Y.Z` style) and the main commands, each with `--help`.
+Install from a git tag (no PyPI):
+
+```sh
+pip install git+https://github.com/ASM-21/bc-counters@v0.1.0
+bc-counters --help
+```
+
+Commands, each with `--help` and examples: `bc-counters stage` (rank lineups; `--owned`, `--all`, `--data` or `--dataset`, `--level UNIT=LEVEL`, `--default-tier`, `--wallet`, `--weights`, `--json`), `bc-counters check-inputs` and `bc-counters check-owned`. Exit codes: 0 ok, 2 wrong command line, 3 an input is missing or not valid (the message says what to do).
+
+```console example
+$ python -m bc_counters stage RR-000-00 --all --data site/data
+RR-000-00 Crimson Trial: en 14.7.0
+Suggestions, not guarantees. This does not simulate the battle. Status: heuristic, basis: modeled, beta.
+warning: An enemy has no name in this region's name file.
+warning: This stage has a time limit; its triggers count damage, not percent. It is not ranked.
+...
+```
+
+How the score works, step by step with real numbers: [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md). Every constant: [docs/WEIGHTS.md](docs/WEIGHTS.md). Words: [docs/GLOSSARY.md](docs/GLOSSARY.md).
 
 ## Data dictionary
 
-Link to [docs/DATA_DICTIONARY.md](docs/DATA_DICTIONARY.md), generated from the JSON Schemas in `schemas/`.
+Every field of every file, with units: [docs/DATA_DICTIONARY.md](docs/DATA_DICTIONARY.md), generated from the JSON Schemas in `schemas/`.
 
 ## FAQ
 
-Questions in the community's own words, with short answers and wiki links.
+**Why does my strongest uber say "not scored"?** It has an ability bc-calc does not model yet (for example waves, surges or a killer ability), and bc-calc gives no number rather than one that leaves it out. The result lists those cats with the ability names so you can judge them yourself.
+
+**Why is there no ranking for this stage?** It has an alien or starred enemy, a time limit, more than one crown, or a cost limit. The model cannot represent those honestly, so it shows the warning instead.
+
+**What does "restrictions and crowns not checked" mean?** bc-dataset links 9 of its 18 stage groups to the game's map numbers; for the others the stage's lineup rules and crowns are unknown, so check the stage yourself.
+
+**Is this DPS?** No. No source has the attack animation length, so the score uses damage per attack, and the time between attacks is shown only as a lower bound.
+
+**Can I change how it scores?** Yes: every constant is a slider on the site and an entry in `config/weights.yml`; `--weights` reads your own file.
+
+**Does it use my levels?** If your owned.json has levels, yes: the nearest computed level tier at or below yours (1, 10, 20, 30, 40, 50).
 
 ## Report a wrong value or contribute
 
-Use the "Report a wrong value" issue form. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Use the "Report a wrong value" issue form with the game version, region, what the game or wiki shows, what this tool shows, and evidence. Things a player can check in a few minutes are in [docs/HUMAN_VERIFICATION.md](docs/HUMAN_VERIFICATION.md), including the benchmark. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Credits, license and non-affiliation
 
-Credits to the projects this tool builds on, once confirmed in Stage 1. Code and docs are under the Apache License 2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE)).
+Built on bc-dataset and bc-calc (this suite), which read [BCData](https://github.com/fieryhenry/BCData) by fieryhenry (game files), [Battle Cats Ultimate](https://github.com/battlecatsultimate/BCU_java_util_common) (read for understanding; no licence found, no code copied) and [battlecatsinfo](https://github.com/battlecatsinfo/battlecatsinfo.github.io) (MIT). Links point to [The Battle Cats Wiki](https://battlecats.miraheze.org/) (CC BY-SA 4.0); no wiki text is copied. A tool with a similar job is the Party Planner in [Battle Cats CompaNyan](https://github.com/Ishidad/Battle-Cats-CompaNyan).
+
+Code and docs are under the Apache License 2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE)). Takedown requests: [docs/TAKEDOWN.md](docs/TAKEDOWN.md).
 
 Unofficial fan project. Not affiliated with or endorsed by PONOS Corp. The Battle Cats, its names and its game data are the property of PONOS.

@@ -1,12 +1,37 @@
-<!-- skeleton -->
 # Human verification
 
-Numbered steps for checks only a person can do, ordered by impact (CLAUDE.md A8). Each step must take a player who has never seen this repo under five minutes.
+Checks only a person can do, most important first (CLAUDE.md A8). Each takes a player who has never seen this repo under five minutes. You need the game on a phone, or a browser for the wiki steps. Never share transfer codes or account details; none of these steps needs them.
 
 ## How to record a result
 
-Where the result goes: a golden case file in tests/golden/ or a registry entry, and which fields to fill in.
+- A golden case is one YAML file in `tests/golden/`, named `G0001.yml`, `G0002.yml` and so on (the next free number), checked against `schemas/golden_case.schema.json`. Copy this and fill it in:
+
+```yaml
+schema_version: "0.2.0"
+id: G0001
+fact: lineup_slots        # lineup_slots, lineup_rows or stage_enemy_ids
+kind: in-game             # in-game, or wiki for a wiki revision
+region: en
+game_version: "15.6.0"    # the version shown on the game's title screen
+key: {}                   # {} for lineup facts; {stage_id: RS-000-00} for a stage
+expected: 10              # what you saw: a number, or a list of enemy_ids
+evidence: "Screenshot in issue #12 of the lineup screen"
+observed_by: your-github-name
+observed_on: "2026-11-03"
+```
+
+- Run `make test` (or `python tools/golden.py --verbose`). A case that disagrees with the tool fails the build, which is the point: open an issue or a pull request with the file.
+- For things golden cases cannot hold yet, open an issue with the "Report a wrong value" form and the same details.
 
 ## Steps
 
-One numbered step per check: what to open in the game or on the wiki, what to compare, and what to record.
+1. **Lineup size (decides every lineup).** In the game, open the lineup (Equip) screen. Count the slots in one row and the number of rows (switch rows with the arrow if there is one). Record two golden cases: `fact: lineup_slots`, `expected:` the total; and `fact: lineup_rows`, `expected:` the rows. The tool uses 10 and 2 (single-source).
+2. **One form per unit.** On the same screen, try to put two forms of one cat (for example the Cat and its evolved form) into the lineup at once. Record in an issue whether the game allows it. The tool assumes it does not (single-source).
+3. **Benchmark: wiki-recommended units (the only quality check of the ranking).** Pick a stage you know. Find its page on [The Battle Cats Wiki](https://battlecats.miraheze.org/), open "View history", and copy the link of the newest revision (it contains `oldid=`). Note the cats the page recommends. Find each cat's unit ID by running `bc-counters stage <stage_id> --all --data site/data --json` and searching for the name, or from bc-dataset's names table. Add an entry to `benchmarks/known_stages.yml` (the format is in the comment at the top of the file); store only the link and the IDs, never wiki text. Then run `python tools/benchmark.py --verbose`. The goal is 20 stages across several families.
+4. **Enemies of five stages.** For each of RS-000-00 (Rich Cat (Easy)), RN-000-00 (Earthshaker), L-000-00 (Underground B1F), RR-000-00 (Crimson Trial) and RNA-046-05 (Neverending Footsteps): open the stage in the game (or its wiki page, then use `kind: wiki` and the revision link) and list the enemies. Compare with the `enemy_id`s in `site/data/en/stages/<FAMILY>.json` for that stage (names are in `site/data/en/enemies.json`). Record a golden case with `fact: stage_enemy_ids`, `key: {stage_id: ...}` and `expected:` the list of enemy_ids you saw.
+5. **A stage restriction.** Open RS-130-00 (Tiny Meows (Deadly)) in the game and read its restriction line. The tool says only rarity codes 1 and 2 may be deployed (rarity mask 6, single-source map link). Report in an issue whether the game agrees and what the rarities are called.
+6. **Summon-only unit 825.** On the wiki, look up the cat with unit ID 824 (Sorceress Sidmi in en) and check whether it summons another unit in battle. The tool treats unit 825 as that summon on Battle Cats Ultimate's rule alone; battlecatsinfo is silent. Report the result in an issue.
+7. **Forms with no name.** Units 54, 89 and 90 have no English name in the en data. Check on the wiki whether they exist in the English version of the game. The own-everything mode leaves such forms out (OQ-18); report what you find in an issue.
+8. **Cost in battle.** In any normal stage, read the deploy cost of the Cat on the battle screen and compare with its stored cost, 50 (bc-dataset `cost_eoc1_raw`). Report both numbers in an issue (OQ-15).
+9. **Crowns.** Open a stage of map RN-000 (Earthshaker) in the game and count its crown levels. The tool says 4 (single-source link). Report in an issue.
+10. **Wiki lineup page.** Find a wiki page that describes the battle lineup and note its revision link and what it says about rows and slots. Record it as two golden cases with `kind: wiki`, as in step 1.

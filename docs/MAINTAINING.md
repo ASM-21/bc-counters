@@ -1,7 +1,6 @@
-<!-- skeleton -->
 # Maintaining
 
-How the shared machinery from bc-template works, and how to keep it working with almost no effort. The sections up to "Removing the template demo" come from the template and stay true in every repo. Add this repo's own pipelines in the last section, then remove the skeleton marker at the top.
+How the shared machinery from bc-template works, and how to keep it working with almost no effort. The sections up to "Removing the template demo" come from the template and stay true in every repo; the last section is this repo's own.
 
 ## Make targets
 
@@ -166,6 +165,6 @@ The summon-only list (config/summon_units.yml, D-40) is rederived for a new game
 
 `site/` is plain HTML, CSS and ES modules with no build step: `index.html`, `app/main.js` (the page), `app/model.js` (the ranking, a line-by-line copy of `src/bc_counters/model.py`) and `app/style.css`. It loads only `site/data/`. When `model.py` changes, change `model.js` the same way; `tests/test_parity.py` fails until they agree. To look at it locally: `python -m http.server -d site` and open http://127.0.0.1:8000/.
 
-### CI before M4
+### CI and ship-check
 
-CI runs `make verify`. Its ship-check step runs whenever `template_demo/` is absent, which is true from M1, and it fails until M4 replaces the skeleton docs. Nothing is pushed before M4, so no red run happens (docs/DECISIONS.md D-10).
+CI runs `make verify`, then `make ship-check` (the template demo is gone). Both pass from a fresh clone since M4. CI can only pass once node is on the runner (the parity test) and while the vendored bc-calc wheel is present (until bc-calc is public).

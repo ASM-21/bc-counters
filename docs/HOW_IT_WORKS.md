@@ -1,0 +1,54 @@
+# How it works
+
+bc-counters ranks lineups with a fixed scoring rule over precomputed profiles. It is a heuristic (basis modeled, status heuristic), not a simulation. The Python reference is `src/bc_counters/model.py`; the site runs a line-by-line copy, `site/app/model.js`, and a test requires both to give identical results. Constants are in config/weights.yml (docs/WEIGHTS.md). Decisions behind each step are in docs/DECISIONS.md (D-24 to D-47).
+
+## 1. Profiles, computed offline
+
+- **Stage (threat profile)**: from bc-dataset, every enemy the stage spawns, merged over its spawn lines: how many it spawns (0 means no limit), the highest magnification, whether it is a boss, and its triggers. bc-calc gives its hit points under magnification where its sources agree. Warnings are set here (step 6).
+- **Unit form (unit profile)**: from bc-dataset, stored cost, recharge, range, target traits, abilities and their chance. From bc-calc v0.1.0, at level tiers 1, 10, 20, 30, 40 and 50 (split into base and plus levels within the caps) with treasures at 300 and no fruit: hit points, and the damage of one full attack against a hypothetical enemy with no trait and with each single trait. A form bc-calc refuses is "not scored" and listed with the ability names. Units another cat summons are marked not deployable (D-40).
+
+## 2. Threat shares
+
+Each enemy on the stage gets a weight: hit points at 100% times its magnification divided by 100, times its counted spawns (a line with no limit counts as `unlimited_spawn_count`), times `boss_weight` for a boss. The weight is a modeled size, not a game number, and is not rounded. Its share is the weight divided by the sum. Trait groups add up the shares of the enemies that have each trait (an enemy with two traits counts in both).
+
+## 3. Score of one form
+
+For a form at its level tier (the owned level if given, else the default tier, rounded down to a computed tier):
+- **damage**: the share-weighted damage per attack against the stage's enemies. Against an enemy with traits, the best of the form's per-trait damage; metal enemies use the metal value.
+- **frontline**: hit points per stored cost.
+- **long range**: the share of the threat whose range is shorter than the form's.
+- **economy**: the mean of (lowest stored cost / this cost) and (lowest recharge / this recharge).
+- **crowd control**: for each enemy, the best chance among the form's freeze, slow and knockback that the enemy is not immune to, times its share.
+
+Damage and frontline are divided by the best value of any scored form in the data at its highest tier, so a form's score does not depend on what else you own. The score is `offense * damage + survivability * frontline + range * long range + economy * (11 - wallet) / 10 * economy + crowd_control * crowd control`. Roles are the parts at or above `role_threshold`, plus "anti-trait" for a form with a damage or defense bonus against a trait the stage has. The main role is the part with the largest weighted value.
+
+## 4. Lineups
+
+Greedy selection: add the form with the highest gain (its score, plus `coverage` times the share of each trait group it covers that no chosen form covers yet), until the lineup is full (10 slots in 2 rows of 5, or 5 when the stage allows only the first row). Rules: one form per unit; at most `max_same_role` forms with the same main role; ties go to the lower unit_id, then form. The stage's restrictions (rarity, unit groups) and the summon-only list remove forms first. Alternatives leave out one unit of lineup 1 at a time; the three best distinct lineups are ranked by their value (the sum of scores plus the coverage bonus). Sensitivity lists the three best single swaps of lineup 1 with another owned unit.
+
+## 5. Reasons, weak points and the not-modeled list
+
+Each slot's reasons are fixed templates filled with the numbers above. Weak points: trait groups with at least `weak_share_pct` of the threat that no chosen form covers, trait groups whose counters are not modeled, enemies that reach at least the lineup's longest range, and empty slots. The not-modeled list is the same short list on every result, plus what this stage adds (enemy abilities the model ignores, deploy limits, an unlinked stage family).
+
+## 6. Warnings
+
+A warning replaces the ranking on stages with an alien or starred enemy, a time limit, more than one crown, or a cost rule. Other warnings (restrictions and crowns not checked, unnamed enemies, an enemy standing in for the base, cat-deaths triggers, traits whose killers are not modeled, a summon-only form in your list, a level above the cap) are shown with the ranking.
+
+## Worked example
+
+<!-- caveat:worked-example -->Real data: bc-dataset en 14.7.0, default weights, wallet 5, level 30, every deployable named form owned. Numbers come from `make claims`.
+
+The stage is <!-- claim:example-stage -->Rich Cat (Easy) (RS-000-00)<!-- /claim -->. Its threat shares (step 2):
+<!-- claim:how-enemies -->
+| Enemy | Traits | Hit points at 100% | Magnification | Counted spawns | Boss | Share of the threat |
+|---|---|---|---|---|---|---|
+| Doge | traitless | 90 | 100% | 10 (no limit) | no | 0.8% |
+| Snache | traitless | 100 | 100% | 10 (no limit) | no | 0.9% |
+| Those Guys | traitless | 200 | 100% | 10 (no limit) | no | 1.7% |
+| Hippoe | traitless | 1000 | 100% | 1 | no | 0.9% |
+| Ms. Sign | traitless | 10000 | 100% | 10 (no limit) | no | 87.0% |
+| Mooth | floating | 5000 | 100% | 1 | yes | 8.7% |
+<!-- /claim -->
+The first pick, <!-- claim:example-first-cat -->Dark Lord Zeus (466/1)<!-- /claim -->, at tier <!-- claim:how-tier -->lv30<!-- /claim --> (step 3): share-weighted damage per attack <!-- claim:how-offense -->197705<!-- /claim -->, hit points per stored cost <!-- claim:how-survival -->23.18<!-- /claim -->, outranged share <!-- claim:how-range -->0.13<!-- /claim -->, crowd-control share <!-- claim:how-cc -->0.00<!-- /claim -->, score <!-- claim:how-score -->0.70<!-- /claim -->, roles <!-- claim:how-roles -->damage, anti-trait<!-- /claim -->. Its large bonus against traitless enemies, which are most of this stage's threat, also earns the coverage bonus, so it is picked first. The full lineup and its reasons are in the README.
+
+To recompute any of this: `bc-counters stage RS-000-00 --all --data site/data --json` prints the full result, and `site/data/en/stages/RS.json`, `enemies.json` and `units.json` hold every input number.

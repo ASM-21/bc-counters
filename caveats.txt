@@ -4,3 +4,9 @@
 fixture-partial
 summon-only
 nameless-forms
+readme-heuristic
+demand-inferred
+benchmark-unfilled
+worked-example
+benchmark-status
+self-check-not-audit

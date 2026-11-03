@@ -25,7 +25,7 @@ Statuses: cross-checked, cross-checked\* (two sources agree, independence not sh
 | Lineup is 10 slots in 2 rows of 5 | BCU `battle/LineUp.java` line 27 at 8920447e | `Form[2][5]` | single-source |
 | A row-limit restriction exists | `Stage_option.csv` header at BCData ce139aac; BCU `ELineUp.java` line 32; battlecatsinfo `template/js/stage.js` line 1261 at 4baf8c1b | All three agree | cross-checked\* |
 | Restriction types: rarity, deploy-count limit, cost range, unit group (allow or deny) | Same three sources; BCU `util/stage/Limit.java` lines 18-43, 131-139 | Agree on fields and order | cross-checked\* |
-| Unit group type 3 | BCU `pack/PackData.java` lines 118-128 ("FIXME") | Unknown | unverified (OQ-3) |
+| Unit group type 3 | BCU `pack/PackData.java` lines 118-128 (a comment there says type 3 is not yet worked out) | Unknown | unverified (OQ-3) |
 | Special rules (max money, cost and cooldown multipliers, combo bans and more) | BCU `util/stage/StageLimit.java` lines 45-63; `SpecialRulesMap.json` exists upstream | BCU only | single-source |
 | Per-stage restriction data available to bc-counters | bc-dataset ID_SCHEME.md feature table | Not published; map-ID link unresolved (bc-dataset D-33) | not available (OQ-2) |
 | Spawn timing, counts, base-HP and cat-deaths triggers, boss flags, enemy-base stand-ins | bc-dataset `stage_spawns`, `stages` | Present; no orphan enemy IDs | cross-checked\* (bc-dataset's labels) |

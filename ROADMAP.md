@@ -1,26 +1,24 @@
 # Roadmap
 
-This roadmap is short on purpose. Scope grows only after the current version
-is accurate and passes its audit. Each tool repo replaces the sections below
-with its own plan from docs/SPEC.md.
+Short on purpose. Scope grows only after the current version is accurate and has passed its audit.
 
 ## Now
 
-- Stage 1 recon: confirm the sources named in docs/SPEC.md and check for
-  existing tools that already do this job.
+- v0.1.0 beta: Stage 2 is complete; the Stage 3 independent audit is next.
+- Human checks in docs/HUMAN_VERIFICATION.md, above all the lineup size and the benchmark of at least 20 stages.
 
 ## Next
 
-- Stage 2 build in four milestones: contracts, core, delivery, docs and
-  handoff (CLAUDE.md section 9).
-- Stage 3 independent audit by a fresh session.
+- Rebuild site data from published bc-dataset releases and pin bc-calc's public tag (docs/LAUNCH_CHECKLIST.md).
+- Score more forms as bc-calc models more abilities (waves, surges, killers and slayers), each with its sources.
+- Crown levels above the first, once bc-calc supports crown multipliers.
+- A published summon-only column in bc-dataset, replacing config/summon_units.yml.
 
-## Later
+## Later (experimental, only after the above)
 
-- Stretch items from the spec, marked experimental, only after the definition
-  of done is met.
+- Cross-checks of sample lineups with Battle Cats Ultimate (docs/CROSSCHECK_BCU.md).
+- Damage over time, if a source for attack animation length appears.
 
 ## Not planned
 
-- Anything CLAUDE.md section 3 rules out: save editing, account access, game
-  assets, raw game files, hosting or paid services.
+- Battle simulation, save editing, account access, game assets, raw game files, hosting or paid services (CLAUDE.md section 3).

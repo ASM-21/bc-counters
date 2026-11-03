@@ -1,7 +1,4 @@
-<!-- skeleton -->
 # Takedown requests
-
-Review this page for this repo, then remove the skeleton marker.
 
 This is an unofficial fan project. If you hold rights to any content in this repository and object to it, it will be removed promptly.
 

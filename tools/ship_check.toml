@@ -4,7 +4,7 @@
 # Data files (.json, .jsonl, .csv, .yml and similar) larger than this fail the
 # check unless a folder in their path is named in allowed_data_dirs.
 max_data_file_kb = 256
-allowed_data_dirs = ["fixtures", "samples", "data"]
+allowed_data_dirs = ["fixtures", "samples", "data", "inputs"]
 
 # Image, audio, video and archive files are refused except these exact paths.
 allowed_media = [".github/social-preview.png"]

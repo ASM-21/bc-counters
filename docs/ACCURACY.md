@@ -1,20 +1,73 @@
-<!-- skeleton -->
 # Accuracy
 
-How far each output of this tool can be trusted (CLAUDE.md A3).
-
-## Status table
-
-A table of every formula, column, rule or feature with its status (verified-in-game, cross-checked, single-source, unverified), its basis (source, derived, modeled) and its source.
+How far each part of bc-counters can be trusted (CLAUDE.md A3). Nothing here has been checked against the game yet. The independent audit (Stage 3) has not been run.
 
 ## What the statuses mean
 
-One plain line per status and per basis.
+- **verified-in-game**: matches what a person saw in the game, stored as a golden case in tests/golden/.
+- **cross-checked**: two independent sources agree.
+- **cross-checked\***: two sources agree (here usually Battle Cats Ultimate and battlecatsinfo), but they have not been shown to be independent of each other (suite rule of 2026-10-31).
+- **single-source**: one source so far.
+- **unverified**: no source. Such an item would ship disabled.
+- **modeled**: a choice of this tool's model (a weight, a setting, an assumption), not a game fact. It can be changed or switched off.
+
+Basis: **source** (read from an input), **derived** (computed from sources), **modeled** (a heuristic).
+
+## Status table
+
+The README counts these rows.
+
+<!-- status-table -->
+| Item | Basis | Status | Source |
+|---|---|---|---|
+| Stage spawn lines: enemy, count, magnification, boss, triggers | source | cross-checked\* | bc-dataset `stage_spawns` (BCU and battlecatsinfo agree) |
+| Enemy base stats: hit points, range, speed | source | cross-checked\* | bc-dataset `enemy_stats` |
+| Enemy star code (starred aliens and others) | source | cross-checked\* | bc-dataset `enemies.star_code` |
+| Restriction values (rarity, deploy limit, first row, cost, unit groups) | source | cross-checked\* | bc-dataset `stage_restrictions`, `unit_groups` |
+| How restrictions combine at a crown level | derived | cross-checked\* | bc-dataset ID_SCHEME.md (BCU Limit.combine; battlecatsinfo follows it) |
+| Unit stats: cost, recharge, range, hit points at level 1 | source | cross-checked\* | bc-dataset `unit_form_stats` |
+| Unit rarity code and level caps | source | cross-checked\* | bc-dataset `units` |
+| Cat hit points at a level (treasures 300) | derived | cross-checked\* | bc-calc `cat_hp` |
+| Enemy hit points under magnification | derived | cross-checked\* | bc-calc `enemy_hp` (null where its readings disagree) |
+| Frame rate, 30 per second | source | cross-checked\* | bc-calc `frames.py` |
+| Summon-only units (16 of 17) | derived | cross-checked\* | BCU rule (stat index 110) on BCData unit files, and battlecatsinfo `cat.tsv` (D-40) |
+| Stage time limit and family | source | cross-checked\* | bc-dataset `stages` (time limit single-source, family code cross-checked\*) |
+| Damage per attack against a trait | derived | single-source | bc-calc `burst` (multiplier order from BCU only, bc-calc D23) |
+| Attack cycle lower bound | derived | single-source | bc-calc `attack_interval` with no backswing; a lower bound |
+| Enemy traits | source | single-source | bc-dataset `enemies.trait_*` |
+| Unit target traits | source | single-source | bc-dataset `unit_form_stats.targets_*` |
+| Enemy abilities and immunities | source | single-source | bc-dataset `enemy_abilities` |
+| Unit abilities and their chance | source | single-source | bc-dataset `unit_form_abilities` |
+| Map link: which stages have restrictions and crowns | derived | single-source | bc-dataset D-44 (battlecatsinfo alone; 9 of 18 families) |
+| Crown count of a map | source | single-source | bc-dataset `stage_maps.star_count` (value cross-checked\*, link single-source) |
+| Lineup size: 2 rows of 5 | source | single-source | BCU `battle/LineUp.java` line 27 (`Form[2][5]`) |
+| One form of a unit per lineup | source | single-source | BCU `battle/LineUp.java` lines 165 to 175 |
+| Summon-only unit 825 | derived | single-source | BCU rule only; battlecatsinfo is silent |
+| Stage family labels | source | single-source | bc-dataset `stage_families` (battlecatsinfo's community labels) |
+| Stage and unit names | source | single-source | bc-dataset `names` |
+| Ranking score and selection | modeled | modeled | docs/HOW_IT_WORKS.md |
+| Model weights | modeled | modeled | config/weights.yml, docs/WEIGHTS.md |
+| Wallet setting | modeled | modeled | an abstract 1 to 10 knob (D-34; OQ-8) |
+| Treasures at maximum, no fruit | modeled | modeled | bc-calc's default (D-30) |
+| Threat weights (hit points times count, boss weight) | modeled | modeled | D-28; uses the unrounded product, not a game number |
+| Level tiers 1 to 50 | modeled | modeled | D-30 |
+<!-- /status-table -->
 
 ## Unverified items
 
-Every unverified item. These ship disabled or hidden.
+None ships. Two open guesses are handled by leaving things out, not by using them:
+- Forms with no name in a region may not be available there (OQ-18). The own-everything mode leaves them out.
+- The cost a unit has in battle is unknown (OQ-15). Stages with a cost rule are not ranked.
+
+## Demand and ground truth
+
+<!-- caveat:demand-inferred -->Demand for this tool is inferred from how players of tower-defense games ask "what beats this stage"; no request thread was retrieved (spec section 2, OQ-12). There is no ground truth for the best lineup without simulating the battle.
+
+<!-- caveat:benchmark-unfilled -->The benchmark (benchmarks/known_stages.yml) lists <!-- claim:benchmark-stage-count -->0<!-- /claim --> stages, so it has not been run and no overlap with wiki recommendations can be reported. Filling at least 20 stages is a human task (docs/HUMAN_VERIFICATION.md, docs/BENCHMARKS.md). Until a person has filled and reviewed it, releases stay v0.x and labeled beta.
 
 ## Known limits
 
-Scope limits and caveats, each marked with a caveat marker listed in caveats.txt.
+The full list is in docs/LIMITATIONS.md. The largest:
+- In the own-everything example in the README, <!-- claim:example-not-scored -->806<!-- /claim --> forms are not scored because bc-calc refuses an ability they have; strong cats with waves, surges or killer abilities are therefore never suggested, only listed.
+- Stages with aliens, starred enemies, time limits, several crowns or cost rules get a warning instead of a ranking.
+- The data is bc-dataset's frozen copy of the game: en, kr and tw 14.7.0 and jp 15.0.0, about a year behind.

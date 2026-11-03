@@ -52,7 +52,7 @@
       "value": 4
     },
     {
-      "description": "Weight of damage per attack against the stage's enemies, relative to the best owned cat.",
+      "description": "Weight of damage per attack against the stage's enemies, relative to the best scored form in the data.",
       "effect": "Raising it favors hard hitters.",
       "id": "offense",
       "max": 3.0,
@@ -82,7 +82,7 @@
       "value": 0.5
     },
     {
-      "description": "Weight of hit points per unit of stored cost, relative to the best owned cat.",
+      "description": "Weight of hit points per unit of stored cost, relative to the best scored form in the data.",
       "effect": "Raising it favors sturdy, cheap meat shields.",
       "id": "survivability",
       "max": 2.0,

@@ -30,6 +30,19 @@ Breaking changes to outputs or schemas happen only in major versions.
 - The golden case runner (`tools/golden.py`), the benchmark template and its
   overlap arithmetic, and a SYNTHETIC release builder for known-answer tests.
 
+- Milestone M2 (core, bc-dataset 5b30c99 and bc-calc v0.1.0): threat and unit
+  profiles through bc-calc, the ranking model with reasons, coverage, weak
+  points, swaps and the not-modeled list, stage restrictions, warnings instead
+  of rankings for alien, starred, timed, multi-crown and cost-limited stages,
+  `bc-counters stage`, `config/weights.yml` and the benchmark runner.
+- Summon-only units are never suggested (`config/summon_units.yml`).
+- Milestone M3 (delivery): the static site in `site/` with a JavaScript copy of
+  the model checked by a 120-case parity test, site data for en, jp, kr and tw,
+  and the refresh and pages workflows.
+- Milestone M4 (docs): README, HOW_IT_WORKS, LIMITATIONS, WEIGHTS, GLOSSARY,
+  BENCHMARKS, CROSSCHECK_BCU, ACCURACY, HUMAN_VERIFICATION, SELF_CHECK and the
+  checklists.
+
 ### Removed
 
 - The template demo (`template_demo/` and its schema, claim, page and caveat).
