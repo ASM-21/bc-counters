@@ -64,3 +64,42 @@ def test_vendored_bc_calc_wheel_matches_provenance_and_lock():
     assert prov["tag"] == "v0.1.0"
     import bc_calc.query
     assert "site-packages" in bc_calc.query.__file__ or ".venv" in bc_calc.query.__file__
+
+
+def test_notice_names_the_bc_dataset_commit_behind_fixture_and_site_data():
+    """Stage 3 audit: NOTICE named an older bc-dataset commit (04eb5bc) for data built
+    from 5b30c99. Every commit the fixture and site/data record must appear in NOTICE."""
+    notice = (ROOT / "NOTICE").read_text(encoding="utf-8")
+    fixture = json.loads((FIXTURE / "PROVENANCE.json").read_text(encoding="utf-8"))
+    site = json.loads((ROOT / "site" / "data" / "PROVENANCE.json").read_text(encoding="utf-8"))
+    commits = {fixture["dataset_commit"]} | {
+        r["bc_dataset"]["dataset_commit"] for r in site["regions"].values()}
+    for commit in commits:
+        assert commit in notice, commit
+
+
+# Strongest first; "modeled" is a basis of its own, not a rung on this ladder.
+STATUSES = ("verified-in-game", "cross-checked", "cross-checked*", "single-source",
+            "unverified")
+
+
+def test_accuracy_rows_carry_one_status_and_no_ported_second_source():
+    """Stage 3 audit: a row must not hide a weaker status for part of its item in the
+    source text, and a source that ports another's code is not independent of it."""
+    import re
+
+    text = (ROOT / "docs" / "ACCURACY.md").read_text(encoding="utf-8")
+    table = text.split("<!-- status-table -->")[1].split("<!-- /status-table -->")[0]
+    rows = [r for r in table.splitlines() if r.startswith("| ") and not r.startswith("| Item")]
+    assert rows
+    for row in rows:
+        cells = [c.strip().replace("\\", "") for c in row.strip("|").split("|")]
+        status, source = cells[2], cells[3]
+        assert status in STATUSES + ("modeled",), row
+        if status == "modeled":
+            continue
+        weaker = [s for s in STATUSES[STATUSES.index(status) + 1:]
+                  if re.search(rf"(?<![\w-]){re.escape(s)}(?![\w*-])", source)]
+        assert not weaker, row
+        if status.startswith("cross-checked"):
+            assert not re.search(r"\bfollows?\b|\bports?\b|line by line", source), row

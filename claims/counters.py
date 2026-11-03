@@ -52,4 +52,9 @@ CLAIMS = {
     "site-form-count": lambda: str(len(_site("units.json")["units"])),
     "site-scored-count": lambda: str(sum(u["scored"] for u in _site("units.json")["units"])),
     "schema-count": lambda: str(len(list((ROOT / "schemas").glob("*.schema.json")))),
+    "site-linked-family-count": lambda: str(sum(
+        f["linked"] for f in _site("stage_index.json")["families"])),
+    "site-family-count": lambda: str(len(_site("stage_index.json")["families"])),
+    "level-tier-list": lambda: ", ".join(
+        str(t["level"]) for t in _site("units.json")["level_tiers"]),
 }

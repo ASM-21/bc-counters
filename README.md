@@ -80,8 +80,8 @@ Statuses of the facts and rules it uses (details and sources in [docs/ACCURACY.m
 |---|---|---|
 | verified-in-game | <!-- claim:accuracy-verified -->0<!-- /claim --> | Matches what a person saw in the game. |
 | cross-checked | <!-- claim:accuracy-cross-checked -->0<!-- /claim --> | Two independent sources agree. |
-| cross-checked\* | <!-- claim:accuracy-cross-checked-star -->12<!-- /claim --> | Two sources agree, but they have not been shown to be independent. |
-| single-source | <!-- claim:accuracy-single-source -->13<!-- /claim --> | One source so far. |
+| cross-checked\* | <!-- claim:accuracy-cross-checked-star -->11<!-- /claim --> | Two sources agree, but they have not been shown to be independent. |
+| single-source | <!-- claim:accuracy-single-source -->15<!-- /claim --> | One source so far. |
 | unverified | <!-- claim:accuracy-unverified -->0<!-- /claim --> | No source; would ship disabled. |
 | modeled | <!-- claim:accuracy-modeled -->6<!-- /claim --> | A choice of the model (weights, wallet, treasures), not a game fact. |
 
@@ -126,13 +126,13 @@ Every field of every file, with units: [docs/DATA_DICTIONARY.md](docs/DATA_DICTI
 
 **Why is there no ranking for this stage?** It has an alien or starred enemy, a time limit, more than one crown, or a cost limit. The model cannot represent those honestly, so it shows the warning instead.
 
-**What does "restrictions and crowns not checked" mean?** bc-dataset links 9 of its 18 stage groups to the game's map numbers; for the others the stage's lineup rules and crowns are unknown, so check the stage yourself.
+**What does "restrictions and crowns not checked" mean?** bc-dataset links <!-- claim:site-linked-family-count -->9<!-- /claim --> of its <!-- claim:site-family-count -->18<!-- /claim --> stage groups to the game's map numbers; for the others the stage's lineup rules and crowns are unknown, so check the stage yourself.
 
 **Is this DPS?** No. No source has the attack animation length, so the score uses damage per attack, and the time between attacks is shown only as a lower bound.
 
 **Can I change how it scores?** Yes: every constant is a slider on the site and an entry in `config/weights.yml`; `--weights` reads your own file.
 
-**Does it use my levels?** If your owned.json has levels, yes: the nearest computed level tier at or below yours (1, 10, 20, 30, 40, 50).
+**Does it use my levels?** If your owned.json has levels, yes: the nearest computed level tier at or below yours (<!-- claim:level-tier-list -->1, 10, 20, 30, 40, 50<!-- /claim -->).
 
 ## Report a wrong value or contribute
 

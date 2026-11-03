@@ -24,14 +24,15 @@ The README counts these rows.
 | Enemy base stats: hit points, range, speed | source | cross-checked\* | bc-dataset `enemy_stats` |
 | Enemy star code (starred aliens and others) | source | cross-checked\* | bc-dataset `enemies.star_code` |
 | Restriction values (rarity, deploy limit, first row, cost, unit groups) | source | cross-checked\* | bc-dataset `stage_restrictions`, `unit_groups` |
-| How restrictions combine at a crown level | derived | cross-checked\* | bc-dataset ID_SCHEME.md (BCU Limit.combine; battlecatsinfo follows it) |
+| How restrictions combine at a crown level | derived | single-source | BCU Limit.combine, as bc-dataset ID_SCHEME.md describes it; battlecatsinfo's stage.js ports that function line by line, so it is not a second source (Stage 3 audit) |
 | Unit stats: cost, recharge, range, hit points at level 1 | source | cross-checked\* | bc-dataset `unit_form_stats` |
 | Unit rarity code and level caps | source | cross-checked\* | bc-dataset `units` |
 | Cat hit points at a level (treasures 300) | derived | cross-checked\* | bc-calc `cat_hp` |
 | Enemy hit points under magnification | derived | cross-checked\* | bc-calc `enemy_hp` (null where its readings disagree) |
 | Frame rate, 30 per second | source | cross-checked\* | bc-calc `frames.py` |
 | Summon-only units (16 of 17) | derived | cross-checked\* | BCU rule (stat index 110) on BCData unit files, and battlecatsinfo `cat.tsv` (D-40) |
-| Stage time limit and family | source | cross-checked\* | bc-dataset `stages` (time limit single-source, family code cross-checked\*) |
+| Stage family code | source | cross-checked\* | bc-dataset `stages` |
+| Stage time limit | source | single-source | bc-dataset `stages` |
 | Damage per attack against a trait | derived | single-source | bc-calc `burst` (multiplier order from BCU only, bc-calc D23) |
 | Attack cycle lower bound | derived | single-source | bc-calc `attack_interval` with no backswing; a lower bound |
 | Enemy traits | source | single-source | bc-dataset `enemies.trait_*` |

@@ -58,3 +58,10 @@ Breaking changes to outputs or schemas happen only in major versions.
 - Stage 3 audit: the bc-calc dependency is a direct git reference to its
   v0.1.0 tag, so `pip install git+https://github.com/ASM-21/bc-counters@...`
   never looks for a package named bc-calc on PyPI (there is none).
+- Stage 3 audit: docs/ACCURACY.md labels "how restrictions combine"
+  single-source (battlecatsinfo ports BCU's function, so it is not a second
+  source) and splits the stage time limit (single-source) from the family code
+  (cross-checked\*). README counts: cross-checked\* 11, single-source 15.
+- Stage 3 audit: NOTICE names bc-dataset 5b30c99, the commit the fixture and
+  site/data come from; the README's family and level-tier numbers are claim
+  markers.

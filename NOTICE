@@ -41,7 +41,7 @@ status ("unverified" is a valid status).
 
 | Source | What this repo uses | Pinned commit or version | Licence | Licence status |
 |---|---|---|---|---|
-| bc-dataset (suite sibling, https://github.com/ASM-21/bc-dataset) | A small subset of its en 14.7.0 tables, copied byte for byte into fixtures/bc-dataset-en-14.7.0-subset/; site/data/ is built from it | commit 04eb5bc61291dfd484d713c318f0d61fb42ffafa (dev-only release zip, not published) | Apache-2.0 | suite rule (CLAUDE.md section 1) |
+| bc-dataset (suite sibling, https://github.com/ASM-21/bc-dataset) | A small subset of its en 14.7.0 tables, copied byte for byte into fixtures/bc-dataset-en-14.7.0-subset/; site/data/ is built from its four dev-only release zips (en, kr and tw 14.7.0, jp 15.0.0), which are not committed | commit 5b30c999c95c3fbbf1c6d70128eee6ef0cb7165c (dev-only release zips, not published) | Apache-2.0 | suite rule (CLAUDE.md section 1) |
 | BCData by fieryhenry (GitHub copy, https://github.com/fieryhenry/BCData) | The raw game files bc-dataset read; tools/summon_units.py also reads index 110 of DataLocal/unitNNN.csv (read only) to derive config/summon_units.yml, which holds only unit IDs | ce139aac2d644ecca895e90fc1151f8f1729ae74 | none found | unverified (no licence file found by bc-dataset or in this repo's Stage 1) |
 | bc-checklist (suite sibling, https://github.com/ASM-21/bc-checklist) | schemas/owned.schema.json, copied byte for byte | commit 740a2469086475281e3e04965e71dfbc49eed87c | Apache-2.0 | suite rule |
 | Battle Cats Ultimate (BCU_java_util_common) | Read for understanding only (lineup size, restriction fields); no code copied | 8920447e73bea56289a2da5a2a9294e24ff08c67 | none found | unverified |
