@@ -55,3 +55,6 @@ Breaking changes to outputs or schemas happen only in major versions.
   the score references, so the economy weight and the wallet setting change
   results again. The README example's lineup 1 score moved from 8.28 to 8.43;
   its cats are unchanged.
+- Stage 3 audit: the bc-calc dependency is a direct git reference to its
+  v0.1.0 tag, so `pip install git+https://github.com/ASM-21/bc-counters@...`
+  never looks for a package named bc-calc on PyPI (there is none).

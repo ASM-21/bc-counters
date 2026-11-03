@@ -9,7 +9,11 @@ authors = [{ name = "Andrew Morrissey" }]
 # bc-calc, pinned to its v0.1.0 tag through a wheel built from that tag
 # (vendor/bc-calc/PROVENANCE.json; docs/DECISIONS.md D-24). It is used offline to
 # build the profiles; ranking needs nothing outside the standard library.
-dependencies = ["bc-calc==0.1.0", "pyyaml>=6.0"]
+# bc-calc is a direct git reference, never a name looked up on a package index: there is
+# no bc-calc on PyPI, so a plain "bc-calc==0.1.0" would fail under pip, or install
+# someone else's package if that name were ever registered (Stage 3 audit). uv uses the
+# vendored wheel below instead until bc-calc is public.
+dependencies = ["bc-calc @ git+https://github.com/ASM-21/bc-calc@v0.1.0", "pyyaml>=6.0"]
 
 [project.scripts]
 bc-counters = "bc_counters.cli:main"
@@ -17,6 +21,9 @@ bc-counters = "bc_counters.cli:main"
 [build-system]
 requires = ["hatchling>=1.25"]
 build-backend = "hatchling.build"
+
+[tool.hatch.metadata]
+allow-direct-references = true
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/bc_counters"]

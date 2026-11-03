@@ -106,3 +106,14 @@ def test_warning_codes_match_code():
     enum = load("stage_family.schema.json")["$defs"]["profile"]["properties"]["warnings"]
     assert set(enum["items"]["enum"]) == set(contract.WARNING_MESSAGES)
     assert set(contract.WARNING_MESSAGES) >= contract.BLOCKING_WARNINGS
+
+
+def test_bc_calc_is_never_resolved_from_a_package_index():
+    """Stage 3 audit: pip ignores [tool.uv.sources], so the dependency itself must point
+    at bc-calc's git tag; a bare name would be looked up on PyPI, where it does not exist."""
+    import tomllib
+
+    doc = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    deps = [d for d in doc["project"]["dependencies"] if d.replace(" ", "").startswith("bc-calc")]
+    assert deps == ["bc-calc @ git+https://github.com/ASM-21/bc-calc@v0.1.0"]
+    assert doc["tool"]["hatch"]["metadata"]["allow-direct-references"] is True
