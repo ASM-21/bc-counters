@@ -119,4 +119,9 @@ def load(path: str | Path) -> OwnedSet:
         raise InputError(explain(f"{path} is not JSON ({exc})",
                                  "owned.json is a JSON file exported by bc-checklist",
                                  "export it again from bc-checklist")) from None
+    except OSError as exc:
+        raise InputError(explain(f"cannot read {path} ({exc.__class__.__name__})",
+                                 "owned.json must be a readable file",
+                                 "check the path; it should name the file bc-checklist "
+                                 "exported")) from None
     return parse(doc, path.name)

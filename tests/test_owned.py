@@ -55,6 +55,23 @@ def test_load_errors_explain(tmp_path):
     bad.write_text("{not json", encoding="utf-8")
     with pytest.raises(InputError, match="is not JSON"):
         owned.load(bad)
+    # Stage 3 audit: a folder (or any unreadable path) explains itself, no stack trace.
+    with pytest.raises(InputError, match="cannot read"):
+        owned.load(tmp_path)
+
+
+def test_cli_unreadable_paths_exit_3_without_traceback(tmp_path, capsys):
+    """Stage 3 audit: --weights and check-owned on a missing file or a folder exit 3."""
+    from bc_counters.cli import main
+
+    data = str(ROOT / "site" / "data")
+    for argv in (["stage", "RS-000-00", "--all", "--data", data, "--weights",
+                  str(tmp_path / "none.yml")],
+                 ["stage", "RS-000-00", "--all", "--data", data, "--weights", str(tmp_path)],
+                 ["check-owned", str(tmp_path)]):
+        assert main(argv) == 3
+        err = capsys.readouterr().err
+        assert err.startswith("error: ") and "What to do" in err and "Traceback" not in err
 
 
 @pytest.mark.parametrize("seed", range(20))

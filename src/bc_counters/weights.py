@@ -49,6 +49,12 @@ def parse(text: str, origin: str = "weights.yml") -> tuple[dict[str, float], dic
 
 def load(path: str | Path | None = None) -> tuple[dict[str, float], dict[str, Any], str]:
     """(values, document, sha256 of the text)."""
-    text = Path(path).read_text(encoding="utf-8") if path else default_text()
+    try:
+        text = Path(path).read_text(encoding="utf-8") if path else default_text()
+    except (OSError, UnicodeDecodeError) as exc:
+        raise InputError(explain(f"cannot read the weights file {path} ({exc.__class__.__name__})",
+                                 "--weights must name a readable YAML file",
+                                 "check the path, or leave out --weights to use "
+                                 "config/weights.yml")) from None
     values, doc = parse(text, str(path or "config/weights.yml"))
     return values, doc, hashlib.sha256(text.encode("utf-8")).hexdigest()
