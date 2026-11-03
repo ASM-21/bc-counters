@@ -6,9 +6,10 @@ readme = "README.md"
 requires-python = ">=3.12"
 license = "Apache-2.0"
 authors = [{ name = "Andrew Morrissey" }]
-# No runtime dependencies in M1. M2 adds bc-calc, pinned to its v0.1.0 tag
-# (docs/DECISIONS.md D-6 and D-12).
-dependencies = []
+# bc-calc, pinned to its v0.1.0 tag through a wheel built from that tag
+# (vendor/bc-calc/PROVENANCE.json; docs/DECISIONS.md D-24). It is used offline to
+# build the profiles; ranking needs nothing outside the standard library.
+dependencies = ["bc-calc==0.1.0", "pyyaml>=6.0"]
 
 [project.scripts]
 bc-counters = "bc_counters.cli:main"
@@ -19,6 +20,9 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/bc_counters"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"config/weights.yml" = "bc_counters/weights.yml"
 
 [dependency-groups]
 # Used by the shared scripts in tools/ (schemas, data dictionary, social preview).
@@ -40,6 +44,10 @@ default-groups = ["dev", "tools"]
 # Resolve only releases at least two weeks old on the day the lock was made.
 # Bump this date on purpose when refreshing the lock (see docs/MAINTAINING.md).
 exclude-newer = "2026-10-05T00:00:00Z"
+
+[tool.uv.sources]
+# Until bc-calc is public; then: { git = "https://github.com/ASM-21/bc-calc", tag = "v0.1.0" }
+bc-calc = { path = "vendor/bc-calc/bc_calc-0.1.0-py3-none-any.whl" }
 
 [tool.ruff]
 target-version = "py312"

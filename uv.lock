@@ -15,9 +15,21 @@ wheels = [
 ]
 
 [[package]]
+name = "bc-calc"
+version = "0.1.0"
+source = { path = "vendor/bc-calc/bc_calc-0.1.0-py3-none-any.whl" }
+wheels = [
+    { filename = "bc_calc-0.1.0-py3-none-any.whl", hash = "sha256:c3d93d452adf43cb0b6cada2bdc4a18f1503c0e4de81b68f3cd96456d9eaab35" },
+]
+
+[[package]]
 name = "bc-counters"
 version = "0.1.0"
 source = { editable = "." }
+dependencies = [
+    { name = "bc-calc" },
+    { name = "pyyaml" },
+]
 
 [package.dev-dependencies]
 dev = [
@@ -31,6 +43,10 @@ tools = [
 ]
 
 [package.metadata]
+requires-dist = [
+    { name = "bc-calc", path = "vendor/bc-calc/bc_calc-0.1.0-py3-none-any.whl" },
+    { name = "pyyaml", specifier = ">=6.0" },
+]
 
 [package.metadata.requires-dev]
 dev = [
