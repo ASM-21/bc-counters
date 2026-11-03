@@ -1,29 +1,41 @@
-Status: STAGE 2 IN PROGRESS
+Status: STAGE 2 COMPLETE
 # Progress
 
 Session handoff state (CLAUDE.md section 0).
 
 ## Stage and milestone
 
-Stage 2 (build). M1 done 2026-11-02. M2 done 2026-11-03. Fix for summon-only units (orchestrator spot check) done 2026-11-03 (D-40, D-41). M3 (delivery) done 2026-11-03. Next: M4.
+Stage 2 (build) complete on 2026-11-03: M1 (2026-11-02), M2, the summon-only fix from the orchestrator's spot check, M3 and M4 (2026-11-03). `make verify` (with CI=true, so the parity test must run) and `make ship-check` pass from a fresh clone of commit 330663e. The Stage 3 audit has not been run; docs/SELF_CHECK.md is only the 5-record self-check.
 
-## Done in M3
+## Acceptance criteria (spec section 11)
 
-- `site/` (index.html, app/main.js, app/model.js, app/style.css): stage search by name, ID and family label; region; owned.json import, quick list, own-everything; level tier; wallet; weight sliders; share link; results with reasons, coverage, weak points, swaps, not scored, not modeled, disclaimer and labels.
-- `site/data/` for en, jp, kr and tw from the dev-only 5b30c99 zips (D-42); messages.json shares the contract with the browser.
-- Parity: `tests/test_parity.py` (120 cases, exact) and `tests/js/` (node --test).
-- `tools/refresh.py` with gates and tests; `.github/workflows/refresh.yml` and `pages.yml` (action SHAs checked).
-- Decisions D-40 to D-47.
+| # | Criterion | Met? |
+|---|---|---|
+| 1 | `make verify` passes from a fresh clone using fixtures only | Met. Tests use the real fixture and the committed site data; nothing needs the network or the dev-only zips (their test skips without them). |
+| 2 | Python and JavaScript rankings match on the parity suite | Met: 120 generated cases over all four regions, exact equality (tests/test_parity.py). |
+| 3 | Every constant in weights.yml, documented, adjustable in the UI | Met: 11 constants (docs/WEIGHTS.md), each a slider; wallet and level tier are settings. The lineup size is a sourced fact, not a weight. |
+| 4 | Every result shows the heuristic label, the not-modeled list and the disclaimer | Met in the CLI and the site; the result schema requires them. |
+| 5 | Synthetic known-answer and property tests pass | Met (tests/test_model.py). |
+| 6 | Unparseable stage features produce warnings, never confident output | Met: alien, starred, timed, multi-crown and cost-limited stages get a warning instead of a ranking; unlinked families get a warning. |
+| 7 | Benchmark harness exists; ACCURACY states it is unfilled | Met: tools/benchmark.py, empty benchmarks/known_stages.yml, stated in ACCURACY and BENCHMARKS. |
+| 8 | Every README number comes from `make claims` | Met (claims/examples.py; command output is checked by `make examples`). |
+| 9 | Released as v0.x with the beta label | Version 0.1.0 and "beta" everywhere. No tag was created: tagging and publishing are launch tasks (docs/LAUNCH_CHECKLIST.md). |
 
-## Next
+## Report (CLAUDE.md section 10)
 
-M4: README to the section 5 standard with a real example from `make claims`; docs/HOW_IT_WORKS.md (worked example from real data), LIMITATIONS (started), WEIGHTS, GLOSSARY, BENCHMARKS, CROSSCHECK_BCU, ACCURACY (status table), HUMAN_VERIFICATION, FIRST_RUN_CHECKLIST, LAUNCH_CHECKLIST, TAKEDOWN, CONTRIBUTING; reword the quoted placeholder word in Stage 1 docs; 5-record self-check; `make verify` and `make ship-check` from a fresh clone.
+1. Built: a CLI and a static site that rank up to three lineups for a stage from your cats, with reasons, coverage, weak points, swaps and a not-modeled list. One command: `python -m bc_counters stage RS-000-00 --all --data site/data`.
+2. Status table (docs/ACCURACY.md): verified-in-game 0, cross-checked 0, cross-checked\* 12, single-source 13, unverified 0, modeled 6.
+3. Not verified: nothing was checked in the game; the wiki is blocked here; lineup size, one form per unit and the map link are single-source; the data is about a year old; the benchmark is empty.
+4. Top human tasks (docs/HUMAN_VERIFICATION.md): lineup size golden cases; fill 20 benchmark stages; enemies of five stages; the RS-130-00 restriction and RN-000 crowns; summon unit 825 and nameless forms.
+5. Decisions for Andrew: the vendored bc-calc wheel until bc-calc is public (D-24); summon-only units derived here from BCData and battlecatsinfo, or ask bc-dataset to publish them (D-40, OQ-17); leaving nameless forms out of own-everything (D-41); committing site data from the unpublished 5b30c99 snapshot (D-42); the unverified LATEST.json URL (D-43).
+6. Name: no collision (Stage 1).
+7. The Stage 3 audit has not been run.
 
-## Blockers
+## Blockers for launch
 
-- bc-dataset and bc-calc are not published; site data comes from dev-only zips (D-7, D-24).
-- The wiki is blocked here; human tasks wait in STAGE1_REPORT.md.
+- bc-dataset and bc-calc are not published: site data comes from dev-only zips (D-42) and bc-calc from a vendored wheel (D-24).
+- Human checks in docs/HUMAN_VERIFICATION.md; the launch steps in docs/LAUNCH_CHECKLIST.md.
 
 ## Prompt to resume
 
-"Read CLAUDE.md, docs/SPEC.md, docs/PROGRESS.md and docs/DECISIONS.md. Continue Stage 2 from the next milestone listed above, then stop and report."
+"Read CLAUDE.md, docs/SPEC.md, docs/PROGRESS.md and docs/DECISIONS.md. Run Stage 3, the independent audit of bc-counters, as your prompt defines it."
