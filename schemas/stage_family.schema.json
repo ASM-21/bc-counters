@@ -631,6 +631,7 @@
               "unnamed_enemy",
               "enemy_base_stand_in",
               "cat_deaths_trigger",
+              "summon_only_listed",
               "level_above_cap"
             ],
             "type": "string"

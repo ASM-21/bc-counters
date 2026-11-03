@@ -405,6 +405,13 @@ def units() -> dict[str, Any]:
         "Profile of one unit form.", [{"unit_id": 0, "form": 0, "scored": True}],
         dict(unit_ref_props(), **{
             "unit_name": field(["string", "null"], "Display name, or null.", ["Cat", None]),
+            "deployable": field("boolean", "False for a unit another cat summons in battle "
+                                "(config/summon_units.yml, D-40); it is never placed in a "
+                                "lineup.", [True]),
+            "summoned_by": array("[unit_id, form] pairs that summon this unit; empty for most.",
+                                 [[], [[824, 0]]], {"items": {"minimum": 0, "type": "integer"},
+                                                    "maxItems": 2, "minItems": 2,
+                                                    "type": "array"}),
             "rarity_code": field("integer", "bc-dataset units.rarity_code.", [0], minimum=0),
             "max_level": field("integer", "Base level cap (bc-dataset).", [20], "level",
                                minimum=1),
@@ -532,9 +539,10 @@ def lineup_result() -> dict[str, Any]:
                                "readings_disagree).", [["wave"]], {"type": "string"})}))
     excluded = obj("An owned form the stage's rules do not allow.",
                    [{"unit_id": 0, "form": 0, "reason": "rarity"}],
-                   dict(unit_ref_props(), reason=field("string", "rarity or unit_group.",
-                                                       ["rarity"],
-                                                       enum=["rarity", "unit_group"])))
+                   dict(unit_ref_props(), reason=field(
+                       "string", "rarity or unit_group (the stage's rules), or summon_only (a "
+                       "unit another cat summons, D-40).", ["rarity"],
+                       enum=["rarity", "unit_group", "summon_only"])))
     warning = obj("One warning.", [{"code": "timed_stage", "blocks_ranking": True}],
                   {"code": field("string", "Warning code.", ["timed_stage"],
                                  enum=list(WARNING_CODES)),
@@ -761,7 +769,69 @@ def site_provenance() -> dict[str, Any]:
         defs={"generated_by": generated_by_def(), "inputs": inputs_def()})
 
 
+def messages_schema() -> dict[str, Any]:
+    s = lambda d, ex: field("string", d, [ex])  # noqa: E731
+    return base_doc(
+        "Model messages and constants", "site/data/messages.json: the contract constants "
+        "and texts the browser model reads, written by the build from "
+        "src/bc_counters/contract.py and model.py so both copies of the model share them.",
+        "messages.schema.json",
+        {"schema_version": schema_version_field(),
+         "tool_version": s("bc-counters version.", "0.1.0"),
+         "disclaimer": field("string", "Shown on every result.", [DISCLAIMER],
+                             const=DISCLAIMER),
+         "release_label": s("Release label.", "beta"),
+         "warning_messages": field("object", "Warning code to message.",
+                                   [{"timed_stage": "..."}],
+                                   additionalProperties={"type": "string"},
+                                   propertyNames={"enum": list(WARNING_CODES)}),
+         "blocking_warnings": array("Codes that replace the ranking.", [["timed_stage"]],
+                                    {"enum": list(WARNING_CODES), "type": "string"}),
+         "global_not_modeled": array("Lines shown in every not-modeled list.",
+                                     [["Combos, talents and orbs."]], {"type": "string"}),
+         "frames_per_second": field("integer", "Frame rate (bc-calc frames.py).", [30],
+                                    "frames"),
+         "lineup_rows": field("integer", "Lineup rows (single-source).", [2]),
+         "lineup_slots_per_row": field("integer", "Slots per row (single-source).", [5]),
+         "traits": array("Trait names in model order.", [["red"]],
+                         {"enum": TRAITS, "type": "string"}),
+         "unmodeled_traits": array("Traits whose counters are not modeled.", [["witch"]],
+                                   {"enum": TRAITS, "type": "string"})})
+
+
+def summon_units_schema() -> dict[str, Any]:
+    entry = obj("One region's list.", [{"game_version": "14.7.0"}],
+                {"game_version": game_version_field("Game version the list was derived for."),
+                 "bcdata_commit": field("string", "BCData commit read.", ["ce139aac" + "0" * 32],
+                                        pattern="^[0-9a-f]{40}$"),
+                 "bcdata_folder": field("string", "BCData version folder.", ["14.7.0en"]),
+                 "battlecatsinfo_commit": field("string", "battlecatsinfo commit read.",
+                                                ["4baf8c1b" + "0" * 32],
+                                                pattern="^[0-9a-f]{40}$"),
+                 "unit_ids": array("Summon-only unit IDs (BCU's rule).", [[729]],
+                                   {"minimum": 0, "type": "integer"}),
+                 "both_readings": array("Of those, the ones battlecatsinfo also marks "
+                                        "(cross-checked*).", [[729]],
+                                        {"minimum": 0, "type": "integer"}),
+                 "bcu_rule_only": array("The ones battlecatsinfo is silent about "
+                                        "(single-source).", [[825]],
+                                        {"minimum": 0, "type": "integer"}),
+                 "summoned_by": field("object", "Summoned unit ID to [unit_id, form] summoners.",
+                                      [{"825": [[824, 0]]}],
+                                      additionalProperties={"type": "array"})})
+    return base_doc(
+        "Summon-only units", "config/summon_units.yml: units another cat summons in battle, "
+        "written by tools/summon_units.py (docs/DECISIONS.md D-40).", "summon_units.schema.json",
+        {"schema_version": schema_version_field(),
+         "regions": field("object", "Region code to its list.", [{}],
+                          additionalProperties={"$ref": "#/$defs/entry"},
+                          propertyNames={"enum": REGIONS})},
+        defs={"entry": entry})
+
+
 SCHEMAS = {
+    "summon_units.schema.json": summon_units_schema,
+    "messages.schema.json": messages_schema,
     "stage_family.schema.json": stage_family,
     "stage_index.schema.json": stage_index,
     "enemies.schema.json": enemies,

@@ -143,11 +143,16 @@ def test_usage_error_exit_2():
 
 
 def test_benchmark_runner_on_a_synthetic_entry(tmp_path):
+    from bc_counters import service
     from tools import benchmark as bench_tool
+    b = service.from_site_data(ROOT / "site" / "data", "en")
+    values, _, _ = weights.load()
+    top = service.rank_stage(b, "EX-029-01", service.all_forms(b), bench_tool.SETTINGS,
+                             values)["lineups"][0]["slots"][0]["unit_id"]
     entry = {"schema_version": "0.2.0", "top_k": 10, "stages": [{
         "stage_id": "EX-029-01", "region": "en", "game_version": "14.7.0",
         "wiki_url": "https://battlecats.miraheze.org/w/index.php?title=SYNTHETIC&oldid=1",
-        "recommended": [{"unit_id": 2}, {"unit_id": 9999, "form": 0}],
+        "recommended": [{"unit_id": top}, {"unit_id": 9999, "form": 0}],
         "checked_by": "SYNTHETIC", "checked_on": "2000-01-01"}]}
     path = tmp_path / "SYNTHETIC_known_stages.yml"
     path.write_text(json.dumps(entry))

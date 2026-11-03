@@ -26,6 +26,7 @@ from bc_calc.errors import BcCalcError, ReadingsDisagree
 from bc_calc.model import IGNORED_CAT_ONLY, IGNORED_FOR_DAMAGE, MODELED_CAT_ABILITIES
 from bc_calc.query import evaluate
 
+from bc_counters import summons
 from bc_counters.contract import BLOCKING_WARNINGS, TRAITS, UNMODELED_TRAITS
 from bc_counters.stage_data import StageData
 
@@ -205,7 +206,8 @@ def _split(level: int, unit: dict[str, Any]) -> tuple[int, int] | None:
 
 
 def unit_profile(data: StageData, calc: Dataset, unit_id: int, form: int,
-                 seen: dict[str, set[str]] | None = None) -> dict[str, Any]:
+                 seen: dict[str, set[str]] | None = None,
+                 summoners: dict[int, list[list[int]]] | None = None) -> dict[str, Any]:
     """One form's profile. seen collects the bc-calc statuses met (hp and damage)."""
     seen = seen if seen is not None else {"hp": set(), "damage": set()}
     stats = data.form_stats[(unit_id, form)]
@@ -218,6 +220,8 @@ def unit_profile(data: StageData, calc: Dataset, unit_id: int, form: int,
     cat = calc.cat(unit_id, form)
     profile: dict[str, Any] = {
         "unit_id": unit_id, "form": form, "unit_name": data.unit_name(unit_id, form),
+        "deployable": unit_id not in (summoners or {}),
+        "summoned_by": (summoners or {}).get(unit_id, []),
         "rarity_code": unit["rarity_code"], "max_level": unit["max_level"],
         "max_plus_level": unit["max_plus_level"], "cost_eoc1_raw": stats["cost_eoc1_raw"],
         "recharge_frames": stats["recharge_frames"], "range": stats["range"],
@@ -298,7 +302,9 @@ def unit_profiles(data: StageData, calc: Dataset) -> tuple[list[dict[str, Any]],
                                                           dict[str, list[str]]]:
     """Every form's profile, and the bc-calc statuses met for hp and damage."""
     seen: dict[str, set[str]] = {"hp": set(), "damage": set()}
-    out = [unit_profile(data, calc, u, f, seen) for (u, f) in sorted(data.form_stats)]
+    summoners, _ = summons.for_data(data.region, data.game_version,
+                                    {k: v["cost_eoc1_raw"] for k, v in data.form_stats.items()})
+    out = [unit_profile(data, calc, u, f, seen, summoners) for (u, f) in sorted(data.form_stats)]
     return out, {k: sorted(v) for k, v in seen.items()}
 
 

@@ -1,0 +1,212 @@
+{
+  "$id": "https://github.com/ASM-21/bc-counters/schemas/messages.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "site/data/messages.json: the contract constants and texts the browser model reads, written by the build from src/bc_counters/contract.py and model.py so both copies of the model share them.",
+  "properties": {
+    "blocking_warnings": {
+      "description": "Codes that replace the ranking.",
+      "examples": [
+        [
+          "timed_stage"
+        ]
+      ],
+      "items": {
+        "enum": [
+          "alien_enemy",
+          "starred_enemy",
+          "timed_stage",
+          "multi_crown",
+          "cost_restriction",
+          "restrictions_crowns_unchecked",
+          "unmodeled_trait",
+          "unnamed_enemy",
+          "enemy_base_stand_in",
+          "cat_deaths_trigger",
+          "summon_only_listed",
+          "level_above_cap"
+        ],
+        "type": "string"
+      },
+      "type": "array",
+      "x-unit": null
+    },
+    "disclaimer": {
+      "const": "Suggestions, not guarantees. This does not simulate the battle.",
+      "description": "Shown on every result.",
+      "examples": [
+        "Suggestions, not guarantees. This does not simulate the battle."
+      ],
+      "type": "string",
+      "x-unit": null
+    },
+    "frames_per_second": {
+      "description": "Frame rate (bc-calc frames.py).",
+      "examples": [
+        30
+      ],
+      "type": "integer",
+      "x-unit": "frames"
+    },
+    "global_not_modeled": {
+      "description": "Lines shown in every not-modeled list.",
+      "examples": [
+        [
+          "Combos, talents and orbs."
+        ]
+      ],
+      "items": {
+        "type": "string"
+      },
+      "type": "array",
+      "x-unit": null
+    },
+    "lineup_rows": {
+      "description": "Lineup rows (single-source).",
+      "examples": [
+        2
+      ],
+      "type": "integer",
+      "x-unit": null
+    },
+    "lineup_slots_per_row": {
+      "description": "Slots per row (single-source).",
+      "examples": [
+        5
+      ],
+      "type": "integer",
+      "x-unit": null
+    },
+    "release_label": {
+      "description": "Release label.",
+      "examples": [
+        "beta"
+      ],
+      "type": "string",
+      "x-unit": null
+    },
+    "schema_version": {
+      "default": "0.2.0",
+      "description": "Version of this file's schema, SemVer. The schema's default is the current version.",
+      "examples": [
+        "0.2.0"
+      ],
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "type": "string",
+      "x-unit": null
+    },
+    "tool_version": {
+      "description": "bc-counters version.",
+      "examples": [
+        "0.1.0"
+      ],
+      "type": "string",
+      "x-unit": null
+    },
+    "traits": {
+      "description": "Trait names in model order.",
+      "examples": [
+        [
+          "red"
+        ]
+      ],
+      "items": {
+        "enum": [
+          "red",
+          "floating",
+          "black",
+          "metal",
+          "traitless",
+          "angel",
+          "alien",
+          "zombie",
+          "relic",
+          "aku",
+          "witch",
+          "eva",
+          "colossus",
+          "behemoth",
+          "sage"
+        ],
+        "type": "string"
+      },
+      "type": "array",
+      "x-unit": null
+    },
+    "unmodeled_traits": {
+      "description": "Traits whose counters are not modeled.",
+      "examples": [
+        [
+          "witch"
+        ]
+      ],
+      "items": {
+        "enum": [
+          "red",
+          "floating",
+          "black",
+          "metal",
+          "traitless",
+          "angel",
+          "alien",
+          "zombie",
+          "relic",
+          "aku",
+          "witch",
+          "eva",
+          "colossus",
+          "behemoth",
+          "sage"
+        ],
+        "type": "string"
+      },
+      "type": "array",
+      "x-unit": null
+    },
+    "warning_messages": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Warning code to message.",
+      "examples": [
+        {
+          "timed_stage": "..."
+        }
+      ],
+      "propertyNames": {
+        "enum": [
+          "alien_enemy",
+          "starred_enemy",
+          "timed_stage",
+          "multi_crown",
+          "cost_restriction",
+          "restrictions_crowns_unchecked",
+          "unmodeled_trait",
+          "unnamed_enemy",
+          "enemy_base_stand_in",
+          "cat_deaths_trigger",
+          "summon_only_listed",
+          "level_above_cap"
+        ]
+      },
+      "type": "object",
+      "x-unit": null
+    }
+  },
+  "required": [
+    "schema_version",
+    "tool_version",
+    "disclaimer",
+    "release_label",
+    "warning_messages",
+    "blocking_warnings",
+    "global_not_modeled",
+    "frames_per_second",
+    "lineup_rows",
+    "lineup_slots_per_row",
+    "traits",
+    "unmodeled_traits"
+  ],
+  "title": "Model messages and constants",
+  "type": "object"
+}

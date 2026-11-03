@@ -78,6 +78,9 @@ UNITS = {
     59: "wave (refused) and four forms.", 138: "metal_killer and four forms.",
     339: "A unit with one form.",
     289: "In the deny group of RC-081-01.",
+    732: "A summon-only unit (cost 0, no name); summoned by another cat.",
+    824: "Summons unit 825 (raw stat index 110).",
+    825: "A summon-only unit that battlecatsinfo does not mark (BCU rule only).",
 }
 SUBSET_TABLES = ("stages", "stage_spawns", "enemies", "enemy_stats", "names", "units",
                  "unit_forms", "unit_form_stats", "unit_form_abilities", "enemy_abilities",

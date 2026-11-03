@@ -23,6 +23,7 @@ packages = ["src/bc_counters"]
 
 [tool.hatch.build.targets.wheel.force-include]
 "config/weights.yml" = "bc_counters/weights.yml"
+"config/summon_units.yml" = "bc_counters/summon_units.yml"
 
 [dependency-groups]
 # Used by the shared scripts in tools/ (schemas, data dictionary, social preview).

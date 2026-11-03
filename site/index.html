@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>bc-counters: Battle Cats lineup suggestions with reasons</title>
+<meta name="description" content="Stuck on a Battle Cats stage? Pick the stage and your cats, get ranked lineup suggestions with the reasons. Open, offline, heuristic.">
+<link rel="stylesheet" href="app/style.css">
+</head>
+<body>
+<header>
+  <h1>bc-counters <span class="badge">beta</span></h1>
+  <p>Battle Cats lineup suggestions for a stage, from the cats you own, with every reason shown. A transparent scoring tool, not a battle simulator.</p>
+  <p class="warn" role="note"><strong>Never paste transfer codes or confirmation codes anywhere.</strong> This page never asks for them, and everything you enter stays in your browser. Nothing is sent anywhere.</p>
+</header>
+<noscript>
+  <p class="warn">The ranking runs in your browser and needs JavaScript. Without it you can use the command line tool: see the README on GitHub (https://github.com/ASM-21/bc-counters). The data files in the data folder of this site are plain JSON.</p>
+</noscript>
+<main>
+<section aria-labelledby="h-stage">
+  <h2 id="h-stage">1. Stage</h2>
+  <div class="row">
+    <label for="region">Region</label>
+    <select id="region"><option value="en">en</option></select>
+    <span id="dataversion" class="muted"></span>
+  </div>
+  <div class="row">
+    <label for="search">Search by stage name, ID (like RS-000-00) or group</label>
+    <input id="search" type="search" autocomplete="off" placeholder="Rich Cat">
+  </div>
+  <ul id="stagelist" class="picklist" aria-label="Matching stages"></ul>
+  <p id="stagepicked" class="muted" aria-live="polite">No stage picked yet.</p>
+</section>
+<section aria-labelledby="h-cats">
+  <h2 id="h-cats">2. Your cats</h2>
+  <fieldset>
+    <legend>Where your cats come from</legend>
+    <label><input type="radio" name="mode" value="list" checked> My list below</label>
+    <label><input type="radio" name="mode" value="all"> Assume I own everything</label>
+  </fieldset>
+  <div class="row">
+    <label for="ownedfile">Import owned.json from bc-checklist (read on this device only)</label>
+    <input id="ownedfile" type="file" accept=".json,application/json">
+  </div>
+  <div class="row">
+    <label for="quick">Quick list: one cat per line as unit_id/form, optionally =level (for example 2/1 or 8/2=40)</label>
+    <textarea id="quick" rows="4" spellcheck="false"></textarea>
+  </div>
+  <div class="row">
+    <label for="tier">Level for cats with no level given</label>
+    <select id="tier"></select>
+  </div>
+  <p id="ownedstatus" class="muted" aria-live="polite"></p>
+</section>
+<section aria-labelledby="h-settings">
+  <h2 id="h-settings">3. Settings</h2>
+  <div class="row">
+    <label for="wallet">Wallet setting (1 to 10, a heuristic, not a game level): <output id="walletout">5</output></label>
+    <input id="wallet" type="range" min="1" max="10" step="1" value="5">
+  </div>
+  <details>
+    <summary>Model weights (every constant of the model)</summary>
+    <div id="weights"></div>
+    <button type="button" id="resetweights">Reset weights</button>
+  </details>
+</section>
+<section aria-labelledby="h-results">
+  <h2 id="h-results">4. Suggestions</h2>
+  <button type="button" id="go">Suggest lineups</button>
+  <button type="button" id="share">Copy a link to these settings</button>
+  <span id="sharestatus" class="muted" aria-live="polite"></span>
+  <div id="results" aria-live="polite"></div>
+</section>
+<section aria-labelledby="h-about">
+  <h2 id="h-about">How to read this</h2>
+  <ul>
+    <li><strong>heuristic, modeled:</strong> the ranking is a scoring rule, not a simulation. Its constants are the weights above.</li>
+    <li><strong>cross-checked*:</strong> two sources agree, but they have not been shown to be independent.</li>
+    <li><strong>single-source:</strong> only one source so far.</li>
+    <li>Damage and hit points come from bc-calc; stages, enemies and restrictions from bc-dataset. Details: docs/HOW_IT_WORKS.md and docs/ACCURACY.md in the repository.</li>
+  </ul>
+</section>
+</main>
+<footer>
+  <p>bc-counters, Apache-2.0. Source and docs: https://github.com/ASM-21/bc-counters. Wiki: <a href="https://battlecats.miraheze.org/">The Battle Cats Wiki</a>.</p>
+  <p>Unofficial fan project. Not affiliated with or endorsed by PONOS Corp. The Battle Cats, its names and its game data are the property of PONOS.</p>
+</footer>
+<script type="module" src="app/main.js"></script>
+</body>
+</html>

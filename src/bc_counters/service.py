@@ -72,8 +72,15 @@ def from_dataset(path: str | Path) -> Bundle:
 
 
 def all_forms(bundle: Bundle) -> list[dict[str, Any]]:
-    """The "assume I own everything" owned list: every form, at the default level."""
-    return [{"unit_id": u, "form": f} for (u, f) in sorted(bundle.units)]
+    """The "assume I own everything" owned list: every deployable form, at the default level.
+
+    Summon-only units are left out (D-40), and so are forms with no name in the region's
+    name file, which may not be available in that region (UNKNOWN; D-41). The
+    not-modeled list says so on every result.
+    """
+    return [{"unit_id": u, "form": f} for (u, f) in sorted(bundle.units)
+            if bundle.units[(u, f)]["deployable"]
+            and bundle.units[(u, f)]["unit_name"] is not None]
 
 
 def apply_level_overrides(bundle: Bundle, owned: list[dict[str, Any]],

@@ -710,6 +710,14 @@
             "uniqueItems": true,
             "x-unit": null
           },
+          "deployable": {
+            "description": "False for a unit another cat summons in battle (config/summon_units.yml, D-40); it is never placed in a lineup.",
+            "examples": [
+              true
+            ],
+            "type": "boolean",
+            "x-unit": null
+          },
           "form": {
             "description": "Form index as bc-dataset numbers forms: 0 normal, 1 evolved, 2 true, 3 ultra (suite contract).",
             "examples": [
@@ -866,6 +874,29 @@
             "type": "integer",
             "x-unit": null
           },
+          "summoned_by": {
+            "description": "[unit_id, form] pairs that summon this unit; empty for most.",
+            "examples": [
+              [],
+              [
+                [
+                  824,
+                  0
+                ]
+              ]
+            ],
+            "items": {
+              "items": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "type": "array",
+            "x-unit": null
+          },
           "target_traits": {
             "description": "Traits the form targets (bc-dataset targets_*).",
             "examples": [
@@ -935,6 +966,8 @@
           "unit_id",
           "form",
           "unit_name",
+          "deployable",
+          "summoned_by",
           "rarity_code",
           "max_level",
           "max_plus_level",

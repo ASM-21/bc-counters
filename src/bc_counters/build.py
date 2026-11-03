@@ -19,7 +19,18 @@ from typing import Any
 from bc_calc.dataset import Dataset
 
 from bc_counters import __version__, profiles
-from bc_counters.contract import SCHEMA_VERSION
+from bc_counters.contract import (
+    BLOCKING_WARNINGS,
+    DISCLAIMER,
+    FRAMES_PER_SECOND,
+    LINEUP_ROWS,
+    LINEUP_SLOTS_PER_ROW,
+    RELEASE_LABEL,
+    SCHEMA_VERSION,
+    TRAITS,
+    UNMODELED_TRAITS,
+    WARNING_MESSAGES,
+)
 from bc_counters.errors import DatasetError, explain
 from bc_counters.stage_data import StageData
 
@@ -109,6 +120,20 @@ def region_files(data: StageData, calc: Dataset) -> dict[str, Any]:
     return files
 
 
+def messages() -> dict[str, Any]:
+    """site/data/messages.json: the contract constants the browser model reads."""
+    from bc_counters.model import GLOBAL_NOT_MODELED
+
+    return {"schema_version": SCHEMA_VERSION, "tool_version": __version__,
+            "disclaimer": DISCLAIMER, "release_label": RELEASE_LABEL,
+            "warning_messages": dict(WARNING_MESSAGES),
+            "blocking_warnings": sorted(BLOCKING_WARNINGS),
+            "global_not_modeled": list(GLOBAL_NOT_MODELED),
+            "frames_per_second": FRAMES_PER_SECOND, "lineup_rows": LINEUP_ROWS.value,
+            "lineup_slots_per_row": LINEUP_SLOTS_PER_ROW.value, "traits": list(TRAITS),
+            "unmodeled_traits": list(UNMODELED_TRAITS)}
+
+
 def build(paths: list[Any], dumps: Callable[[Any], str],
           weights_doc: dict[str, Any]) -> dict[str, str]:
     """Path under site/data/ to file text, including weights.json and PROVENANCE.json.
@@ -124,6 +149,7 @@ def build(paths: list[Any], dumps: Callable[[Any], str],
     for data, calc in sorted(datasets, key=lambda x: x[0].region):
         objects.update(region_files(data, calc))
     objects["weights.json"] = weights_doc
+    objects["messages.json"] = messages()
     files = {path: dumps(obj) for path, obj in sorted(objects.items())}
     notes = []
     if any(d.partial for d, _ in datasets):

@@ -18,6 +18,8 @@ Every fact this tool needs that could not be sourced, marked UNKNOWN (CLAUDE.md 
 | OQ-14 | May a lineup hold two forms of the same unit? | The model allows one form per unit. | BCU LineUp.java lines 165-175 (S2) remove a same-unit form when one is placed. single-source. | A human looking at the game's lineup screen. |
 | OQ-15 | The cost a unit has in battle | Stages with a cost rule are not ranked (D-27); the economy term uses the stored cost. | bc-dataset OQ-3; BCU multiplies by chapter. | A human reading costs in battle; a bc-dataset column. |
 | OQ-16 | Restrictions and crowns of the 9 unlinked families | Those stages are ranked with a "not checked" warning (D-25). | bc-dataset OQ-27. | bc-dataset, if a second source for the map link appears. |
+| OQ-17 | Which units are summon-only, as a published column | The ranking must not suggest units a player cannot deploy (D-40). | Derived here from BCU's index 110 rule on BCData and battlecatsinfo's obtain text; unit 825 is single-source. | bc-dataset publishing raw index 110 with two readings. |
+| OQ-18 | Are forms with no name in a region available in that region? | The own-everything mode leaves them out (D-41). | Not checked. | A human comparing a few such units with the game or the wiki. |
 
 ## Answered
 

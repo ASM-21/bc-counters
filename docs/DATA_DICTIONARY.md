@@ -175,7 +175,7 @@ What `bc-counters stage --json` prints and the site shows: up to three ranked li
 | `owned` | object | yes | no | none | What happened to the owned forms. | `{"forms_given": 2}` |
 | `owned.forms_excluded` | array | yes | no | none | Forms the stage's rules exclude. | `[]` |
 | `owned.forms_excluded[].form` | integer | yes | no | none | Form index as bc-dataset numbers forms: 0 normal, 1 evolved, 2 true, 3 ultra (suite contract). | `0` |
-| `owned.forms_excluded[].reason` | string | yes | no | none | rarity or unit_group. | `"rarity"` |
+| `owned.forms_excluded[].reason` | string | yes | no | none | rarity or unit_group (the stage's rules), or summon_only (a unit another cat summons, D-40). | `"rarity"` |
 | `owned.forms_excluded[].unit_id` | integer | yes | no | none | Unit ID as bc-dataset assigns it (suite contract); 0 is the Cat. | `0` |
 | `owned.forms_given` | integer | yes | no | none | Owned forms given. | `2` |
 | `owned.forms_missing_from_data` | array | yes | no | none | Forms this data version lacks; ignored (DECISIONS I-9). | `[]` |
@@ -228,6 +228,27 @@ What `bc-counters stage --json` prints and the site shows: up to three ranked li
 | `$defs.restrictions.unit_groups[].unit_ids` | array | yes | no | none | The group's units (bc-dataset unit_group_members). | `[289, 300]` |
 | `$defs.unit.form` | integer | yes | no | none | Form index as bc-dataset numbers forms: 0 normal, 1 evolved, 2 true, 3 ultra (suite contract). | `0` |
 | `$defs.unit.unit_id` | integer | yes | no | none | Unit ID as bc-dataset assigns it (suite contract); 0 is the Cat. | `0` |
+
+## Model messages and constants
+
+File: `schemas/messages.schema.json`
+
+site/data/messages.json: the contract constants and texts the browser model reads, written by the build from src/bc_counters/contract.py and model.py so both copies of the model share them.
+
+| Field | Type | Required | Nullable | Unit | Description | Example |
+|---|---|---|---|---|---|---|
+| `blocking_warnings` | array | yes | no | none | Codes that replace the ranking. | `["timed_stage"]` |
+| `disclaimer` | string | yes | no | none | Shown on every result. | `"Suggestions, not guarantees. This does not simulate the ...` |
+| `frames_per_second` | integer | yes | no | frames | Frame rate (bc-calc frames.py). | `30` |
+| `global_not_modeled` | array | yes | no | none | Lines shown in every not-modeled list. | `["Combos, talents and orbs."]` |
+| `lineup_rows` | integer | yes | no | none | Lineup rows (single-source). | `2` |
+| `lineup_slots_per_row` | integer | yes | no | none | Slots per row (single-source). | `5` |
+| `release_label` | string | yes | no | none | Release label. | `"beta"` |
+| `schema_version` | string | yes | no | none | Version of this file's schema, SemVer. The schema's default is the current version. | `"0.2.0"` |
+| `tool_version` | string | yes | no | none | bc-counters version. | `"0.1.0"` |
+| `traits` | array | yes | no | none | Trait names in model order. | `["red"]` |
+| `unmodeled_traits` | array | yes | no | none | Traits whose counters are not modeled. | `["witch"]` |
+| `warning_messages` | object | yes | no | none | Warning code to message. | `{"timed_stage": "..."}` |
 
 ## Owned units for bc-counters (owned.json)
 
@@ -402,6 +423,25 @@ site/data/<region>/stage_index.json: the stage search list.
 | `$defs.inputs.bc_dataset.table_schema_version` | string | yes | no | none | bc-dataset's table schema version. | `"1.2.0"` |
 | `$defs.inputs.bc_dataset.tables_sha256` | object | yes | no | none | Table name to the SHA-256 of the CSV file actually read. | `{"stages": "000000000000000000000000000000000000000000000...` |
 
+## Summon-only units
+
+File: `schemas/summon_units.schema.json`
+
+config/summon_units.yml: units another cat summons in battle, written by tools/summon_units.py (docs/DECISIONS.md D-40).
+
+| Field | Type | Required | Nullable | Unit | Description | Example |
+|---|---|---|---|---|---|---|
+| `regions` | object | yes | no | none | Region code to its list. | `{}` |
+| `schema_version` | string | yes | no | none | Version of this file's schema, SemVer. The schema's default is the current version. | `"0.2.0"` |
+| `$defs.entry.battlecatsinfo_commit` | string | yes | no | none | battlecatsinfo commit read. | `"4baf8c1b00000000000000000000000000000000"` |
+| `$defs.entry.bcdata_commit` | string | yes | no | none | BCData commit read. | `"ce139aac00000000000000000000000000000000"` |
+| `$defs.entry.bcdata_folder` | string | yes | no | none | BCData version folder. | `"14.7.0en"` |
+| `$defs.entry.bcu_rule_only` | array | yes | no | none | The ones battlecatsinfo is silent about (single-source). | `[825]` |
+| `$defs.entry.both_readings` | array | yes | no | none | Of those, the ones battlecatsinfo also marks (cross-checked*). | `[729]` |
+| `$defs.entry.game_version` | string | yes | no | none | Game version the list was derived for. | `"14.7.0"` |
+| `$defs.entry.summoned_by` | object | yes | no | none | Summoned unit ID to [unit_id, form] summoners. | `{"825": [[824, 0]]}` |
+| `$defs.entry.unit_ids` | array | yes | no | none | Summon-only unit IDs (BCU's rule). | `[729]` |
+
 ## Unit profiles (units.json)
 
 File: `schemas/units.schema.json`
@@ -430,6 +470,7 @@ site/data/<region>/units.json: what each form offers, from bc-dataset and bc-cal
 | `units[].crowd_control[].ability` | string | yes | no | none | Ability key. | `"freeze"` |
 | `units[].crowd_control[].chance_pct` | integer or null | yes | yes | pct | Chance in percent; null when bc-dataset gives none (counted as always). | `30` |
 | `units[].defensive_traits` | array | yes | no | none | Targeted traits it takes less damage from (resistant or insanely_tough; bc-dataset). | `["red", "floating"]` |
+| `units[].deployable` | boolean | yes | no | none | False for a unit another cat summons in battle (config/summon_units.yml, D-40); it is never placed in a lineup. | `true` |
 | `units[].form` | integer | yes | no | none | Form index as bc-dataset numbers forms: 0 normal, 1 evolved, 2 true, 3 ultra (suite contract). | `0` |
 | `units[].knockbacks` | integer | yes | no | none | Knockbacks while losing its hit points. | `3` |
 | `units[].max_level` | integer | yes | no | level | Base level cap (bc-dataset). | `20` |
@@ -443,6 +484,7 @@ site/data/<region>/units.json: what each form offers, from bc-dataset and bc-cal
 | `units[].recharge_frames` | integer | yes | no | frames | Recharge time. | `150` |
 | `units[].scored` | boolean | yes | no | none | False when bc-calc refuses the form; it is then listed as not scored on every result (Andrew's decision 3). | `true` |
 | `units[].speed` | integer | yes | no | none | Movement speed as stored. | `10` |
+| `units[].summoned_by` | array | yes | no | none | [unit_id, form] pairs that summon this unit; empty for most. | `[]` |
 | `units[].target_traits` | array | yes | no | none | Traits the form targets (bc-dataset targets_*). | `["red", "floating"]` |
 | `units[].tiers` | object | yes | no | none | Tier id to the numbers at that tier; empty when not scored. | `{}` |
 | `units[].unit_id` | integer | yes | no | none | Unit ID as bc-dataset assigns it (suite contract); 0 is the Cat. | `0` |

@@ -92,6 +92,8 @@ WARNING_MESSAGES = {
     "enemy_base_stand_in": "An enemy stands in for the enemy base.",
     "cat_deaths_trigger": "Some enemies appear only after a number of your cats are "
                           "defeated.",
+    "summon_only_listed": "A form in your list is a unit another cat summons in battle; it is "
+                          "not deployed from the lineup, so it is left out.",
     "level_above_cap": "A level in your list is above the unit's level cap; the highest "
                        "computed tier at or below it is used.",
 }

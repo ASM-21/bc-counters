@@ -52,7 +52,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         _, doc, _ = weights.load()
         files = build(args.dataset or [DEFAULT_DATASET], dumps_line, doc)
-        for small in ("PROVENANCE.json", "weights.json"):
+        for small in ("PROVENANCE.json", "weights.json", "messages.json"):
             import json
             files[small] = dumps(json.loads(files[small]))
         if "PROVENANCE.json" in files:  # hashes refer to the texts as written

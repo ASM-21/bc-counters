@@ -1063,10 +1063,11 @@
                 "x-unit": null
               },
               "reason": {
-                "description": "rarity or unit_group.",
+                "description": "rarity or unit_group (the stage's rules), or summon_only (a unit another cat summons, D-40).",
                 "enum": [
                   "rarity",
-                  "unit_group"
+                  "unit_group",
+                  "summon_only"
                 ],
                 "examples": [
                   "rarity"
@@ -1310,6 +1311,7 @@
               "unnamed_enemy",
               "enemy_base_stand_in",
               "cat_deaths_trigger",
+              "summon_only_listed",
               "level_above_cap"
             ],
             "examples": [

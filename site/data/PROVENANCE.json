@@ -1,16 +1,17 @@
 {
   "files_sha256": {
-    "en/enemies.json": "f7a9ca0ee3869abdc32ef88b12db667e5a8011723b2a2200f123fd7327e7192f",
-    "en/stage_index.json": "3ee3a18d7f2347538b059f6f89416426cae27234c0ec0cb1b4c696c47f740cb0",
-    "en/stages/EX.json": "c992c848b758c653d128c8c2d761b3a9b6bac45c69c6389e6d093e9a9de06860",
-    "en/stages/L.json": "2ccd65ae6217557cda59d86e2d52eb092cabecbb16cc0bd2fedd41094b6c79a5",
-    "en/stages/RA.json": "f48c821bd29cec8ee45b8b3aa5dc164a9c97850e17a9f14f11320035cd0a98c5",
-    "en/stages/RC.json": "5beec9774906d257d19a8a69374d5609cfa06af6e0b5b147596ee5753a386048",
-    "en/stages/RN.json": "068de7584476b05128e10f019c209d004fc56379e70e58f2eb484df6ac64eee6",
-    "en/stages/RNA.json": "2bafed96eea5ee9c0dfc514a7f5f57d567780819c3d328e1ef10458224f55c02",
-    "en/stages/RR.json": "7b9726798eed6c6852c884697e959d3ae037d4f46e90718f42807bd327dfbf17",
-    "en/stages/RS.json": "96d6e16a43f6649c5d0c9794bb758e493394b1ce8980c35038307b4597a9a977",
-    "en/units.json": "dc98bd6e1240246649d3b88591507ddad94eaf292e54caef0b353e6e8911dd6f",
+    "en/enemies.json": "22985360ce59fcd9202c3975b9053326ee319dac553a009e077b4e57467a64a1",
+    "en/stage_index.json": "9436e3b0d5b43047afeeacf7ec308890fe1baf03b70250f9f7768350c56a1231",
+    "en/stages/EX.json": "0b4b8af752beeda1a6b12903a71696ccedc67ce7f334dd4fd3948e6b5e5d9b9c",
+    "en/stages/L.json": "4932093e6efe4226e1e9a53e6464dbf1eb5b92e676869104f6365b0fa24d8775",
+    "en/stages/RA.json": "ca50b1d6df7f091eb7ae49f6d59638b370f94d7d18026aff73931b1d7dc98042",
+    "en/stages/RC.json": "2e35dd13f49883d8291b12c51cdfd43d2c5278e7d067d4fc0df711b1135f336f",
+    "en/stages/RN.json": "f59ab06d1a82207445ef9785dd72be4c2ea3ab19e35b88e5661d8646b7ae3dd3",
+    "en/stages/RNA.json": "3081eeaeb5affbd5a85f35e017774386a75eb3e09824f8749cdd0c5af02b2eab",
+    "en/stages/RR.json": "3aaf9a7692dd5ed65653037917685a8127eee905cb7bdbc38d29ac97073f689a",
+    "en/stages/RS.json": "83becb1eb23a53a64e83470623d74c3935fb1a5c04863e9392f02c28e31182e1",
+    "en/units.json": "ae4304d7ecff04aea039c3b48d4ae8935fc1b1f54eb788978b973e6f0c1404eb",
+    "messages.json": "d4c75a041bb4789df95f35123bd16d39d5a9e6c38dac55acdeff285d68a7baa5",
     "weights.json": "3fc48be2b6e83e9a0d556a834d62d3c8a090d7a718308220e14f634bbeeb972e"
   },
   "generated_by": {
@@ -45,17 +46,17 @@
           "enemies": "4d4b85b7049a7a7a2e833d8eb8ca3b5abca6bae7f441496340f36ef287bf77ef",
           "enemy_abilities": "1ecec109cc930d4224f33f5dbc6965ca81fac8da265ef67dbc3c98493acb6754",
           "enemy_stats": "bb1ae3a36aebfaabb41e40c2764c9809e076efc9a19dc7042ad050f190e7cac8",
-          "names": "9e48b23890694715f80c7b6ed97f4610923926e03c247163e88b12edd266c3aa",
+          "names": "fab3b8ab270ed6642e16bc4c2eb873ac7fbf919e72453f784aea6e316f8f6864",
           "stage_families": "4d2e0acdc14b79f374d49e83dc601eda010e7b15c1c29e9fc925576e78c75462",
           "stage_maps": "57cf3d498498a7be33521b9f3c9678cc44b44ab7d83ba29fa0342d41fac0b040",
           "stage_restrictions": "872d11b580877bd818d62cf6d67769e458ac4887623ab5d2416a80e8567fa3a5",
           "stage_spawns": "5fd4ecf06d0a3f1fa0e362a9e8d7c85e4507a7ea6eef0cc423ef71c65957a93d",
           "stages": "5c74ff1bc25434b6223f8c78ee204d655a2e9afe01ceadff06cfe57274b712fa",
-          "unit_form_abilities": "1e44a0fa38c05c6ce88da3bbc4ed86d6b32d253ccf010e46a4722ae701b7f74e",
-          "unit_form_stats": "cc8c4f6269b689fdb0f007b337d997a2abeb63478ee522c178f4ec9a99be3cdb",
+          "unit_form_abilities": "f2388515bf703b847bc37180138212fb58d675e30413574e1c6b31fe53d78b41",
+          "unit_form_stats": "48cb3478b6965b9123d070b76cecf1e9869c92a9478fcbacd29a5104a5b6e79d",
           "unit_group_members": "e5f0a2fc2327f34cb9824c80ea4bfb00786263d623a89a0eb77606b5aeda311a",
           "unit_groups": "af2dbdb6d42ebf524e073319cb5d50c7f6ce57675da0ccaa6fe6b5e1d32604d6",
-          "units": "7fc27d6b809e350a6f115b5477bf08de3293a8d7441e7c80a3a3d844ca9659e1"
+          "units": "29c37b872c6bdb9b9386138f52ac3ef01e1f91b2c570256b01e4cc2dd156969d"
         }
       }
     }

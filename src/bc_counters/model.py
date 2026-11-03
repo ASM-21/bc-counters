@@ -40,6 +40,9 @@ GLOBAL_NOT_MODELED = (
     "Treasures: assumed at maximum for attack and health, with no fruit treasures.",
     "The cost a unit has in battle: only the stored cost is known.",
     "Money, the wallet and worker cat levels: the wallet setting is a heuristic.",
+    "Summoning: units that only appear when another cat summons them are left out of "
+    "lineups (BCU's rule, checked against battlecatsinfo). The own-everything mode also "
+    "leaves out forms with no name in this region, which may not be available there.",
 )
 ROLE_ORDER = ("damage", "frontline", "long range", "economy", "crowd control")
 CC_ABILITIES = ("freeze", "slow", "knockback")
@@ -158,14 +161,17 @@ def _candidates(stage, enemies, shares, units, owned, settings, weights, warning
         if unit is None:
             missing.append({"unit_id": o["unit_id"], "form": o["form"]})
             continue
-        why = restriction_filter(unit, stage["restrictions"])
+        why = "summon_only" if not unit["deployable"] else \
+            restriction_filter(unit, stage["restrictions"])
+        if why == "summon_only":
+            warnings.append("summon_only_listed")
         if why is not None:
             excluded.append({"unit_id": o["unit_id"], "form": o["form"], "reason": why})
             continue
         if not unit["scored"]:
             not_scored.append({"unit_id": unit["unit_id"], "form": unit["form"],
                                "unit_name": unit["unit_name"],
-                               "abilities": unit["not_scored_abilities"] or ["critical"]})
+                               "abilities": unit["not_scored_abilities"]})
             continue
         if o.get("level") is not None:
             level = o["level"] + (o.get("plus_level") or 0)

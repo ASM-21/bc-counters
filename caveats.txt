@@ -2,3 +2,5 @@
 # caveat marker comment. tools/claims.py fails if one is missing, so a caveat
 # paragraph cannot be deleted by accident.
 fixture-partial
+summon-only
+nameless-forms

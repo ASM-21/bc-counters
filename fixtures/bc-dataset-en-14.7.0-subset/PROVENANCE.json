@@ -61,9 +61,12 @@
       59,
       138,
       289,
-      339
+      339,
+      732,
+      824,
+      825
     ],
-    "why": "EX-029-01: Red, floating and black enemies on a one-star map with no rule. EX-031-00: An alien enemy (bc-calc refuses alien stats). EX-036-01: Starred aliens (star_code 1). EX-051-00: An enemy stands in for the base on a short stage. L-000-00: Wiki check list item 4; a boss line. L-000-18: A spawn line that counts its first spawn from the trigger. L-000-22: An enemy with a trait whose counters bc-calc does not model. RA-021-00: A deploy limit on a one-star map. RC-004-00: A stage with no name in the en name file. RC-081-01: A deny-list unit group restriction. RC-086-01: First-row-only restrictions on a four-star map. RC-086-02: A cost restriction (the cost in battle is UNKNOWN). RN-000-00: Wiki check list item 4; a short ordinary stage. RNA-020-05: A boss with the boss shockwave (boss_code 2). RNA-046-05: Wiki check list item 4; cat-deaths triggers. RR-000-00: Wiki check list item 4; a timed stage with an enemy standing in for the base. RS-000-00: Wiki check list item 4 (docs/STAGE1_REPORT.md); boss line and base hit point triggers. RS-130-00: A rarity restriction on a one-star map. Units: 0: The Cat, unit_id 0 (ID scheme anchor). 1: No abilities. 2: strong_against on every form. 3: strong_against on form 2. 4: No abilities. 5: weaken on form 2 (bc-calc refuses weaken). 6: critical on form 2. 7: No abilities. 8: knockback on form 2. 9: No abilities. 10: An immunity only (ignored for damage by bc-calc). 11: zombie_killer on form 2 (refused). 16: critical on form 0. 19: zombie_killer with strong_against. 20: slow. 22: knockback. 23: barrier_breaker (refused). 24: freeze. 59: wave (refused) and four forms. 138: metal_killer and four forms. 289: In the deny group of RC-081-01. 339: A unit with one form."
+    "why": "EX-029-01: Red, floating and black enemies on a one-star map with no rule. EX-031-00: An alien enemy (bc-calc refuses alien stats). EX-036-01: Starred aliens (star_code 1). EX-051-00: An enemy stands in for the base on a short stage. L-000-00: Wiki check list item 4; a boss line. L-000-18: A spawn line that counts its first spawn from the trigger. L-000-22: An enemy with a trait whose counters bc-calc does not model. RA-021-00: A deploy limit on a one-star map. RC-004-00: A stage with no name in the en name file. RC-081-01: A deny-list unit group restriction. RC-086-01: First-row-only restrictions on a four-star map. RC-086-02: A cost restriction (the cost in battle is UNKNOWN). RN-000-00: Wiki check list item 4; a short ordinary stage. RNA-020-05: A boss with the boss shockwave (boss_code 2). RNA-046-05: Wiki check list item 4; cat-deaths triggers. RR-000-00: Wiki check list item 4; a timed stage with an enemy standing in for the base. RS-000-00: Wiki check list item 4 (docs/STAGE1_REPORT.md); boss line and base hit point triggers. RS-130-00: A rarity restriction on a one-star map. Units: 0: The Cat, unit_id 0 (ID scheme anchor). 1: No abilities. 2: strong_against on every form. 3: strong_against on form 2. 4: No abilities. 5: weaken on form 2 (bc-calc refuses weaken). 6: critical on form 2. 7: No abilities. 8: knockback on form 2. 9: No abilities. 10: An immunity only (ignored for damage by bc-calc). 11: zombie_killer on form 2 (refused). 16: critical on form 0. 19: zombie_killer with strong_against. 20: slow. 22: knockback. 23: barrier_breaker (refused). 24: freeze. 59: wave (refused) and four forms. 138: metal_killer and four forms. 289: In the deny group of RC-081-01. 339: A unit with one form. 732: A summon-only unit (cost 0, no name); summoned by another cat. 824: Summons unit 825 (raw stat index 110). 825: A summon-only unit that battlecatsinfo does not mark (BCU rule only)."
   },
   "tables": {
     "_columns": {
@@ -105,8 +108,8 @@
       "copied": "subset",
       "release_rows": 6932,
       "release_sha256": "5ae516b98fd7c58180ebc9de9d26b0adbe3f579bb68fabe64a8c113e414ba40d",
-      "rows": 149,
-      "sha256": "9e48b23890694715f80c7b6ed97f4610923926e03c247163e88b12edd266c3aa"
+      "rows": 151,
+      "sha256": "fab3b8ab270ed6642e16bc4c2eb873ac7fbf919e72453f784aea6e316f8f6864"
     },
     "stage_families": {
       "copied": "whole",
@@ -147,22 +150,22 @@
       "copied": "subset",
       "release_rows": 3884,
       "release_sha256": "bb9655b33de7a5b4c584f677f39c3ecd2b29acef022fe71d71593858a3a67d40",
-      "rows": 56,
-      "sha256": "1e44a0fa38c05c6ce88da3bbc4ed86d6b32d253ccf010e46a4722ae701b7f74e"
+      "rows": 67,
+      "sha256": "f2388515bf703b847bc37180138212fb58d675e30413574e1c6b31fe53d78b41"
     },
     "unit_form_stats": {
       "copied": "subset",
       "release_rows": 2062,
       "release_sha256": "dc58d9cc01f1133000d7b7488b46b20d8a4e89304ab6f163560800aaa50a2855",
-      "rows": 66,
-      "sha256": "cc8c4f6269b689fdb0f007b337d997a2abeb63478ee522c178f4ec9a99be3cdb"
+      "rows": 70,
+      "sha256": "48cb3478b6965b9123d070b76cecf1e9869c92a9478fcbacd29a5104a5b6e79d"
     },
     "unit_forms": {
       "copied": "subset",
       "release_rows": 2062,
       "release_sha256": "f5c801cc8a3faeb86d09bc2c31550699878f36f781f8460ca4a8f7ec6712528b",
-      "rows": 66,
-      "sha256": "fc08e454804cab87a586ed4dc19691661b43eec27d7139517e911c28ac9c14c5"
+      "rows": 70,
+      "sha256": "af09e06cd4c1a5ba78f3fac8d5cb9bcab7925014bb3e41d32f0602fcd97d4ded"
     },
     "unit_group_members": {
       "copied": "subset",
@@ -182,8 +185,8 @@
       "copied": "subset",
       "release_rows": 830,
       "release_sha256": "09324ca0f68870264583714748a44d41aa9bc92311a8d60c69b2c2520e779ddb",
-      "rows": 22,
-      "sha256": "7fc27d6b809e350a6f115b5477bf08de3293a8d7441e7c80a3a3d844ca9659e1"
+      "rows": 25,
+      "sha256": "29c37b872c6bdb9b9386138f52ac3ef01e1f91b2c570256b01e4cc2dd156969d"
     }
   }
 }

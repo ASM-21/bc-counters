@@ -1,0 +1,163 @@
+{
+  "$defs": {
+    "entry": {
+      "additionalProperties": false,
+      "description": "One region's list.",
+      "examples": [
+        {
+          "game_version": "14.7.0"
+        }
+      ],
+      "properties": {
+        "battlecatsinfo_commit": {
+          "description": "battlecatsinfo commit read.",
+          "examples": [
+            "4baf8c1b00000000000000000000000000000000"
+          ],
+          "pattern": "^[0-9a-f]{40}$",
+          "type": "string",
+          "x-unit": null
+        },
+        "bcdata_commit": {
+          "description": "BCData commit read.",
+          "examples": [
+            "ce139aac00000000000000000000000000000000"
+          ],
+          "pattern": "^[0-9a-f]{40}$",
+          "type": "string",
+          "x-unit": null
+        },
+        "bcdata_folder": {
+          "description": "BCData version folder.",
+          "examples": [
+            "14.7.0en"
+          ],
+          "type": "string",
+          "x-unit": null
+        },
+        "bcu_rule_only": {
+          "description": "The ones battlecatsinfo is silent about (single-source).",
+          "examples": [
+            [
+              825
+            ]
+          ],
+          "items": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "type": "array",
+          "x-unit": null
+        },
+        "both_readings": {
+          "description": "Of those, the ones battlecatsinfo also marks (cross-checked*).",
+          "examples": [
+            [
+              729
+            ]
+          ],
+          "items": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "type": "array",
+          "x-unit": null
+        },
+        "game_version": {
+          "description": "Game version the list was derived for.",
+          "examples": [
+            "14.7.0"
+          ],
+          "pattern": "^[0-9]+(\\.[0-9]+)*$",
+          "type": "string",
+          "x-unit": null
+        },
+        "summoned_by": {
+          "additionalProperties": {
+            "type": "array"
+          },
+          "description": "Summoned unit ID to [unit_id, form] summoners.",
+          "examples": [
+            {
+              "825": [
+                [
+                  824,
+                  0
+                ]
+              ]
+            }
+          ],
+          "type": "object",
+          "x-unit": null
+        },
+        "unit_ids": {
+          "description": "Summon-only unit IDs (BCU's rule).",
+          "examples": [
+            [
+              729
+            ]
+          ],
+          "items": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "type": "array",
+          "x-unit": null
+        }
+      },
+      "required": [
+        "game_version",
+        "bcdata_commit",
+        "bcdata_folder",
+        "battlecatsinfo_commit",
+        "unit_ids",
+        "both_readings",
+        "bcu_rule_only",
+        "summoned_by"
+      ],
+      "type": "object",
+      "x-unit": null
+    }
+  },
+  "$id": "https://github.com/ASM-21/bc-counters/schemas/summon_units.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "config/summon_units.yml: units another cat summons in battle, written by tools/summon_units.py (docs/DECISIONS.md D-40).",
+  "properties": {
+    "regions": {
+      "additionalProperties": {
+        "$ref": "#/$defs/entry"
+      },
+      "description": "Region code to its list.",
+      "examples": [
+        {}
+      ],
+      "propertyNames": {
+        "enum": [
+          "en",
+          "jp",
+          "kr",
+          "tw"
+        ]
+      },
+      "type": "object",
+      "x-unit": null
+    },
+    "schema_version": {
+      "default": "0.2.0",
+      "description": "Version of this file's schema, SemVer. The schema's default is the current version.",
+      "examples": [
+        "0.2.0"
+      ],
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "type": "string",
+      "x-unit": null
+    }
+  },
+  "required": [
+    "schema_version",
+    "regions"
+  ],
+  "title": "Summon-only units",
+  "type": "object"
+}

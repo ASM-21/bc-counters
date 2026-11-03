@@ -5,9 +5,11 @@
 "site/data/*/units.json": schemas/units.schema.json
 "site/data/*/stages/*.json": schemas/stage_family.schema.json
 "site/data/weights.json": schemas/weights.schema.json
+"site/data/messages.json": schemas/messages.schema.json
 "site/data/PROVENANCE.json": schemas/site_provenance.schema.json
 "fixtures/*/PROVENANCE.json": schemas/fixture_provenance.schema.json
 "config/weights.yml": schemas/weights.schema.json
+"config/summon_units.yml": schemas/summon_units.schema.json
 "benchmarks/known_stages.yml": schemas/benchmark.schema.json
 "tests/golden/*.yml": schemas/golden_case.schema.json
 "tests/fixtures/golden/*.yml": schemas/golden_case.schema.json
