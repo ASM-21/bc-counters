@@ -46,3 +46,12 @@ Breaking changes to outputs or schemas happen only in major versions.
 ### Removed
 
 - The template demo (`template_demo/` and its schema, claim, page and caveat).
+
+### Fixed
+
+- Stage 3 audit: a missing or unreadable `--weights` file, or a folder given
+  as owned.json, now exits 3 with a message instead of a stack trace.
+- Stage 3 audit: summon-only forms (stored cost 0, recharge 0) no longer set
+  the score references, so the economy weight and the wallet setting change
+  results again. The README example's lineup 1 score moved from 8.28 to 8.43;
+  its cats are unchanged.

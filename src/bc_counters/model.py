@@ -189,13 +189,14 @@ def _candidates(stage, enemies, shares, units, owned, settings, weights, warning
     for listed in (not_scored, excluded, missing):
         listed.sort(key=lambda x: (x["unit_id"], x["form"]))
     cands.sort(key=lambda c: (c["unit"]["unit_id"], c["unit"]["form"]))
-    # Fixed references: every scored form in the data at its highest computed tier, so a
-    # form's score does not depend on which other forms are owned (no owned form can
-    # exceed them).
+    # Fixed references: every scored form a lineup can hold, at its highest computed tier,
+    # so a form's score does not depend on which other forms are owned (no owned form can
+    # exceed them). Summon-only forms are left out: their stored cost and recharge of 0
+    # are not lineup economics and would make the economy term vanish (Stage 3 audit).
     refs = []
     for key in sorted(units):
         unit = units[key]
-        if unit["scored"]:
+        if unit["scored"] and unit["deployable"]:
             name = sorted(tier_ids(unit), key=tier_level)[-1]
             refs.append({"unit": unit, "tier": unit["tiers"][name]})
     for c in refs + cands:

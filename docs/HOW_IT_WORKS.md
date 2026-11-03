@@ -20,7 +20,7 @@ For a form at its level tier (the owned level if given, else the default tier, r
 - **economy**: the mean of (lowest stored cost / this cost) and (lowest recharge / this recharge).
 - **crowd control**: for each enemy, the best chance among the form's freeze, slow and knockback that the enemy is not immune to, times its share.
 
-Damage and frontline are divided by the best value of any scored form in the data at its highest tier, so a form's score does not depend on what else you own. The score is `offense * damage + survivability * frontline + range * long range + economy * (11 - wallet) / 10 * economy + crowd_control * crowd control`. Roles are the parts at or above `role_threshold`, plus "anti-trait" for a form with a damage or defense bonus against a trait the stage has. The main role is the part with the largest weighted value.
+Damage and frontline are divided by the best value of any scored form a lineup can hold (summon-only forms are left out) at its highest tier, and the economy's lowest cost and recharge come from the same forms, so a form's score does not depend on what else you own. The score is `offense * damage + survivability * frontline + range * long range + economy * (11 - wallet) / 10 * economy + crowd_control * crowd control`. Roles are the parts at or above `role_threshold`, plus "anti-trait" for a form with a damage or defense bonus against a trait the stage has. The main role is the part with the largest weighted value.
 
 ## 4. Lineups
 

@@ -142,9 +142,10 @@ function candidates(stage, enemies, shares, units, unitList, owned, settings, we
   if (aboveCap) codes.push("level_above_cap");
   for (const listed of [notScored, excluded, missing]) listed.sort(byId);
   cands.sort((a, b) => byId(a.unit, b.unit));
+  // Fixed references: scored forms a lineup can hold (summon-only forms left out).
   const refs = [];
   for (const unit of unitList) {
-    if (unit.scored) {
+    if (unit.scored && unit.deployable) {
       const ids = tierIds(unit).sort((a, b) => tierLevel(a) - tierLevel(b));
       refs.push({ unit, tier: unit.tiers[ids[ids.length - 1]] });
     }

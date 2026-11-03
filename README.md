@@ -15,7 +15,7 @@ $ python -m bc_counters stage RS-000-00 --all --data site/data --region en
 RS-000-00 Rich Cat (Easy): en 14.7.0
 Suggestions, not guarantees. This does not simulate the battle. Status: heuristic, basis: modeled, beta.
 
-Lineup 1 (score 8.279)
+Lineup 1 (score 8.432)
   row 1 slot 1: unit 466 form 1 Dark Lord Zeus [damage, anti-trait]
 ...
 ```
@@ -27,15 +27,15 @@ $ python -m bc_counters stage RS-000-00 --owned tests/fixtures/owned/valid/SYNTH
 RS-000-00 Rich Cat (Easy): en 14.7.0
 Suggestions, not guarantees. This does not simulate the battle. Status: heuristic, basis: modeled, beta.
 
-Lineup 1 (score 0.028)
-  row 1 slot 1: unit 0 form 0 Cat []
+Lineup 1 (score 0.178)
+  row 1 slot 1: unit 0 form 0 Cat [economy]
       Level 35 (from your list); tier lv30 used.
 ...
 ```
 
 ## Example output
 
-For <!-- claim:example-stage -->Rich Cat (Easy) (RS-000-00)<!-- /claim --> on <!-- claim:example-data -->en 14.7.0<!-- /claim -->, assuming every form is owned, at level 30 and the default weights, lineup 1 scores <!-- claim:example-score -->8.28<!-- /claim -->:
+For <!-- claim:example-stage -->Rich Cat (Easy) (RS-000-00)<!-- /claim --> on <!-- claim:example-data -->en 14.7.0<!-- /claim -->, assuming every form is owned, at level 30 and the default weights, lineup 1 scores <!-- claim:example-score -->8.43<!-- /claim -->:
 <!-- claim:example-lineup -->
 | Row | Slot | Cat | unit/form | Roles |
 |---|---|---|---|---|

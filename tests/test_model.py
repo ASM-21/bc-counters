@@ -102,6 +102,20 @@ def scored_pool(bundle):
     return [k for k, u in sorted(bundle.units.items()) if u["scored"]]
 
 
+def test_summon_only_forms_are_not_score_references(real):
+    """Stage 3 audit: a summon-only form (stored cost 0, recharge 0) must not set the
+    references, or the economy term is near zero for every cat a player can deploy."""
+    assert any(not u["deployable"] and u["scored"] for u in real.units.values())
+    deployable = service.Bundle(real.header, real.stages, real.enemies,
+                                {k: u for k, u in real.units.items() if u["deployable"]})
+    for stage in ("RS-000-00", "EX-029-01"):
+        a, b = rank(real, stage=stage), rank(deployable, stage=stage)
+        assert a["lineups"] == b["lineups"]
+    shuffled = dict(W, economy=2.0)
+    cheap = rank(real, stage="RS-000-00", w=shuffled, settings=dict(SETTINGS, wallet_level=1))
+    assert first_ids(cheap) != first_ids(rank(real, stage="RS-000-00"))
+
+
 @pytest.mark.parametrize("seed", range(40))
 def test_adding_an_owned_unit_never_lowers_the_best_score(real, seed):
     rng = random.Random(seed)  # noqa: S311 (test data)
