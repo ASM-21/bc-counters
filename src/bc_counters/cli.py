@@ -70,10 +70,16 @@ def print_result(r: dict) -> None:
     if not r["ranked"]:
         print("No ranking for this stage (see the warning above).")
     for lineup in r["lineups"]:
-        print(f"\nLineup {lineup['rank']} (score {lineup['score']:.3f})")
+        close = (", close call: the next lineup is within the margin"
+                 if lineup["close_call"] else "")
+        print(f"\nLineup {lineup['rank']} (score {lineup['score']:.3f}{close})")
         for s in lineup["slots"]:
             print(f"  row {s['row']} slot {s['position']}: unit {s['unit_id']} form "
                   f"{s['form']} {s['unit_name'] or ''} [{', '.join(s['roles'])}]".rstrip())
+            if s["close_call"] and s["runner_up"]:
+                ru = s["runner_up"]
+                print(f"      Close call: {ru['unit_name'] or '(no name)'} (unit "
+                      f"{ru['unit_id']} form {ru['form']}) was almost as good for this slot.")
             for reason in s["reasons"]:
                 print(f"      {reason['text']}")
         cov = [f"{c['trait']} {c['share_pct']:.0f}%: "

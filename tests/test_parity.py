@@ -85,3 +85,7 @@ def test_python_and_javascript_rankings_are_identical(tmp_path):
         assert got == expected, f"{case['region']} {case['stage_id']}"
         ranked += bool(expected["lineups"])
     assert ranked >= 50  # most cases exercise a real ranking
+    blocked = sum(any(w["code"] == "unmodeled_trait_majority" for w in r["warnings"])
+                  for r in js)
+    close = sum(s["close_call"] for r in js for lu in r["lineups"] for s in lu["slots"])
+    assert blocked >= 3 and close >= 10  # the post-audit rules (A-5, A-6) are exercised

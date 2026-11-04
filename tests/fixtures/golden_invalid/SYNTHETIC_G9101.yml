@@ -1,5 +1,5 @@
 # SYNTHETIC: an invalid case file (id differs from the file name).
-schema_version: "0.2.0"
+schema_version: "0.3.0"
 id: G9999
 fact: lineup_slots
 kind: in-game

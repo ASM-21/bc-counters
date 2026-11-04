@@ -53,6 +53,8 @@ The README counts these rows.
 | Treasures at maximum, no fruit | modeled | modeled | bc-calc's default (D-30) |
 | Threat weights (hit points times count, boss weight) | modeled | modeled | D-28; uses the unrounded product, not a game number |
 | Level tiers 1 to 50 | modeled | modeled | D-30 |
+| No ranking at 50% or more unmodeled-trait threat | modeled | modeled | Andrew's decision of 2026-11-04 (A-5), D-51 |
+| Close-call margin (near-ties) | modeled | modeled | config/weights.yml `close_call_pct` (A-6), D-53 |
 <!-- /status-table -->
 
 ## Unverified items
@@ -71,5 +73,5 @@ None ships. Two open guesses are handled by leaving things out, not by using the
 
 The full list is in docs/LIMITATIONS.md. The largest:
 - In the own-everything example in the README, <!-- claim:example-not-scored -->806<!-- /claim --> forms are not scored because bc-calc refuses an ability they have; strong cats with waves, surges or killer abilities are therefore never suggested, only listed.
-- Stages with aliens, starred enemies, time limits, several crowns or cost rules get a warning instead of a ranking.
+- Stages with aliens, starred enemies, time limits, several crowns or cost rules, or with half or more of the threat in witch, eva, colossus, behemoth or sage enemies, get a warning instead of a ranking.
 - The data is bc-dataset's frozen copy of the game: en, kr and tw 14.7.0 and jp 15.0.0, about a year behind.

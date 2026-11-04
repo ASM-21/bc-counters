@@ -2,7 +2,7 @@
 # schemas/weights.schema.json. docs/WEIGHTS.md explains each one and how
 # changing it moves results. None of these is a game fact: they are the
 # model's choices (basis modeled), shown as sliders in the site.
-schema_version: "0.2.0"
+schema_version: "0.3.0"
 weights:
   - id: boss_weight
     value: 2.0
@@ -12,6 +12,14 @@ weights:
     unit: null
     description: Multiplies the threat weight of an enemy that appears as a boss.
     effect: Raising it makes the stage's bosses count for more in shares and coverage.
+  - id: close_call_pct
+    value: 2.0
+    min: 0.0
+    max: 20.0
+    step: 0.5
+    unit: pct
+    description: A lineup whose value, or a slot whose pick gain, is within this percent of the next lineup or the best other cat for that slot is marked a close call (a near-tie). Labels only; it does not change the ranking.
+    effect: Raising it marks more close calls; 0 marks only exact ties.
   - id: coverage
     value: 1.0
     min: 0.0
@@ -50,7 +58,7 @@ weights:
     max: 3.0
     step: 0.1
     unit: null
-    description: Weight of damage per attack against the stage's enemies, relative to the best scored form in the data.
+    description: Weight of damage per attack against the stage's enemies, relative to the best scored form a lineup can hold (summon-only forms excluded).
     effect: Raising it favors hard hitters.
   - id: range
     value: 0.5
@@ -74,7 +82,7 @@ weights:
     max: 2.0
     step: 0.1
     unit: null
-    description: Weight of hit points per unit of stored cost, relative to the best scored form in the data.
+    description: Weight of hit points per unit of stored cost, relative to the best scored form a lineup can hold (summon-only forms excluded).
     effect: Raising it favors sturdy, cheap meat shields.
   - id: unlimited_spawn_count
     value: 10

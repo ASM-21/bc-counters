@@ -16,7 +16,7 @@
     "name": "bc-dataset-en-14.7.0.zip",
     "sha256": "920a0dab98fea11d43b954d549cd0e347a9fae9d3792dc646c6afd617607f094"
   },
-  "schema_version": "0.2.0",
+  "schema_version": "0.3.0",
   "selection": {
     "rule": "stages and stage_spawns: the listed stages with every spawn line; enemies and enemy_stats: every enemy those stages spawn or use as the base; units, unit_forms, unit_form_stats and unit_form_abilities: the listed units with every form; names: names of the kept stages, enemies and unit forms; enemy_abilities: the kept enemies; stage_maps: the kept stages' maps; stage_restrictions: the kept stages; unit_groups and unit_group_members: the groups those restrictions name, with every member (members may name units outside the fixture); _versions, _columns and stage_families: whole. Every line is copied byte for byte.",
     "stage_ids": [

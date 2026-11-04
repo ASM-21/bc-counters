@@ -26,6 +26,7 @@ from bc_counters.contract import (
     RELEASE_LABEL,
     SCHEMA_VERSION,
     TRAITS,
+    UNMODELED_BLOCK_PCT,
     UNMODELED_TRAITS,
     WARNING_MESSAGES,
 )
@@ -40,6 +41,9 @@ GLOBAL_NOT_MODELED = (
     "Treasures: assumed at maximum for attack and health, with no fruit treasures.",
     "The cost a unit has in battle: only the stored cost is known.",
     "Money, the wallet and worker cat levels: the wallet setting is a heuristic.",
+    "When enemies appear: threat shares count an enemy the same whether it spawns at the "
+    "start or only after many minutes (Andrew's decision of 2026-11-04 keeps this until the "
+    "benchmark can test a time weighting).",
     "Summoning: units that only appear when another cat summons them are left out of "
     "lineups (BCU's rule, checked against battlecatsinfo). The own-everything mode also "
     "leaves out forms with no name in this region, which may not be available there.",
@@ -118,6 +122,22 @@ def threat_shares(stage: dict[str, Any], enemies: dict[int, dict[str, Any]],
     if total <= 0:
         return [1 / len(raw) for _ in raw]
     return [w / total for w in raw]
+
+
+def unmodeled_share(stage: dict[str, Any], enemies: dict[int, dict[str, Any]],
+                    shares: list[float]) -> float:
+    """Share of the threat from enemies with a trait whose counters are not scored."""
+    share = 0.0
+    for s, sh in zip(stage["spawns"], shares, strict=True):
+        if any(t in UNMODELED_TRAITS for t in enemies[s["enemy_id"]]["traits"]):
+            share = share + sh
+    return share
+
+
+def blocked_by_unmodeled(stage: dict[str, Any], enemies: dict[int, dict[str, Any]],
+                         shares: list[float]) -> bool:
+    """Andrew's rule of 2026-11-04 (A-5): block at UNMODELED_BLOCK_PCT percent or more."""
+    return unmodeled_share(stage, enemies, shares) * 100 >= UNMODELED_BLOCK_PCT
 
 
 def trait_groups(stage: dict[str, Any], enemies: dict[int, dict[str, Any]],
@@ -269,11 +289,14 @@ def lineup_value(picks: list[dict[str, Any]], groups: list[dict[str, Any]],
     return total
 
 
-def greedy(cands, groups, weights, size, banned):
+def greedy(cands, groups, weights, size, banned, meta=None):
+    """Pick forms by marginal gain. meta, if given, receives per pick (gain, runner-up,
+    runner-up gain): the best other eligible form at that step, or None."""
     picks: list[dict[str, Any]] = []
     while len(picks) < size:
         units = {c["unit"]["unit_id"] for c in picks}
         best, best_gain = None, None
+        runner, runner_gain = None, None
         for c in cands:
             if c["unit"]["unit_id"] in banned or c["unit"]["unit_id"] in units:
                 continue
@@ -286,11 +309,23 @@ def greedy(cands, groups, weights, size, banned):
                         not any(g["trait"] in p["covers"] for p in picks):
                     gain = gain + weights["coverage"] * g["share"]
             if best_gain is None or gain > best_gain:
+                runner, runner_gain = best, best_gain
                 best, best_gain = c, gain
+            elif runner_gain is None or gain > runner_gain:
+                runner, runner_gain = c, gain
         if best is None:
             break
         picks.append(best)
+        if meta is not None:
+            meta.append((best_gain, runner, runner_gain))
     return picks
+
+
+def close_call(higher: float, lower: float | None, weights: dict[str, float]) -> bool:
+    """A near-tie: lower is within close_call_pct percent of higher (A-6, modeled)."""
+    if lower is None:
+        return False
+    return higher - lower <= weights["close_call_pct"] / 100 * higher
 
 
 def _reasons(c, stage, enemies, shares, groups):
@@ -395,35 +430,49 @@ def rank(stage: dict[str, Any], enemies: dict[int, dict[str, Any]],
     """The lineup result for one stage (schemas/lineup_result.schema.json)."""
     codes = list(stage["warnings"])
     shares = threat_shares(stage, enemies, weights)
+    ranked = stage["rankable"]
+    if ranked and blocked_by_unmodeled(stage, enemies, shares):
+        codes.append("unmodeled_trait_majority")
+        ranked = False
     cands, groups, not_scored, excluded, missing = _candidates(
         stage, enemies, shares, units, owned, settings, weights, codes)
     first_row = bool(stage["restrictions"] and stage["restrictions"]["first_row_only"])
     size = LINEUP_SLOTS_PER_ROW.value if first_row else \
         LINEUP_ROWS.value * LINEUP_SLOTS_PER_ROW.value
-    ranked = stage["rankable"]
     lineups: list[dict[str, Any]] = []
     if ranked:
-        first = greedy(cands, groups, weights, size, set())
+        first_meta: list = []
+        first = greedy(cands, groups, weights, size, set(), first_meta)
         found = [first] if first else []
+        metas = [first_meta] if first else []
         for p in first:
             if len(found) >= 3:
                 break
-            alt = greedy(cands, groups, weights, size, {p["unit"]["unit_id"]})
+            alt_meta: list = []
+            alt = greedy(cands, groups, weights, size, {p["unit"]["unit_id"]}, alt_meta)
             keys = {(c["unit"]["unit_id"], c["unit"]["form"]) for c in alt}
             if alt and all(keys != {(c["unit"]["unit_id"], c["unit"]["form"]) for c in f}
                            for f in found):
                 found.append(alt)
+                metas.append(alt_meta)
         values = [lineup_value(f, groups, weights) for f in found]
         order = sorted(range(len(found)), key=lambda i: (-values[i], i))[:3]
         for rank_no, i in enumerate(order, start=1):
             picks = found[i]
+            nxt = values[order[rank_no]] if rank_no < len(order) else None
             lineups.append({
                 "rank": rank_no, "score": values[i],
+                "close_call": close_call(values[i], nxt, weights),
                 "slots": [{"row": 1 + n // LINEUP_SLOTS_PER_ROW.value,
                            "position": 1 + n % LINEUP_SLOTS_PER_ROW.value,
                            "unit_id": c["unit"]["unit_id"], "form": c["unit"]["form"],
                            "unit_name": c["unit"]["unit_name"], "level_tier": c["tier_name"],
                            "roles": c["roles"],
+                           "close_call": close_call(metas[i][n][0], metas[i][n][2], weights),
+                           "runner_up": None if metas[i][n][1] is None else {
+                               "unit_id": metas[i][n][1]["unit"]["unit_id"],
+                               "form": metas[i][n][1]["unit"]["form"],
+                               "unit_name": metas[i][n][1]["unit"]["unit_name"]},
                            "reasons": _reasons(c, stage, enemies, shares, groups)}
                           for n, c in enumerate(picks)],
                 "coverage": [{"trait": g["trait"], "share_pct": g["share"] * 100,

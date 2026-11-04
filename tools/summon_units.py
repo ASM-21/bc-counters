@@ -35,6 +35,8 @@ from pathlib import Path
 
 import yaml
 
+from bc_counters.contract import SCHEMA_VERSION
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "config" / "summon_units.yml"
 SUMMON_TEXT = "可由貓咪召喚出"
@@ -107,7 +109,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"summon_units: readings disagree on unit(s) {contradict}", file=sys.stderr)
         return 1
     doc = yaml.safe_load(OUT.read_text(encoding="utf-8")) if OUT.is_file() else None
-    doc = doc or {"schema_version": "0.2.0", "regions": {}}
+    doc = doc or {"schema_version": SCHEMA_VERSION, "regions": {}}
     version = args.folder.rstrip("enjpkrtw")
     doc["regions"][args.region] = {
         "game_version": version,

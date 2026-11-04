@@ -28,6 +28,7 @@ from bc_counters.contract import (
     RELEASE_LABEL,
     SCHEMA_VERSION,
     TRAITS,
+    UNMODELED_BLOCK_PCT,
     UNMODELED_TRAITS,
     WARNING_MESSAGES,
 )
@@ -104,14 +105,26 @@ def region_files(data: StageData, calc: Dataset) -> dict[str, Any]:
         files[f"{region}/stages/{fam}.json"] = dict(head, stage_family=fam,
                                                     label_en=label[0], label_ja=label[1],
                                                     labels=THREAT_LABELS, profiles=items)
+    # rankable in the index also applies the unmodeled-trait rule (A-5) at the default
+    # weights; the site and CLI apply it again at the weights in use.
+    from bc_counters import model, weights
+
+    defaults, _, _ = weights.load()
+    enemy_rows = profiles.enemy_table(data)
+    enemies = {e["enemy_id"]: e for e in enemy_rows}
+
+    def ranked_by_default(p: dict[str, Any]) -> bool:
+        return p["rankable"] and not model.blocked_by_unmodeled(
+            p, enemies, model.threat_shares(p, enemies, defaults))
+
     files[f"{region}/stage_index.json"] = dict(head, families=[
         {"stage_family": fam, "label_en": data.families.get(fam, (None, None))[0],
          "label_ja": data.families.get(fam, (None, None))[1],
          "linked": any(p["link"] for p in items), "stage_count": len(items)}
         for fam, items in sorted(families.items())], stages=[
         {"stage_id": p["stage_id"], "stage_name": p["stage_name"],
-         "stage_family": p["stage_family"], "rankable": p["rankable"]} for p in threats])
-    files[f"{region}/enemies.json"] = dict(head, enemies=profiles.enemy_table(data))
+         "stage_family": p["stage_family"], "rankable": ranked_by_default(p)} for p in threats])
+    files[f"{region}/enemies.json"] = dict(head, enemies=enemy_rows)
     units, seen = profiles.unit_profiles(data, calc)
     files[f"{region}/units.json"] = dict(
         head, level_tiers=[{"tier_id": profiles.tier_id(level), "level": level}
@@ -131,7 +144,8 @@ def messages() -> dict[str, Any]:
             "global_not_modeled": list(GLOBAL_NOT_MODELED),
             "frames_per_second": FRAMES_PER_SECOND, "lineup_rows": LINEUP_ROWS.value,
             "lineup_slots_per_row": LINEUP_SLOTS_PER_ROW.value, "traits": list(TRAITS),
-            "unmodeled_traits": list(UNMODELED_TRAITS)}
+            "unmodeled_traits": list(UNMODELED_TRAITS),
+            "unmodeled_block_pct": UNMODELED_BLOCK_PCT}
 
 
 def build(paths: list[Any], dumps: Callable[[Any], str],

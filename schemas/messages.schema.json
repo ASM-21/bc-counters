@@ -20,6 +20,7 @@
           "cost_restriction",
           "restrictions_crowns_unchecked",
           "unmodeled_trait",
+          "unmodeled_trait_majority",
           "unnamed_enemy",
           "enemy_base_stand_in",
           "cat_deaths_trigger",
@@ -86,10 +87,10 @@
       "x-unit": null
     },
     "schema_version": {
-      "default": "0.2.0",
+      "default": "0.3.0",
       "description": "Version of this file's schema, SemVer. The schema's default is the current version.",
       "examples": [
-        "0.2.0"
+        "0.3.0"
       ],
       "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
       "type": "string",
@@ -132,6 +133,16 @@
       },
       "type": "array",
       "x-unit": null
+    },
+    "unmodeled_block_pct": {
+      "description": "No ranking when this percent or more of the threat is enemies with an unmodeled trait (Andrew, 2026-11-04; modeled).",
+      "examples": [
+        50
+      ],
+      "maximum": 100,
+      "minimum": 0,
+      "type": "integer",
+      "x-unit": "pct"
     },
     "unmodeled_traits": {
       "description": "Traits whose counters are not modeled.",
@@ -182,6 +193,7 @@
           "cost_restriction",
           "restrictions_crowns_unchecked",
           "unmodeled_trait",
+          "unmodeled_trait_majority",
           "unnamed_enemy",
           "enemy_base_stand_in",
           "cat_deaths_trigger",
@@ -205,7 +217,8 @@
     "lineup_rows",
     "lineup_slots_per_row",
     "traits",
-    "unmodeled_traits"
+    "unmodeled_traits",
+    "unmodeled_block_pct"
   ],
   "title": "Model messages and constants",
   "type": "object"

@@ -5,14 +5,15 @@ Every constant of the ranking model, from config/weights.yml. Each is a slider o
 | Constant | Default | Slider range | Unit | What it does | Raising it |
 |---|---|---|---|---|---|
 | `boss_weight` | 2.0 | 1.0 to 5.0 (step 0.5) | none | Multiplies the threat weight of an enemy that appears as a boss. | Raising it makes the stage's bosses count for more in shares and coverage. |
+| `close_call_pct` | 2.0 | 0.0 to 20.0 (step 0.5) | pct | A lineup whose value, or a slot whose pick gain, is within this percent of the next lineup or the best other cat for that slot is marked a close call (a near-tie). Labels only; it does not change the ranking. | Raising it marks more close calls; 0 marks only exact ties. |
 | `coverage` | 1.0 | 0.0 to 3.0 (step 0.1) | none | Bonus for each trait group a lineup covers, times that group's share of the threat. | Raising it favors lineups that answer every enemy trait over raw strength. |
 | `crowd_control` | 0.5 | 0.0 to 2.0 (step 0.1) | none | Weight of the share of the threat a cat can freeze, slow or knock back (enemies immune to it do not count). | Raising it favors crowd-control cats. |
 | `economy` | 0.5 | 0.0 to 2.0 (step 0.1) | none | Weight of low stored cost and short recharge, scaled down as the wallet level rises. | Raising it favors cheap, fast-recharging cats. |
 | `max_same_role` | 4 | 1 to 10 (step 1) | slots | Most slots one lineup may give to cats with the same main role (the diversity rule). | Lowering it forces more varied lineups. |
-| `offense` | 1.0 | 0.0 to 3.0 (step 0.1) | none | Weight of damage per attack against the stage's enemies, relative to the best scored form in the data. | Raising it favors hard hitters. |
+| `offense` | 1.0 | 0.0 to 3.0 (step 0.1) | none | Weight of damage per attack against the stage's enemies, relative to the best scored form a lineup can hold (summon-only forms excluded). | Raising it favors hard hitters. |
 | `range` | 0.5 | 0.0 to 2.0 (step 0.1) | none | Weight of the share of the threat whose standing range is shorter than the cat's. | Raising it favors long-range cats. |
 | `role_threshold` | 0.5 | 0.1 to 1.0 (step 0.05) | none | A cat gets a role label when its value for that part of the score is at least this (0 to 1). | Changes only the role labels and the main role used by the diversity rule. |
-| `survivability` | 0.5 | 0.0 to 2.0 (step 0.1) | none | Weight of hit points per unit of stored cost, relative to the best scored form in the data. | Raising it favors sturdy, cheap meat shields. |
+| `survivability` | 0.5 | 0.0 to 2.0 (step 0.1) | none | Weight of hit points per unit of stored cost, relative to the best scored form a lineup can hold (summon-only forms excluded). | Raising it favors sturdy, cheap meat shields. |
 | `unlimited_spawn_count` | 10 | 1 to 50 (step 1) | spawns | How many spawns a spawn line with no limit counts as when weighing the threat. | Raising it makes endlessly spawning enemies count for more. |
 | `weak_share_pct` | 20 | 0 to 100 (step 5) | pct | A trait group with at least this share of the threat that no cat covers is listed as a weak point. | Lowering it lists more weak points. |
 <!-- /claim -->

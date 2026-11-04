@@ -166,12 +166,16 @@ function renderResult(r) {
   if (r.ranked && !r.lineups.length) box.append(el("p", { text: "None of your cats can be used here." }));
   for (const lineup of r.lineups) {
     const card = el("article", { class: "lineup" });
-    card.append(el("h4", { text: `Lineup ${lineup.rank} (score ${lineup.score.toFixed(3)})` }));
+    card.append(el("h4", { text: `Lineup ${lineup.rank} (score ${lineup.score.toFixed(3)})${lineup.close_call ? ": close call, the next lineup scores almost the same" : ""}` }));
     const ol = el("ol");
     for (const s of lineup.slots) {
       const d = el("details");
-      d.append(el("summary", { text: `Row ${s.row}, slot ${s.position}: ${s.unit_name || "(no name)"} (unit ${s.unit_id}, form ${s.form})${s.roles.length ? `: ${s.roles.join(", ")}` : ""}` }));
-      d.append(listOf(s.reasons.map((x) => x.text)));
+      d.append(el("summary", { text: `Row ${s.row}, slot ${s.position}: ${s.unit_name || "(no name)"} (unit ${s.unit_id}, form ${s.form})${s.roles.length ? `: ${s.roles.join(", ")}` : ""}${s.close_call ? " (close call)" : ""}` }));
+      const reasonTexts = s.reasons.map((x) => x.text);
+      if (s.close_call && s.runner_up) {
+        reasonTexts.unshift(`Close call: ${s.runner_up.unit_name || "(no name)"} (unit ${s.runner_up.unit_id}, form ${s.runner_up.form}) was almost as good for this slot.`);
+      }
+      d.append(listOf(reasonTexts));
       ol.append(el("li", {}, d));
     }
     card.append(ol);

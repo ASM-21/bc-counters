@@ -330,3 +330,69 @@ def test_cli_refuses_owned_for_another_region(tmp_path):
     from bc_counters.cli import main
     assert main(["stage", "RS-000-00", "--owned", str(path), "--dataset", str(FIXTURE)]) == 3
     assert owned.load(path).region == "jp"
+
+
+# Post-audit decisions of 2026-11-04 (Andrew): A-5 and A-6 ------------------------------
+
+def test_unmodeled_trait_majority_blocks_the_ranking(tmp_path):
+    forms = [{"unit_id": 0, "form": 0}]
+    witch = release(tmp_path, [{"enemy_id": 0, "traits": ["witch"], "hp": 1000},
+                               {"enemy_id": 1, "traits": ["red"], "hp": 1000}], forms, name="a")
+    r = rank(witch)  # 50% witch: blocked (the rule is "50% or more")
+    assert not r["ranked"] and r["lineups"] == []
+    w = [x for x in r["warnings"] if x["code"] == "unmodeled_trait_majority"][0]
+    assert w["blocks_ranking"]
+    minority = release(tmp_path, [{"enemy_id": 0, "traits": ["witch"], "hp": 999},
+                                  {"enemy_id": 1, "traits": ["red"], "hp": 1001}], forms,
+                       name="b")
+    r = rank(minority)
+    assert r["ranked"] and r["lineups"]
+    assert any(x["code"] == "unmodeled_trait" and not x["blocks_ranking"]
+               for x in r["warnings"])
+
+
+def test_unmodeled_majority_follows_the_threat_weights(tmp_path):
+    forms = [{"unit_id": 0, "form": 0}]
+    spawns = [{"stage_id": STAGE, "enemy_id": 0, "spawn_count": 1, "boss_code": 1},
+              {"stage_id": STAGE, "enemy_id": 1, "spawn_count": 2}]
+    b = release(tmp_path, [{"enemy_id": 0, "traits": ["eva"], "hp": 1000},
+                           {"enemy_id": 1, "traits": ["red"], "hp": 1000}], forms,
+                spawns=spawns)
+    assert not rank(b)["ranked"]  # boss weight 2: eva is 2 of 4
+    assert rank(b, w=dict(W, boss_weight=1.0))["ranked"]  # eva is 1 of 3
+
+
+def test_real_witch_stage_is_blocked(real):
+    r = rank(real, None, "RC-081-01")
+    assert not r["ranked"]
+    assert any(w["code"] == "unmodeled_trait_majority" for w in r["warnings"])
+
+
+def test_close_calls_mark_near_ties(tmp_path):
+    forms = [{"unit_id": u, "form": 0, "hp": hp} for u, hp in ((0, 1000), (1, 995), (2, 500))]
+    b = release(tmp_path, [{"enemy_id": 0, "traits": []}], forms)
+    slots = rank(b, w=dict(W, close_call_pct=5.0))["lineups"][0]["slots"]
+    assert slots[0]["unit_id"] == 0 and slots[0]["close_call"]
+    assert slots[0]["runner_up"]["unit_id"] == 1
+    assert slots[-1]["runner_up"] is None and not slots[-1]["close_call"]
+    exact = rank(b, w=dict(W, close_call_pct=0.0))["lineups"][0]["slots"]
+    assert not exact[0]["close_call"]
+
+
+def test_close_call_margin_changes_labels_only(real):
+    for stage in ("EX-029-01", "RS-000-00"):
+        a = rank(real, None, stage, w=dict(W, close_call_pct=0.0))
+        b = rank(real, None, stage, w=dict(W, close_call_pct=20.0))
+        ids = [[(s["unit_id"], s["form"]) for s in lu["slots"]] for lu in a["lineups"]]
+        assert ids == [[(s["unit_id"], s["form"]) for s in lu["slots"]] for lu in b["lineups"]]
+        assert [lu["score"] for lu in a["lineups"]] == [lu["score"] for lu in b["lineups"]]
+        flagged = sum(s["close_call"] for lu in b["lineups"] for s in lu["slots"])
+        assert flagged >= sum(s["close_call"] for lu in a["lineups"] for s in lu["slots"])
+    last = rank(real, None, "EX-029-01")["lineups"][-1]
+    assert last["close_call"] is False
+
+
+def test_every_result_carries_the_timing_caveat(real):
+    for stage in ("RS-000-00", "RR-000-00"):
+        assert any(line.startswith("When enemies appear") for line in
+                   rank(real, None, stage)["not_modeled"])

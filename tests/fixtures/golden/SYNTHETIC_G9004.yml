@@ -1,5 +1,5 @@
 # SYNTHETIC: tests the golden runner only. Not a real observation.
-schema_version: "0.2.0"
+schema_version: "0.3.0"
 id: G9004
 fact: lineup_rows
 kind: in-game

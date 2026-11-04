@@ -4,7 +4,8 @@
     "cost_restriction",
     "multi_crown",
     "starred_enemy",
-    "timed_stage"
+    "timed_stage",
+    "unmodeled_trait_majority"
   ],
   "disclaimer": "Suggestions, not guarantees. This does not simulate the battle.",
   "frames_per_second": 30,
@@ -16,12 +17,13 @@
     "Treasures: assumed at maximum for attack and health, with no fruit treasures.",
     "The cost a unit has in battle: only the stored cost is known.",
     "Money, the wallet and worker cat levels: the wallet setting is a heuristic.",
+    "When enemies appear: threat shares count an enemy the same whether it spawns at the start or only after many minutes (Andrew's decision of 2026-11-04 keeps this until the benchmark can test a time weighting).",
     "Summoning: units that only appear when another cat summons them are left out of lineups (BCU's rule, checked against battlecatsinfo). The own-everything mode also leaves out forms with no name in this region, which may not be available there."
   ],
   "lineup_rows": 2,
   "lineup_slots_per_row": 5,
   "release_label": "beta",
-  "schema_version": "0.2.0",
+  "schema_version": "0.3.0",
   "tool_version": "0.1.0",
   "traits": [
     "red",
@@ -40,6 +42,7 @@
     "behemoth",
     "sage"
   ],
+  "unmodeled_block_pct": 50,
   "unmodeled_traits": [
     "witch",
     "eva",
@@ -59,6 +62,7 @@
     "summon_only_listed": "A form in your list is a unit another cat summons in battle; it is not deployed from the lineup, so it is left out.",
     "timed_stage": "This stage has a time limit; its triggers count damage, not percent. It is not ranked.",
     "unmodeled_trait": "An enemy has a trait (witch, eva, colossus, behemoth or sage) whose killer and slayer abilities are not modeled.",
+    "unmodeled_trait_majority": "Half or more of this stage's threat is witch, eva, colossus, behemoth or sage enemies, whose counters are not scored, so this stage is not ranked.",
     "unnamed_enemy": "An enemy has no name in this region's name file."
   }
 }

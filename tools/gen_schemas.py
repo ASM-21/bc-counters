@@ -33,7 +33,7 @@ ID_BASE = "https://github.com/ASM-21/bc-counters/schemas/"
 
 # Current version of every schema written here. 0.x while the tool is in beta:
 # fields may still change before 1.0.0 (docs/DECISIONS.md D-13).
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 
 REGIONS = ["en", "jp", "kr", "tw"]
 # The fifteen trait flags bc-dataset publishes in its enemies table
@@ -291,7 +291,9 @@ def stage_profile_def() -> dict[str, Any]:
                                pattern="^[A-Z]+$"),
          "stage_name": field(["string", "null"], "Display name, or null when the region has "
                              "none.", ["Rich Cat (Easy)", None]),
-         "rankable": field("boolean", "False when a blocking warning applies.", [True]),
+         "rankable": field("boolean", "False when a blocking feature of the stage data "
+                           "applies. The unmodeled-trait rule (A-5) depends on the weights and "
+                           "is applied when ranking.", [True]),
          "warnings": array("Warning codes (messages in src/bc_counters/contract.py).",
                            [["restrictions_crowns_unchecked"]],
                            {"enum": list(WARNING_CODES), "type": "string"}),
@@ -352,8 +354,9 @@ def stage_index() -> dict[str, Any]:
                  "stage_name": field(["string", "null"], "Display name, or null.",
                                      ["Rich Cat (Easy)"]),
                  "stage_family": field("string", "Family code.", ["RS"], pattern="^[A-Z]+$"),
-                 "rankable": field("boolean", "False when a warning replaces the ranking.",
-                                   [True])})
+                 "rankable": field("boolean", "False when a warning replaces the ranking at "
+                                   "the default weights (the stage's blocking features, or "
+                                   "half or more of the threat in unmodeled traits).", [True])})
     props = header_props()
     props["families"] = array("Families, sorted by code.", [[]], fam)
     props["stages"] = array("Stages, sorted by stage_id.", [[]], stage)
@@ -504,6 +507,15 @@ def lineup_result() -> dict[str, Any]:
                                [["damage"]], {"enum": ["damage", "frontline", "long range",
                                                        "economy", "crowd control",
                                                        "anti-trait"], "type": "string"}),
+                "close_call": field("boolean", "True when the best other owned form for "
+                                    "this slot came within close_call_pct percent of this "
+                                    "one's pick gain (a near-tie, A-6). basis: modeled.",
+                                    [False]),
+                "runner_up": obj("The best other form for this slot at that pick, or null "
+                                 "when there was none.", [None],
+                                 dict(unit_ref_props(), unit_name=field(
+                                     ["string", "null"], "Display name, or null.", [None])),
+                                 nullable=True),
                 "reasons": array("Why this form is here.", [[]], reason)}))
     coverage = obj(
         "How one trait group is covered.", [{"trait": "red", "share_pct": 50.0}],
@@ -526,6 +538,9 @@ def lineup_result() -> dict[str, Any]:
         {"rank": field("integer", "Rank, 1 is best.", [1], minimum=1, maximum=3),
          "score": field("number", "Lineup value (docs/HOW_IT_WORKS.md). basis: modeled.",
                         [2.5]),
+         "close_call": field("boolean", "True when the next-ranked lineup's value is within "
+                             "close_call_pct percent of this one (a near-tie, A-6). Always "
+                             "false for the last lineup. basis: modeled.", [False]),
          "slots": array("The slots.", [[]], slot, maxItems=10),
          "coverage": array("Coverage of the stage's trait groups.", [[]], coverage),
          "weak_points": array("Weak points, in plain words.", [[]], {"type": "string"}),
@@ -796,7 +811,11 @@ def messages_schema() -> dict[str, Any]:
          "traits": array("Trait names in model order.", [["red"]],
                          {"enum": TRAITS, "type": "string"}),
          "unmodeled_traits": array("Traits whose counters are not modeled.", [["witch"]],
-                                   {"enum": TRAITS, "type": "string"})})
+                                   {"enum": TRAITS, "type": "string"}),
+         "unmodeled_block_pct": field("integer", "No ranking when this percent or more of the "
+                                      "threat is enemies with an unmodeled trait (Andrew, "
+                                      "2026-11-04; modeled).", [50], "pct", minimum=0,
+                                      maximum=100)})
 
 
 def summon_units_schema() -> dict[str, Any]:

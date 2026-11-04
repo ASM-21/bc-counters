@@ -75,7 +75,8 @@ def region_table() -> str:
             "|---|---|---|---|---|---|"]
     for region in ("en", "jp", "kr", "tw"):
         b = bundle(region)
-        stages = list(b.stages.values())
+        index = json.loads((DATA / region / "stage_index.json").read_text(encoding="utf-8"))
+        stages = index["stages"]
         rows.append(f"| {region} | {b.header['game_version']} | {len(stages)} | "
                     f"{sum(s['rankable'] for s in stages)} | {len(b.units)} | "
                     f"{sum(u['scored'] for u in b.units.values())} |")
@@ -158,7 +159,31 @@ def summon_count() -> str:
     return str(len(doc["regions"]["en"]["unit_ids"]))
 
 
+def blocked_unmodeled(region: str = "en") -> str:
+    """Stages the A-5 rule blocks at the default weights (otherwise rankable)."""
+    b = bundle(region)
+    index = json.loads((DATA / region / "stage_index.json").read_text(encoding="utf-8"))
+    ranked = {s["stage_id"] for s in index["stages"] if s["rankable"]}
+    return str(sum(1 for sid, s in b.stages.items() if s["rankable"] and sid not in ranked))
+
+
+def close_call_share() -> str:
+    """Percent of slots marked close calls in the README example."""
+    slots = [s for lu in result()["lineups"] for s in lu["slots"]]
+    return model.fmt_int(100 * sum(s["close_call"] for s in slots) / len(slots))
+
+
+def close_call_lineups() -> str:
+    lineups = result()["lineups"]
+    return str(sum(lu["close_call"] for lu in lineups))
+
+
 CLAIMS = {
+    "blocked-unmodeled-en": blocked_unmodeled,
+    "example-close-call-slot-pct": close_call_share,
+    "example-close-call-lineups": close_call_lineups,
+    "close-call-default": lambda: str(weights.load()[0]["close_call_pct"]),
+    "unmodeled-block-pct": lambda: str(model.UNMODELED_BLOCK_PCT),
     "example-stage": lambda: f"{result()['stage_name']} ({STAGE})",
     "example-data": lambda: f"{result()['region']} {result()['game_version']}",
     "example-lineup": lineup_table,

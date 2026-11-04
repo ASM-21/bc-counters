@@ -16,9 +16,9 @@ import yaml
 from bc_counters.errors import InputError, explain
 
 REPO_FILE = Path(__file__).resolve().parents[2] / "config" / "weights.yml"
-REQUIRED = ("boss_weight", "coverage", "crowd_control", "economy", "max_same_role", "offense",
-            "range", "role_threshold", "survivability", "unlimited_spawn_count",
-            "weak_share_pct")
+REQUIRED = ("boss_weight", "close_call_pct", "coverage", "crowd_control", "economy",
+            "max_same_role", "offense", "range", "role_threshold", "survivability",
+            "unlimited_spawn_count", "weak_share_pct")
 
 
 def default_text() -> str:

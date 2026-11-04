@@ -1,5 +1,5 @@
 {
-  "schema_version": "0.2.0",
+  "schema_version": "0.3.0",
   "weights": [
     {
       "description": "Multiplies the threat weight of an enemy that appears as a boss.",
@@ -9,6 +9,16 @@
       "min": 1.0,
       "step": 0.5,
       "unit": null,
+      "value": 2.0
+    },
+    {
+      "description": "A lineup whose value, or a slot whose pick gain, is within this percent of the next lineup or the best other cat for that slot is marked a close call (a near-tie). Labels only; it does not change the ranking.",
+      "effect": "Raising it marks more close calls; 0 marks only exact ties.",
+      "id": "close_call_pct",
+      "max": 20.0,
+      "min": 0.0,
+      "step": 0.5,
+      "unit": "pct",
       "value": 2.0
     },
     {
@@ -52,7 +62,7 @@
       "value": 4
     },
     {
-      "description": "Weight of damage per attack against the stage's enemies, relative to the best scored form in the data.",
+      "description": "Weight of damage per attack against the stage's enemies, relative to the best scored form a lineup can hold (summon-only forms excluded).",
       "effect": "Raising it favors hard hitters.",
       "id": "offense",
       "max": 3.0,
@@ -82,7 +92,7 @@
       "value": 0.5
     },
     {
-      "description": "Weight of hit points per unit of stored cost, relative to the best scored form in the data.",
+      "description": "Weight of hit points per unit of stored cost, relative to the best scored form a lineup can hold (summon-only forms excluded).",
       "effect": "Raising it favors sturdy, cheap meat shields.",
       "id": "survivability",
       "max": 2.0,

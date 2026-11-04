@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 # Version of bc-counters' own schemas (tools/gen_schemas.py). 0.x while in beta.
-SCHEMA_VERSION = "0.2.0"
+SCHEMA_VERSION = "0.3.0"
 # bc-checklist's owned.json: readers accept any 1.x.y (its DATA_MODEL.md).
 OWNED_SUPPORTED_MAJOR = 1
 # bc-dataset's table schema: this version reads 1.x.y.
@@ -88,6 +88,9 @@ WARNING_MESSAGES = {
                                      "family is not linked to the game's map numbers.",
     "unmodeled_trait": "An enemy has a trait (witch, eva, colossus, behemoth or sage) whose "
                        "killer and slayer abilities are not modeled.",
+    "unmodeled_trait_majority": "Half or more of this stage's threat is witch, eva, "
+                                "colossus, behemoth or sage enemies, whose counters are not "
+                                "scored, so this stage is not ranked.",
     "unnamed_enemy": "An enemy has no name in this region's name file.",
     "enemy_base_stand_in": "An enemy stands in for the enemy base.",
     "cat_deaths_trigger": "Some enemies appear only after a number of your cats are "
@@ -98,4 +101,8 @@ WARNING_MESSAGES = {
                        "computed tier at or below it is used.",
 }
 BLOCKING_WARNINGS = frozenset({"alien_enemy", "starred_enemy", "timed_stage", "multi_crown",
-                               "cost_restriction"})
+                               "cost_restriction", "unmodeled_trait_majority"})
+# Andrew's decision of 2026-11-04 (audit finding A-5): no ranking when this percent or more
+# of a stage's threat (threat shares, docs/HOW_IT_WORKS.md) is enemies with a trait in
+# UNMODELED_TRAITS. A model rule, not a game fact (basis modeled).
+UNMODELED_BLOCK_PCT = 50

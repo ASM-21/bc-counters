@@ -15,7 +15,7 @@ $ python -m bc_counters stage RS-000-00 --all --data site/data --region en
 RS-000-00 Rich Cat (Easy): en 14.7.0
 Suggestions, not guarantees. This does not simulate the battle. Status: heuristic, basis: modeled, beta.
 
-Lineup 1 (score 8.580)
+Lineup 1 (score 8.580, close call: the next lineup is within the margin)
   row 1 slot 1: unit 466 form 1 Dark Lord Zeus [damage, anti-trait]
 ...
 ```
@@ -29,6 +29,7 @@ Suggestions, not guarantees. This does not simulate the battle. Status: heuristi
 
 Lineup 1 (score 0.178)
   row 1 slot 1: unit 0 form 0 Cat [economy]
+      Close call: Macho Cat (unit 0 form 1) was almost as good for this slot.
       Level 35 (from your list); tier lv30 used.
 ...
 ```
@@ -60,13 +61,13 @@ The reasons shown for slot 1, <!-- claim:example-first-cat -->Dark Lord Zeus (46
 - Stored cost 3300, recharge 160.0 s.
 - At least 9.5 s between attacks (a modeled lower bound).
 <!-- /claim -->
-Coverage of the stage's enemy traits: <!-- claim:example-coverage -->floating 9% (covered by Heracrist, Dawnbringer Izanagi); traitless 91% (covered by Dark Lord Zeus, Izanami of Dusk)<!-- /claim -->. In this mode <!-- claim:example-not-scored -->806<!-- /claim --> forms are listed as not scored, because bc-calc gives no number for an ability they have. Every result also lists its weak points, the closest single swaps, and what the model does not model.
+Coverage of the stage's enemy traits: <!-- claim:example-coverage -->floating 9% (covered by Heracrist, Dawnbringer Izanagi); traitless 91% (covered by Dark Lord Zeus, Izanami of Dusk)<!-- /claim -->. In this mode <!-- claim:example-not-scored -->806<!-- /claim --> forms are listed as not scored, because bc-calc gives no number for an ability they have. Every result also lists its weak points, the closest single swaps, and what the model does not model. Near-ties are marked as close calls: here <!-- claim:example-close-call-lineups -->2<!-- /claim --> of the three lineups score within <!-- claim:close-call-default -->2.0<!-- /claim --> percent of the next one, and <!-- claim:example-close-call-slot-pct -->43<!-- /claim --> percent of slots had another cat within that margin, so read the order below the first slots as a list of good options, not a strict ranking.
 
 ## What it is not
 
 - Not a battle simulator. It never plays the battle; it scores cats against what the stage spawns. For full battles see Battle Cats Ultimate; docs/CROSSCHECK_BCU.md says how a person could compare the two.
 - Not the wiki. For what a stage, unit or ability is, read [The Battle Cats Wiki](https://battlecats.miraheze.org/) on Miraheze.
-- Not complete. Waves, surges, barriers, killers and slayers, combos, talents, orbs, crowns above the first and timed stages are not modeled; stages with alien, starred, timed or multi-crown content get a warning instead of a ranking (docs/LIMITATIONS.md).
+- Not complete. Waves, surges, barriers, killers and slayers, combos, talents, orbs, crowns above the first and timed stages are not modeled; stages with alien, starred, timed, multi-crown or cost-limited content, or whose threat is mostly witch, eva, colossus, behemoth or sage enemies, get a warning instead of a ranking (docs/LIMITATIONS.md). Threat shares do not use when an enemy first appears.
 - Not a data source. Stage and unit data come from the sibling tool bc-dataset, and every damage and hit point number from bc-calc. Other suite tools: bc-events, bc-changes and bc-checklist (which exports your owned list).
 - Not a save editor. It never touches an account.
 
@@ -83,16 +84,16 @@ Statuses of the facts and rules it uses (details and sources in [docs/ACCURACY.m
 | cross-checked\* | <!-- claim:accuracy-cross-checked-star -->11<!-- /claim --> | Two sources agree, but they have not been shown to be independent. |
 | single-source | <!-- claim:accuracy-single-source -->16<!-- /claim --> | One source so far. |
 | unverified | <!-- claim:accuracy-unverified -->0<!-- /claim --> | No source; would ship disabled. |
-| modeled | <!-- claim:accuracy-modeled -->6<!-- /claim --> | A choice of the model (weights, wallet, treasures), not a game fact. |
+| modeled | <!-- claim:accuracy-modeled -->8<!-- /claim --> | A choice of the model (weights, wallet, treasures), not a game fact. |
 
 The data is bc-dataset's: about a year behind the live game.
 <!-- claim:region-table -->
 | Region | Game version | Stages | Ranked | Forms | Scored |
 |---|---|---|---|---|---|
-| en | 14.7.0 | 5025 | 2872 | 2062 | 1201 |
-| jp | 15.0.0 | 5102 | 2926 | 2080 | 1228 |
-| kr | 14.7.0 | 5025 | 2872 | 2063 | 1201 |
-| tw | 14.7.0 | 5025 | 2872 | 2062 | 1201 |
+| en | 14.7.0 | 5025 | 2662 | 2062 | 1201 |
+| jp | 15.0.0 | 5102 | 2715 | 2080 | 1228 |
+| kr | 14.7.0 | 5025 | 2662 | 2063 | 1201 |
+| tw | 14.7.0 | 5025 | 2662 | 2062 | 1201 |
 <!-- /claim -->
 ## Install and usage
 
@@ -124,7 +125,9 @@ Every field of every file, with units: [docs/DATA_DICTIONARY.md](docs/DATA_DICTI
 
 **Why does my strongest uber say "not scored"?** It has an ability bc-calc does not model yet (for example waves, surges or a killer ability), and bc-calc gives no number rather than one that leaves it out. The result lists those cats with the ability names so you can judge them yourself.
 
-**Why is there no ranking for this stage?** It has an alien or starred enemy, a time limit, more than one crown, or a cost limit. The model cannot represent those honestly, so it shows the warning instead.
+**Why is there no ranking for this stage?** It has an alien or starred enemy, a time limit, more than one crown, or a cost limit, or <!-- claim:unmodeled-block-pct -->50<!-- /claim --> percent or more of its threat is witch, eva, colossus, behemoth or sage enemies, whose counters are not scored (<!-- claim:blocked-unmodeled-en -->210<!-- /claim --> en stages). The model cannot represent those honestly, so it shows the warning instead.
+
+**What is a close call?** Two lineups, or two cats for one slot, whose scores are within a small margin (the `close_call_pct` weight). The order between them says little; pick by what you know about the stage.
 
 **What does "restrictions and crowns not checked" mean?** bc-dataset links <!-- claim:site-linked-family-count -->9<!-- /claim --> of its <!-- claim:site-family-count -->18<!-- /claim --> stage groups to the game's map numbers; for the others the stage's lineup rules and crowns are unknown, so check the stage yourself.
 

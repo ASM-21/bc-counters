@@ -67,6 +67,16 @@ function threatShares(stage, enemies, weights) {
   return raw.map((w) => w / total);
 }
 
+function unmodeledShare(stage, enemies, shares, C) {
+  let share = 0.0;
+  stage.spawns.forEach((s, i) => {
+    if (enemies.get(s.enemy_id).traits.some((t) => C.unmodeled_traits.includes(t))) {
+      share = share + shares[i];
+    }
+  });
+  return share;
+}
+
 function traitGroups(stage, enemies, shares, C) {
   const groups = [];
   for (const trait of C.traits) {
@@ -219,12 +229,14 @@ function lineupValue(picks, groups, weights) {
   return total;
 }
 
-function greedy(cands, groups, weights, size, banned) {
+function greedy(cands, groups, weights, size, banned, meta = null) {
   const picks = [];
   while (picks.length < size) {
     const units = new Set(picks.map((c) => c.unit.unit_id));
     let best = null;
     let bestGain = null;
+    let runner = null;
+    let runnerGain = null;
     for (const c of cands) {
       if (banned.has(c.unit.unit_id) || units.has(c.unit.unit_id)) continue;
       if (picks.filter((p) => p.primary_role === c.primary_role).length >= weights.max_same_role) {
@@ -237,14 +249,25 @@ function greedy(cands, groups, weights, size, banned) {
         }
       }
       if (bestGain === null || gain > bestGain) {
+        runner = best;
+        runnerGain = bestGain;
         best = c;
         bestGain = gain;
+      } else if (runnerGain === null || gain > runnerGain) {
+        runner = c;
+        runnerGain = gain;
       }
     }
     if (best === null) break;
     picks.push(best);
+    if (meta !== null) meta.push([bestGain, runner, runnerGain]);
   }
   return picks;
+}
+
+function closeCall(higher, lower, weights) {
+  if (lower === null) return false;
+  return higher - lower <= (weights.close_call_pct / 100) * higher;
 }
 
 function reasons(c, groups, fps) {
@@ -374,20 +397,30 @@ export function rank(data, owned, settings, weights, header) {
   const { stage, enemies, units, unitList, C } = data;
   const codes = stage.warnings.slice();
   const shares = threatShares(stage, enemies, weights);
+  let ranked = stage.rankable;
+  if (ranked && unmodeledShare(stage, enemies, shares, C) * 100 >= C.unmodeled_block_pct) {
+    codes.push("unmodeled_trait_majority");
+    ranked = false;
+  }
   const { cands, groups, notScored, excluded, missing } = candidates(
     stage, enemies, shares, units, unitList, owned, settings, weights, codes, C);
   const firstRow = Boolean(stage.restrictions && stage.restrictions.first_row_only);
   const size = firstRow ? C.lineup_slots_per_row : C.lineup_rows * C.lineup_slots_per_row;
-  const ranked = stage.rankable;
   const lineups = [];
   if (ranked) {
-    const first = greedy(cands, groups, weights, size, new Set());
+    const firstMeta = [];
+    const first = greedy(cands, groups, weights, size, new Set(), firstMeta);
     const found = first.length ? [first] : [];
+    const metas = first.length ? [firstMeta] : [];
     const keyOf = (picks) => picks.map((c) => `${c.unit.unit_id}/${c.unit.form}`).sort().join(",");
     for (const p of first) {
       if (found.length >= 3) break;
-      const alt = greedy(cands, groups, weights, size, new Set([p.unit.unit_id]));
-      if (alt.length && found.every((f) => keyOf(f) !== keyOf(alt))) found.push(alt);
+      const altMeta = [];
+      const alt = greedy(cands, groups, weights, size, new Set([p.unit.unit_id]), altMeta);
+      if (alt.length && found.every((f) => keyOf(f) !== keyOf(alt))) {
+        found.push(alt);
+        metas.push(altMeta);
+      }
     }
     const values = found.map((f) => lineupValue(f, groups, weights));
     const order = found.map((_, i) => i).sort((a, b) => {
@@ -396,13 +429,22 @@ export function rank(data, owned, settings, weights, header) {
     }).slice(0, 3);
     order.forEach((i, n) => {
       const picks = found[i];
+      const next = n + 1 < order.length ? values[order[n + 1]] : null;
       lineups.push({
         rank: n + 1, score: values[i],
-        slots: picks.map((c, k) => ({
-          row: 1 + Math.floor(k / C.lineup_slots_per_row), position: 1 + (k % C.lineup_slots_per_row),
-          unit_id: c.unit.unit_id, form: c.unit.form, unit_name: c.unit.unit_name,
-          level_tier: c.tier_name, roles: c.roles, reasons: reasons(c, groups, C.frames_per_second),
-        })),
+        close_call: closeCall(values[i], next, weights),
+        slots: picks.map((c, k) => {
+          const [gain, runner, runnerGain] = metas[i][k];
+          return {
+            row: 1 + Math.floor(k / C.lineup_slots_per_row), position: 1 + (k % C.lineup_slots_per_row),
+            unit_id: c.unit.unit_id, form: c.unit.form, unit_name: c.unit.unit_name,
+            level_tier: c.tier_name, roles: c.roles,
+            close_call: closeCall(gain, runnerGain, weights),
+            runner_up: runner === null ? null
+              : { unit_id: runner.unit.unit_id, form: runner.unit.form, unit_name: runner.unit.unit_name },
+            reasons: reasons(c, groups, C.frames_per_second),
+          };
+        }),
         coverage: groups.map((g) => ({
           trait: g.trait, share_pct: g.share * 100,
           covered_by: picks.filter((c) => c.covers.includes(g.trait))

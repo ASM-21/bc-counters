@@ -164,7 +164,7 @@ def test_benchmark_runner_on_a_synthetic_entry(tmp_path):
     values, _, _ = weights.load()
     top = service.rank_stage(b, "EX-029-01", service.all_forms(b), bench_tool.SETTINGS,
                              values)["lineups"][0]["slots"][0]["unit_id"]
-    entry = {"schema_version": "0.2.0", "top_k": 10, "stages": [{
+    entry = {"schema_version": "0.3.0", "top_k": 10, "stages": [{
         "stage_id": "EX-029-01", "region": "en", "game_version": "14.7.0",
         "wiki_url": "https://battlecats.miraheze.org/w/index.php?title=SYNTHETIC&oldid=1",
         "recommended": [{"unit_id": top}, {"unit_id": 9999, "form": 0}],
