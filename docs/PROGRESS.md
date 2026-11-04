@@ -9,9 +9,11 @@ The independent audit ran on 2026-11-03 and 2026-11-04 (UTC) and is in docs/AUDI
 
 Corrections to the Stage 2 record below: acceptance criteria 3 and 6 are partly met, not met (docs/AUDIT.md step 2), and the status counts are now cross-checked\* 11, single-source 16 (docs/ACCURACY.md).
 
-Next: Andrew's decisions on the open majors (spawn timing in threat shares, blocking stages dominated by unmodeled traits), the human checks under "Needs a browser or a human" in docs/AUDIT.md, then the launch checklist.
+Post-audit changes (2026-11-04), on Andrew's gate 2 decisions: A-5 stages with half or more of the threat in unmodeled traits are not ranked; A-4 no model change, the timing caveat is on every result; A-6 close calls are marked (weight `close_call_pct`). Details: docs/DECISIONS.md D-51 to D-54 and "Post-audit changes" at the end of docs/AUDIT.md. Commit c91caf1 and the docs commit after it.
 
-Prompt to resume: "Read CLAUDE.md, docs/SPEC.md, docs/PROGRESS.md and docs/AUDIT.md. Stage 3 is complete; act on Andrew's decisions about the open audit findings."
+Next: the human checks under "Needs a browser or a human" in docs/AUDIT.md (above all the benchmark), then the launch checklist.
+
+Prompt to resume: "Read CLAUDE.md, docs/SPEC.md, docs/PROGRESS.md and docs/AUDIT.md. Stage 3 and the post-audit changes are done; continue with the launch checklist."
 
 ## Stage and milestone (Stage 2 record)
 

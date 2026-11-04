@@ -7,6 +7,14 @@ Breaking changes to outputs or schemas happen only in major versions.
 
 ## [Unreleased]
 
+### Changed
+
+- Post-audit (Andrew, 2026-11-04): stages where half or more of the threat is
+  witch, eva, colossus, behemoth or sage enemies get a warning instead of a
+  ranking; every result says threat shares ignore when enemies appear; lineups
+  and slots that are near-ties are marked as close calls (new weight
+  `close_call_pct`). Schemas 0.3.0; site data rebuilt.
+
 ### Added
 
 - Shared tools in `tools/`: claims checker, console example runner, schema

@@ -257,3 +257,16 @@ The wiki (battlecats.miraheze.org) is blocked from this sandbox. Ordered by impa
 - H-7. **RA restrictions.** In game, RA-025-09 and RA-050-09: confirm the "at most 10 cats on the field" rule (Stage_option.csv deploy limit 10).
 - H-8. **Launch gates.** Publish bc-dataset and bc-calc, rebuild site/data from the published releases, switch `[tool.uv.sources]` to the bc-calc tag (LAUNCH_CHECKLIST step 2), and check the README pip install from a clean machine.
 
+
+## Post-audit changes
+
+After gate 2 (Andrew, 2026-11-04). Not part of the audit itself; made by the build session on Andrew's decisions.
+
+| Finding | Decision | Change | Commit |
+|---|---|---|---|
+| A-5 | Block stages with 50% or more of the threat in unmodeled traits | Blocking warning `unmodeled_trait_majority` in model.py and model.js; stage index at default weights; en ranked stages 2,872 to 2,662; tests in tests/test_model.py and the parity suite (DECISIONS D-51) | c91caf1 |
+| A-4 | No model change; keep the caveat until the benchmark can test a time weighting | The timing line is now in every result's not-modeled list, besides LIMITATIONS and HOW_IT_WORKS (D-52) | c91caf1 |
+| A-6 | Mark near-ties | `close_call` on lineups and slots with `runner_up`, from the modeled weight `close_call_pct` (2.0) in config/weights.yml; CLI, JSON and site; labels only (D-53) | c91caf1 |
+| B-9 | (with the rebuild) | Weight descriptions corrected; site/data rebuilt; schemas 0.3.0 (D-54) | c91caf1 |
+
+Acceptance criterion 6 is now met for stages dominated by unmodeled traits; unlinked families stay ranked with a warning (D-25). Criterion 3 stays partly met (B-5). `make verify` (also with CI=true) and `make ship-check` pass from a fresh clone after these changes.
