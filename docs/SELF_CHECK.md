@@ -1,6 +1,6 @@
 # Stage 2 self-check (5 records)
 
-<!-- caveat:self-check-not-audit -->This is the builder's 5-record self-check (CLAUDE.md A12), run on 2026-11-03. It is not the Stage 3 audit, which a fresh session runs and which has not been run.
+<!-- caveat:self-check-not-audit -->This is the builder's 5-record self-check (CLAUDE.md A12), run on 2026-11-03. It is not the Stage 3 audit, which a fresh session ran afterwards (docs/AUDIT.md).
 
 Each record was re-derived by hand from the raw sources, with a short script that does not import bc-counters, and compared with the committed `site/data/en/` files (built from bc-dataset 5b30c99, en 14.7.0).
 

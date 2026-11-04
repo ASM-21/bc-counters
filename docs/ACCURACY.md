@@ -1,6 +1,6 @@
 # Accuracy
 
-How far each part of bc-counters can be trusted (CLAUDE.md A3). Nothing here has been checked against the game yet. The independent audit (Stage 3) has not been run.
+How far each part of bc-counters can be trusted (CLAUDE.md A3). Nothing here has been checked against the game yet. The independent audit (Stage 3) re-derived a sample of profile values from the raw game files and fixed the defects it found; its findings, including the open ones, are in docs/AUDIT.md.
 
 ## What the statuses mean
 

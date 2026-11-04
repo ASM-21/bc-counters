@@ -4,7 +4,7 @@ Short on purpose. Scope grows only after the current version is accurate and has
 
 ## Now
 
-- v0.1.0 beta: Stage 2 is complete; the Stage 3 independent audit is next.
+- v0.1.0 beta: Stage 3 audit done (docs/AUDIT.md); open findings and launch gates are listed there.
 - Human checks in docs/HUMAN_VERIFICATION.md, above all the lineup size and the benchmark of at least 20 stages.
 
 ## Next

@@ -1,9 +1,19 @@
-Status: STAGE 2 COMPLETE
+Status: STAGE 3 COMPLETE
 # Progress
 
 Session handoff state (CLAUDE.md section 0).
 
-## Stage and milestone
+## Stage 3 (audit), 2026-11-04
+
+The independent audit ran on 2026-11-03 and 2026-11-04 (UTC) and is in docs/AUDIT.md. Verdict: ship after the listed fixes, as v0.x beta, once the launch gates in docs/LAUNCH_CHECKLIST.md are done. Findings: 0 blocker, 7 major (3 fixed, 4 open), 11 minor (4 fixed, 7 open). Fix commits: 6c3134c, 58ad00f, 454bbb4, 0f4b4d3, f6d6389, ed7c6a3. `make verify` (also with CI=true) and `make ship-check` pass from a fresh clone of ed7c6a3.
+
+Corrections to the Stage 2 record below: acceptance criteria 3 and 6 are partly met, not met (docs/AUDIT.md step 2), and the status counts are now cross-checked\* 11, single-source 16 (docs/ACCURACY.md).
+
+Next: Andrew's decisions on the open majors (spawn timing in threat shares, blocking stages dominated by unmodeled traits), the human checks under "Needs a browser or a human" in docs/AUDIT.md, then the launch checklist.
+
+Prompt to resume: "Read CLAUDE.md, docs/SPEC.md, docs/PROGRESS.md and docs/AUDIT.md. Stage 3 is complete; act on Andrew's decisions about the open audit findings."
+
+## Stage and milestone (Stage 2 record)
 
 Stage 2 (build) complete on 2026-11-03: M1 (2026-11-02), M2, the summon-only fix from the orchestrator's spot check, M3 and M4 (2026-11-03). `make verify` (with CI=true, so the parity test must run) and `make ship-check` pass from a fresh clone of commit 330663e. The Stage 3 audit has not been run; docs/SELF_CHECK.md is only the 5-record self-check.
 
