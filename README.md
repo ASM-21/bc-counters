@@ -15,7 +15,7 @@ $ python -m bc_counters stage RS-000-00 --all --data site/data --region en
 RS-000-00 Rich Cat (Easy): en 14.7.0
 Suggestions, not guarantees. This does not simulate the battle. Status: heuristic, basis: modeled, beta.
 
-Lineup 1 (score 8.432)
+Lineup 1 (score 8.580)
   row 1 slot 1: unit 466 form 1 Dark Lord Zeus [damage, anti-trait]
 ...
 ```
@@ -35,20 +35,20 @@ Lineup 1 (score 0.178)
 
 ## Example output
 
-For <!-- claim:example-stage -->Rich Cat (Easy) (RS-000-00)<!-- /claim --> on <!-- claim:example-data -->en 14.7.0<!-- /claim -->, assuming every form is owned, at level 30 and the default weights, lineup 1 scores <!-- claim:example-score -->8.43<!-- /claim -->:
+For <!-- claim:example-stage -->Rich Cat (Easy) (RS-000-00)<!-- /claim --> on <!-- claim:example-data -->en 14.7.0<!-- /claim -->, assuming every form is owned, at level 30 and the default weights, lineup 1 scores <!-- claim:example-score -->8.58<!-- /claim -->:
 <!-- claim:example-lineup -->
 | Row | Slot | Cat | unit/form | Roles |
 |---|---|---|---|---|
 | 1 | 1 | Dark Lord Zeus | 466/1 | damage, anti-trait |
-| 1 | 2 | Ultima Galaxy Cosmo | 135/2 | long range, crowd control |
-| 1 | 3 | Cyberpunk Cat | 35/2 | long range, crowd control |
-| 1 | 4 | Assassinlan Pasalan | 168/2 | long range, crowd control |
-| 1 | 5 | Evangelist Cat | 53/0 | long range, crowd control |
-| 2 | 1 | Heracrist | 471/0 | damage, anti-trait |
-| 2 | 2 | Mega Cat EX | 103/2 | long range |
-| 2 | 3 | Izanami of Dusk | 738/0 | anti-trait |
-| 2 | 4 | Dawnbringer Izanagi | 731/1 | anti-trait |
-| 2 | 5 | Stone Cat | 581/0 | frontline |
+| 1 | 2 | Cyberpunk Cat | 35/2 | long range, crowd control |
+| 1 | 3 | Assassinlan Pasalan | 168/2 | long range, crowd control |
+| 1 | 4 | Evangelist Cat | 53/0 | long range, crowd control |
+| 1 | 5 | Sniper the Heavy | 239/1 | long range, crowd control |
+| 2 | 1 | Ultima Galaxy Cosmo | 135/2 | long range |
+| 2 | 2 | Heracrist | 471/0 | damage, anti-trait |
+| 2 | 3 | Mega Cat EX | 103/2 | long range |
+| 2 | 4 | Izanami of Dusk | 738/0 | anti-trait |
+| 2 | 5 | Dawnbringer Izanagi | 731/1 | anti-trait |
 <!-- /claim -->
 The reasons shown for slot 1, <!-- claim:example-first-cat -->Dark Lord Zeus (466/1)<!-- /claim -->:
 <!-- claim:example-first-reasons -->
@@ -81,7 +81,7 @@ Statuses of the facts and rules it uses (details and sources in [docs/ACCURACY.m
 | verified-in-game | <!-- claim:accuracy-verified -->0<!-- /claim --> | Matches what a person saw in the game. |
 | cross-checked | <!-- claim:accuracy-cross-checked -->0<!-- /claim --> | Two independent sources agree. |
 | cross-checked\* | <!-- claim:accuracy-cross-checked-star -->11<!-- /claim --> | Two sources agree, but they have not been shown to be independent. |
-| single-source | <!-- claim:accuracy-single-source -->15<!-- /claim --> | One source so far. |
+| single-source | <!-- claim:accuracy-single-source -->16<!-- /claim --> | One source so far. |
 | unverified | <!-- claim:accuracy-unverified -->0<!-- /claim --> | No source; would ship disabled. |
 | modeled | <!-- claim:accuracy-modeled -->6<!-- /claim --> | A choice of the model (weights, wallet, treasures), not a game fact. |
 

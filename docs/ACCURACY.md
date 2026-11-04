@@ -43,6 +43,7 @@ The README counts these rows.
 | Crown count of a map | source | single-source | bc-dataset `stage_maps.star_count` (value cross-checked\*, link single-source) |
 | Lineup size: 2 rows of 5 | source | single-source | BCU `battle/LineUp.java` line 27 (`Form[2][5]`) |
 | One form of a unit per lineup | source | single-source | BCU `battle/LineUp.java` lines 165 to 175 |
+| Freeze, slow and knockback reach only enemies with a target trait of the cat | source | single-source | BCU `battle/entity/Entity.java` processProcs and traitCompatible, lines 1889 to 1891 and 2341 to 2353 (Stage 3 audit) |
 | Summon-only unit 825 | derived | single-source | BCU rule only; battlecatsinfo is silent |
 | Stage family labels | source | single-source | bc-dataset `stage_families` (battlecatsinfo's community labels) |
 | Stage and unit names | source | single-source | bc-dataset `names` |

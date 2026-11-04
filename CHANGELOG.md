@@ -68,3 +68,9 @@ Breaking changes to outputs or schemas happen only in major versions.
 - Stage 3 audit: docs/LIMITATIONS.md has a protected caveat that threat
   shares ignore when an enemy first appears, and that stages dominated by
   traits whose counters are not scored are still ranked.
+- Stage 3 audit: freeze, slow and knockback earn crowd-control credit only
+  against enemies with one of the cat's target traits (Battle Cats Ultimate's
+  rule, single-source); before, a cat got credit against every enemy not
+  immune. README example: Ultima Galaxy Cosmo loses its crowd-control role and
+  moves to row 2, Sniper the Heavy joins row 1, Stone Cat leaves; lineup 1
+  score 8.43 to 8.58. docs/ACCURACY.md gains the rule as a single-source row.

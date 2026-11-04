@@ -66,24 +66,47 @@ def test_long_range_enemies_penalize_short_range_cats(tmp_path):
     assert scores[(1, 0)] > scores[(0, 0)]
 
 
+# Crowd control reaches only enemies with one of the cat's target traits (BCU
+# processProcs; Stage 3 audit), so these cats target the enemies' trait.
+TARGETED = [{"unit_id": 0, "form": 0, "targets_traitless": True},
+            {"unit_id": 1, "form": 0, "targets_traitless": True}]
+
+
 def test_immunity_removes_crowd_control_credit(tmp_path):
-    forms = [{"unit_id": 0, "form": 0}, {"unit_id": 1, "form": 0}]
+    forms = TARGETED
     freeze = [{"unit_id": 1, "form": 0, "ability": "freeze", "chance_pct": 100}]
-    immune = release(tmp_path, [{"enemy_id": 0, "traits": [],
+    immune = release(tmp_path, [{"enemy_id": 0, "traits": ["traitless"],
                                  "abilities": ["freeze_immune"]}], forms, freeze, name="a")
     s = slot_score_order(immune, [(0, 0), (1, 0)])
     assert s[(1, 0)] == s[(0, 0)]
-    open_ = release(tmp_path, [{"enemy_id": 0, "traits": []}], forms, freeze, name="b")
+    open_ = release(tmp_path, [{"enemy_id": 0, "traits": ["traitless"]}], forms, freeze,
+                    name="b")
     s = slot_score_order(open_, [(0, 0), (1, 0)])
     assert s[(1, 0)] > s[(0, 0)]
 
 
 def test_crowd_control_credit_scales_with_chance(tmp_path):
-    forms = [{"unit_id": 0, "form": 0}, {"unit_id": 1, "form": 0}]
+    forms = TARGETED
     abil = [{"unit_id": 0, "form": 0, "ability": "slow", "chance_pct": 20},
             {"unit_id": 1, "form": 0, "ability": "slow", "chance_pct": 80}]
-    b = release(tmp_path, [{"enemy_id": 0, "traits": []}], forms, abil)
+    b = release(tmp_path, [{"enemy_id": 0, "traits": ["traitless"]}], forms, abil)
     s = slot_score_order(b, [(0, 0), (1, 0)])
+    assert s[(1, 0)] > s[(0, 0)]
+
+
+def test_crowd_control_needs_a_target_trait(tmp_path):
+    """Stage 3 audit: a cat that freezes red enemies gets no crowd-control credit on a
+    stage of traitless enemies, and full credit on a stage of red ones."""
+    forms = [{"unit_id": 0, "form": 0}, {"unit_id": 1, "form": 0, "targets_red": True}]
+    freeze = [{"unit_id": 1, "form": 0, "ability": "freeze", "chance_pct": 100}]
+    other = release(tmp_path, [{"enemy_id": 0, "traits": ["traitless"]}], forms, freeze,
+                    name="a")
+    s = slot_score_order(other, [(0, 0), (1, 0)])
+    assert s[(1, 0)] == s[(0, 0)]
+    slot = rank(other, [{"unit_id": 1, "form": 0}])["lineups"][0]["slots"][0]
+    assert "crowd control" not in slot["roles"]
+    red = release(tmp_path, [{"enemy_id": 0, "traits": ["red"]}], forms, freeze, name="b")
+    s = slot_score_order(red, [(0, 0), (1, 0)])
     assert s[(1, 0)] > s[(0, 0)]
 
 

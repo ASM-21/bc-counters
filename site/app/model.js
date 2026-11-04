@@ -161,10 +161,12 @@ function candidates(stage, enemies, shares, units, unitList, owned, settings, we
       const e = enemies.get(s.enemy_id);
       offense = offense + sh * damageAgainst(tier, e.traits);
       if (unit.range > e.range) outrange = outrange + sh;
+      // Crowd control reaches only enemies with one of the form's target traits (model.py).
+      const targeted = e.traits.some((t) => unit.target_traits.includes(t));
       let best = 0;
       for (const a of unit.crowd_control) {
         const chance = a.chance_pct === null ? 100 : a.chance_pct;
-        if (!e.abilities.includes(`${a.ability}_immune`) && chance > best) best = chance;
+        if (targeted && !e.abilities.includes(`${a.ability}_immune`) && chance > best) best = chance;
       }
       cc = cc + (sh * best) / 100;
     });
@@ -280,7 +282,7 @@ function reasons(c, groups, fps) {
     const list = unit.crowd_control.map((a) => a.ability
       + (a.chance_pct !== null ? ` (${a.chance_pct}% chance)` : "")).join(", ");
     out.push({ template_id: "crowd_control",
-      text: `Has ${list}; expected effect on ${pct(c.cc_share)}% of the threat (chance times the share not immune).`,
+      text: `Has ${list}; expected effect on ${pct(c.cc_share)}% of the threat (chance times the share it targets and that is not immune).`,
       numbers: { share: c.cc_share } });
   }
   out.push({ template_id: "economy",

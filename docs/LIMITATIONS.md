@@ -13,7 +13,7 @@ What bc-counters does not model, in plain words. Every result also lists these u
 
 - bc-calc does not model waves, surges, explosions, barrier breaking, killers and slayers (witch, EVA, zombie, colossus, behemoth, sage), savage blow, weaken, curse, critical hits without per-hit data, and others. A form with one of these is not scored and is listed with the ability names. These include many strong cats.
 - Enemy abilities other than immunity to freeze, slow and knockback (barriers, shields, waves, surges, revives and others) are listed as not modeled for the stage.
-- Crowd control counts its chance and the enemies' immunities, but not how long it lasts.
+- Crowd control counts its chance, the cat's target traits and the enemies' immunities, but not how long it lasts.
 
 ## Stages
 

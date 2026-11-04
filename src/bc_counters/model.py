@@ -209,10 +209,16 @@ def _candidates(stage, enemies, shares, units, owned, settings, weights, warning
             offense = offense + sh * damage_against(tier, e["traits"])
             if unit["range"] > e["range"]:
                 outrange = outrange + sh
+            # Freeze, slow and knockback reach only enemies with one of the form's target
+            # traits: BCU Entity.processProcs returns early unless traitCompatible
+            # (battle/entity/Entity.java lines 1889-1891 and 2341-2353 at 8920447e;
+            # single-source, Stage 3 audit).
+            targeted = any(t in unit["target_traits"] for t in e["traits"])
             best = 0
             for a in unit["crowd_control"]:
                 chance = 100 if a["chance_pct"] is None else a["chance_pct"]
-                if (a["ability"] + "_immune") not in e["abilities"] and chance > best:
+                if targeted and (a["ability"] + "_immune") not in e["abilities"] \
+                        and chance > best:
                     best = chance
             cc = cc + sh * best / 100
         c["offense"] = offense
@@ -324,7 +330,7 @@ def _reasons(c, stage, enemies, shares, groups):
                                              if a["chance_pct"] is not None else "")
                         for a in unit["crowd_control"])
                     + f"; expected effect on {pct(c['cc_share'])}% of the threat (chance "
-                      "times the share not immune).",
+                      "times the share it targets and that is not immune).",
                     "numbers": {"share": c["cc_share"]}})
     out.append({"template_id": "economy",
                 "text": f"Stored cost {unit['cost_eoc1_raw']}, recharge "
