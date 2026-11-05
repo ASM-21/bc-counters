@@ -4,7 +4,7 @@
       "basis": "derived",
       "equation": "frames_per_second = 30",
       "id": "frame_rate",
-      "independence_unproven": true,
+      "independence_unproven": false,
       "inputs": [],
       "limits": [
         "Both sources state it only indirectly."
@@ -30,14 +30,14 @@
           "licence": "MIT",
           "lines": "538-540",
           "name": "battlecatsinfo",
-          "note": "DPS = 30 * attack / attack frequency in frames; indirect.",
+          "note": "DPS = 30 * attack / attack frequency in frames; indirect. battlecatsinfo's main developer said its formulas were at first mostly referenced from Battle Cats Ultimate (github.com/battlecatsinfo/battlecatsinfo.github.io/issues/50), so its agreement is not an independent second source (D43); kept as a consistency check.",
           "path": "template/js/unit.mjs",
           "tier": "S2",
           "url": "https://github.com/battlecatsinfo/battlecatsinfo.github.io"
         }
       ],
       "statement": "The game runs at 30 frames per second, so 30 frames are one second.",
-      "status": "cross-checked",
+      "status": "single-source",
       "title": "Frame rate",
       "wiki_check": "A wiki page on attack timing could state the frame rate directly."
     },
@@ -45,7 +45,7 @@
       "basis": "derived",
       "equation": "L = base_level + plus_level",
       "id": "level_total",
-      "independence_unproven": true,
+      "independence_unproven": false,
       "inputs": [
         {
           "description": "Level reached with XP.",
@@ -80,14 +80,14 @@
           "licence": "MIT",
           "lines": "1457-1462",
           "name": "battlecatsinfo",
-          "note": null,
+          "note": "battlecatsinfo's main developer said its formulas were at first mostly referenced from Battle Cats Ultimate (github.com/battlecatsinfo/battlecatsinfo.github.io/issues/50), so its agreement is not an independent second source (D43); kept as a consistency check.",
           "path": "template/js/unit.mjs",
           "tier": "S2",
           "url": "https://github.com/battlecatsinfo/battlecatsinfo.github.io"
         }
       ],
       "statement": "Stats scale with base level and plus level added together.",
-      "status": "cross-checked",
+      "status": "single-source",
       "title": "Level used for scaling",
       "wiki_check": "The Miraheze pages Level-up and Treasure could confirm this, which would also settle Q2 for it; a disagreement would turn it unverified."
     },
@@ -132,7 +132,7 @@
           "licence": "MIT",
           "lines": "2504-2512",
           "name": "battlecatsinfo",
-          "note": "Starts at 0.8.",
+          "note": "Starts at 0.8. battlecatsinfo's main developer said its formulas were at first mostly referenced from Battle Cats Ultimate (github.com/battlecatsinfo/battlecatsinfo.github.io/issues/50), so its agreement is not an independent second source (D43); kept as a consistency check.",
           "path": "template/js/unit.mjs",
           "tier": "S2",
           "url": "https://github.com/battlecatsinfo/battlecatsinfo.github.io"
@@ -167,7 +167,7 @@
       "basis": "derived",
       "equation": "round_half_up(x) = floor(x + 1/2)",
       "id": "rule_round_half_up",
-      "independence_unproven": true,
+      "independence_unproven": false,
       "inputs": [
         {
           "description": "base stat times level multiplier",
@@ -209,7 +209,7 @@
           "licence": "MIT",
           "lines": "472-475",
           "name": "battlecatsinfo",
-          "note": "Math.round(x + Number.EPSILON) on a 64-bit double.",
+          "note": "Math.round(x + Number.EPSILON) on a 64-bit double. battlecatsinfo's main developer said its formulas were at first mostly referenced from Battle Cats Ultimate (github.com/battlecatsinfo/battlecatsinfo.github.io/issues/50), so its agreement is not an independent second source (D43); kept as a consistency check.",
           "path": "template/js/common.mjs",
           "tier": "S2",
           "url": "https://github.com/battlecatsinfo/battlecatsinfo.github.io"
@@ -226,7 +226,7 @@
         }
       ],
       "statement": "The base stat times the level multiplier is rounded to the nearest whole number, halves going up.",
-      "status": "cross-checked",
+      "status": "single-source",
       "title": "Rule: round half up",
       "wiki_check": "Read 2026-10-23 through Andrew's browser (docs/RECON.md section 9). The Level-up page confirms the order (round, then the treasure step). One worked example sits on a .5 value and rounds it up. That is the wiki's own arithmetic, not an in-game observation, so the asterisk stays and Q9 stays open."
     },
@@ -276,7 +276,7 @@
           "licence": "MIT",
           "lines": "1376-1386",
           "name": "battlecatsinfo",
-          "note": "~~ (truncation).",
+          "note": "~~ (truncation). battlecatsinfo's main developer said its formulas were at first mostly referenced from Battle Cats Ultimate (github.com/battlecatsinfo/battlecatsinfo.github.io/issues/50), so its agreement is not an independent second source (D43); kept as a consistency check.",
           "path": "template/js/unit.mjs",
           "tier": "S2",
           "url": "https://github.com/battlecatsinfo/battlecatsinfo.github.io"
@@ -286,7 +286,7 @@
           "licence": "MIT",
           "lines": "1468-1490",
           "name": "battlecatsinfo",
-          "note": "~~ (truncation).",
+          "note": "~~ (truncation). battlecatsinfo's main developer said its formulas were at first mostly referenced from Battle Cats Ultimate (github.com/battlecatsinfo/battlecatsinfo.github.io/issues/50), so its agreement is not an independent second source (D43); kept as a consistency check.",
           "path": "template/js/unit.mjs",
           "tier": "S2",
           "url": "https://github.com/battlecatsinfo/battlecatsinfo.github.io"
@@ -353,7 +353,7 @@
           "licence": "MIT",
           "lines": "350-355",
           "name": "battlecatsinfo",
-          "note": null,
+          "note": "battlecatsinfo's main developer said its formulas were at first mostly referenced from Battle Cats Ultimate (github.com/battlecatsinfo/battlecatsinfo.github.io/issues/50), so its agreement is not an independent second source (D43); kept as a consistency check.",
           "path": "template/js/unit.mjs",
           "tier": "S2",
           "url": "https://github.com/battlecatsinfo/battlecatsinfo.github.io"
@@ -432,7 +432,7 @@
           "licence": "MIT",
           "lines": "1376-1386",
           "name": "battlecatsinfo",
-          "note": null,
+          "note": "battlecatsinfo's main developer said its formulas were at first mostly referenced from Battle Cats Ultimate (github.com/battlecatsinfo/battlecatsinfo.github.io/issues/50), so its agreement is not an independent second source (D43); kept as a consistency check.",
           "path": "template/js/unit.mjs",
           "tier": "S2",
           "url": "https://github.com/battlecatsinfo/battlecatsinfo.github.io"
@@ -501,7 +501,7 @@
           "licence": "MIT",
           "lines": "1468-1490",
           "name": "battlecatsinfo",
-          "note": null,
+          "note": "battlecatsinfo's main developer said its formulas were at first mostly referenced from Battle Cats Ultimate (github.com/battlecatsinfo/battlecatsinfo.github.io/issues/50), so its agreement is not an independent second source (D43); kept as a consistency check.",
           "path": "template/js/unit.mjs",
           "tier": "S2",
           "url": "https://github.com/battlecatsinfo/battlecatsinfo.github.io"
@@ -564,7 +564,7 @@
       "basis": "derived",
       "equation": "hp = truncate(base_hp * mag)  [BCU]   =   truncate(round_half_up(base_hp * mag))  [battlecatsinfo]",
       "id": "enemy_hp",
-      "independence_unproven": true,
+      "independence_unproven": false,
       "inputs": [
         {
           "description": "Enemy base health.",
@@ -613,7 +613,7 @@
           "licence": "MIT",
           "lines": "484-486",
           "name": "battlecatsinfo",
-          "note": null,
+          "note": "battlecatsinfo's main developer said its formulas were at first mostly referenced from Battle Cats Ultimate (github.com/battlecatsinfo/battlecatsinfo.github.io/issues/50), so its agreement is not an independent second source (D43); kept as a consistency check.",
           "path": "template/js/unit.mjs",
           "tier": "S2",
           "url": "https://github.com/battlecatsinfo/battlecatsinfo.github.io"
@@ -623,14 +623,14 @@
           "licence": "MIT",
           "lines": "140-142",
           "name": "battlecatsinfo",
-          "note": "hpM, atkM and stageM are the stage percents divided by 100 (Q19, closed).",
+          "note": "hpM, atkM and stageM are the stage percents divided by 100 (Q19, closed). battlecatsinfo's main developer said its formulas were at first mostly referenced from Battle Cats Ultimate (github.com/battlecatsinfo/battlecatsinfo.github.io/issues/50), so its agreement is not an independent second source (D43); kept as a consistency check.",
           "path": "template/js/enemy_stat_table.mjs",
           "tier": "S2",
           "url": "https://github.com/battlecatsinfo/battlecatsinfo.github.io"
         }
       ],
       "statement": "Enemy health on a stage: base health times the magnification. BCU truncates; battlecatsinfo rounds half up. bc-calc answers only when both give the same number.",
-      "status": "cross-checked",
+      "status": "single-source",
       "title": "Enemy health under magnification",
       "wiki_check": "The wiki or an in-game golden case with an odd base health and a non-round magnification would settle Q4."
     },
@@ -638,7 +638,7 @@
       "basis": "derived",
       "equation": "atk = round_half_up(base_atk * mag)",
       "id": "enemy_attack",
-      "independence_unproven": true,
+      "independence_unproven": false,
       "inputs": [
         {
           "description": "Enemy base attack of the hit.",
@@ -686,7 +686,7 @@
           "licence": "MIT",
           "lines": "775-786",
           "name": "battlecatsinfo",
-          "note": null,
+          "note": "battlecatsinfo's main developer said its formulas were at first mostly referenced from Battle Cats Ultimate (github.com/battlecatsinfo/battlecatsinfo.github.io/issues/50), so its agreement is not an independent second source (D43); kept as a consistency check.",
           "path": "template/js/unit.mjs",
           "tier": "S2",
           "url": "https://github.com/battlecatsinfo/battlecatsinfo.github.io"
@@ -696,14 +696,14 @@
           "licence": "MIT",
           "lines": "140-142",
           "name": "battlecatsinfo",
-          "note": "hpM, atkM and stageM are the stage percents divided by 100 (Q19, closed).",
+          "note": "hpM, atkM and stageM are the stage percents divided by 100 (Q19, closed). battlecatsinfo's main developer said its formulas were at first mostly referenced from Battle Cats Ultimate (github.com/battlecatsinfo/battlecatsinfo.github.io/issues/50), so its agreement is not an independent second source (D43); kept as a consistency check.",
           "path": "template/js/enemy_stat_table.mjs",
           "tier": "S2",
           "url": "https://github.com/battlecatsinfo/battlecatsinfo.github.io"
         }
       ],
       "statement": "Enemy attack per hit on a stage: base attack times the magnification, rounded half up (both sources).",
-      "status": "cross-checked",
+      "status": "single-source",
       "title": "Enemy attack under magnification",
       "wiki_check": "As for enemy_hp."
     },
@@ -743,7 +743,7 @@
           "licence": "MIT",
           "lines": "120",
           "name": "battlecatsinfo",
-          "note": "Same seven traits have treasure; battlecatsinfo keeps one fruit value for all of them.",
+          "note": "Same seven traits have treasure; battlecatsinfo keeps one fruit value for all of them. battlecatsinfo's main developer said its formulas were at first mostly referenced from Battle Cats Ultimate (github.com/battlecatsinfo/battlecatsinfo.github.io/issues/50), so its agreement is not an independent second source (D43); kept as a consistency check.",
           "path": "template/js/unit.mjs",
           "tier": "S2",
           "url": "https://github.com/battlecatsinfo/battlecatsinfo.github.io"
@@ -758,7 +758,7 @@
       "basis": "derived",
       "equation": "1.5 * (1 + (0.2/3) * t/100) = 1.5 + t/1000",
       "id": "strong_attack",
-      "independence_unproven": true,
+      "independence_unproven": false,
       "inputs": [
         {
           "description": "Fruit treasure value that applies.",
@@ -800,7 +800,7 @@
           "licence": "MIT",
           "lines": "368-370, 1672-1679",
           "name": "battlecatsinfo",
-          "note": null,
+          "note": "battlecatsinfo's main developer said its formulas were at first mostly referenced from Battle Cats Ultimate (github.com/battlecatsinfo/battlecatsinfo.github.io/issues/50), so its agreement is not an independent second source (D43); kept as a consistency check.",
           "path": "template/js/unit.mjs",
           "tier": "S2",
           "url": "https://github.com/battlecatsinfo/battlecatsinfo.github.io"
@@ -827,7 +827,7 @@
         }
       ],
       "statement": "A cat with Strong Against does 1.5 times damage to an enemy with a trait it targets, plus up to 0.3 more with fruit treasures.",
-      "status": "cross-checked",
+      "status": "single-source",
       "title": "Strong Against: attack factor",
       "wiki_check": "Read 2026-10-23 through Andrew's browser (docs/RECON.md section 9). The wiki gives the factor without fruit and with full fruit only, which matches; it does not give values for partial fruit, so the asterisk stays."
     },
@@ -835,7 +835,7 @@
       "basis": "derived",
       "equation": "3 + (1/3) * t/100 = 3 + t/300",
       "id": "massive_attack",
-      "independence_unproven": true,
+      "independence_unproven": false,
       "inputs": [
         {
           "description": "Fruit treasure value that applies.",
@@ -877,7 +877,7 @@
           "licence": "MIT",
           "lines": "374-376, 1672-1679",
           "name": "battlecatsinfo",
-          "note": null,
+          "note": "battlecatsinfo's main developer said its formulas were at first mostly referenced from Battle Cats Ultimate (github.com/battlecatsinfo/battlecatsinfo.github.io/issues/50), so its agreement is not an independent second source (D43); kept as a consistency check.",
           "path": "template/js/unit.mjs",
           "tier": "S2",
           "url": "https://github.com/battlecatsinfo/battlecatsinfo.github.io"
@@ -904,7 +904,7 @@
         }
       ],
       "statement": "A cat with Massive Damage does 3 times damage to an enemy with a trait it targets, plus up to 1 more with fruit treasures.",
-      "status": "cross-checked",
+      "status": "single-source",
       "title": "Massive Damage: attack factor",
       "wiki_check": "Read 2026-10-23 through Andrew's browser (docs/RECON.md section 9). The wiki gives the factor without fruit and with full fruit only, which matches; it does not give values for partial fruit, so the asterisk stays."
     },
@@ -912,7 +912,7 @@
       "basis": "derived",
       "equation": "5 + (1/3) * t/100 = 5 + t/300",
       "id": "insane_attack",
-      "independence_unproven": true,
+      "independence_unproven": false,
       "inputs": [
         {
           "description": "Fruit treasure value that applies.",
@@ -954,7 +954,7 @@
           "licence": "MIT",
           "lines": "374-376, 1672-1679",
           "name": "battlecatsinfo",
-          "note": null,
+          "note": "battlecatsinfo's main developer said its formulas were at first mostly referenced from Battle Cats Ultimate (github.com/battlecatsinfo/battlecatsinfo.github.io/issues/50), so its agreement is not an independent second source (D43); kept as a consistency check.",
           "path": "template/js/unit.mjs",
           "tier": "S2",
           "url": "https://github.com/battlecatsinfo/battlecatsinfo.github.io"
@@ -981,7 +981,7 @@
         }
       ],
       "statement": "A cat with Insane Damage does 5 times damage to an enemy with a trait it targets, plus up to 1 more with fruit treasures.",
-      "status": "cross-checked",
+      "status": "single-source",
       "title": "Insane Damage: attack factor",
       "wiki_check": "Read 2026-10-23 through Andrew's browser (docs/RECON.md section 9). The wiki gives the factor without fruit and with full fruit only, which matches; it does not give values for partial fruit, so the asterisk stays."
     },
@@ -989,7 +989,7 @@
       "basis": "derived",
       "equation": "0.5 - (0.1/3) * t/100 = 0.5 - t/3000",
       "id": "strong_defense",
-      "independence_unproven": true,
+      "independence_unproven": false,
       "inputs": [
         {
           "description": "Fruit treasure value that applies.",
@@ -1031,7 +1031,7 @@
           "licence": "MIT",
           "lines": "371-373, 1512-1522",
           "name": "battlecatsinfo",
-          "note": "Divides effective health by (0.5 - t/3000).",
+          "note": "Divides effective health by (0.5 - t/3000). battlecatsinfo's main developer said its formulas were at first mostly referenced from Battle Cats Ultimate (github.com/battlecatsinfo/battlecatsinfo.github.io/issues/50), so its agreement is not an independent second source (D43); kept as a consistency check.",
           "path": "template/js/unit.mjs",
           "tier": "S2",
           "url": "https://github.com/battlecatsinfo/battlecatsinfo.github.io"
@@ -1058,7 +1058,7 @@
         }
       ],
       "statement": "A cat with Strong Against takes half damage from an enemy with a trait it targets, down to 0.4 with fruit treasures.",
-      "status": "cross-checked",
+      "status": "single-source",
       "title": "Strong Against: share of damage taken",
       "wiki_check": "Read 2026-10-23 through Andrew's browser (docs/RECON.md section 9). The wiki gives the factor without fruit and with full fruit only, which matches; it does not give values for partial fruit, so the asterisk stays."
     },
@@ -1066,7 +1066,7 @@
       "basis": "derived",
       "equation": "0.25 - (0.05/3) * t/100  [BCU]; 1 / (4 + t/300)  [battlecatsinfo]; equal at t = 0 and t = 300 only",
       "id": "resistant_defense",
-      "independence_unproven": true,
+      "independence_unproven": false,
       "inputs": [
         {
           "description": "Fruit treasure value that applies.",
@@ -1109,7 +1109,7 @@
           "licence": "MIT",
           "lines": "377-379, 1512-1522",
           "name": "battlecatsinfo",
-          "note": "Multiplies effective health by (4 + t/300).",
+          "note": "Multiplies effective health by (4 + t/300). battlecatsinfo's main developer said its formulas were at first mostly referenced from Battle Cats Ultimate (github.com/battlecatsinfo/battlecatsinfo.github.io/issues/50), so its agreement is not an independent second source (D43); kept as a consistency check.",
           "path": "template/js/unit.mjs",
           "tier": "S2",
           "url": "https://github.com/battlecatsinfo/battlecatsinfo.github.io"
@@ -1136,7 +1136,7 @@
         }
       ],
       "statement": "A cat that is Resistant takes a quarter of the damage from an enemy with a trait it targets, down to a fifth with full fruit treasures.",
-      "status": "cross-checked",
+      "status": "single-source",
       "title": "Resistant: share of damage taken",
       "wiki_check": "Read 2026-10-23 through Andrew's browser (docs/RECON.md section 9). The wiki gives the factor without fruit and with full fruit only, which matches; it does not give values for partial fruit, so the asterisk stays and Q17 stays open."
     },
@@ -1144,7 +1144,7 @@
       "basis": "derived",
       "equation": "1/6 - (1/126) * t/100  [BCU]; 1 / (6 + t/300)  [battlecatsinfo]; equal at t = 0 and t = 300 only",
       "id": "insanely_tough_defense",
-      "independence_unproven": true,
+      "independence_unproven": false,
       "inputs": [
         {
           "description": "Fruit treasure value that applies.",
@@ -1187,7 +1187,7 @@
           "licence": "MIT",
           "lines": "377-379, 1512-1522",
           "name": "battlecatsinfo",
-          "note": "Multiplies effective health by (6 + t/300).",
+          "note": "Multiplies effective health by (6 + t/300). battlecatsinfo's main developer said its formulas were at first mostly referenced from Battle Cats Ultimate (github.com/battlecatsinfo/battlecatsinfo.github.io/issues/50), so its agreement is not an independent second source (D43); kept as a consistency check.",
           "path": "template/js/unit.mjs",
           "tier": "S2",
           "url": "https://github.com/battlecatsinfo/battlecatsinfo.github.io"
@@ -1214,7 +1214,7 @@
         }
       ],
       "statement": "A cat that is Insanely Tough takes a sixth of the damage from an enemy with a trait it targets, down to a seventh with full fruit treasures.",
-      "status": "cross-checked",
+      "status": "single-source",
       "title": "Insanely Tough: share of damage taken",
       "wiki_check": "Read 2026-10-23 through Andrew's browser (docs/RECON.md section 9). The wiki gives the factor without fruit and with full fruit only, which matches; it does not give values for partial fruit, so the asterisk stays and Q17 stays open."
     },
@@ -1315,7 +1315,7 @@
           "licence": "MIT",
           "lines": "1636-1642",
           "name": "battlecatsinfo",
-          "note": "Maximum mode multiplies by 2.",
+          "note": "Maximum mode multiplies by 2. battlecatsinfo's main developer said its formulas were at first mostly referenced from Battle Cats Ultimate (github.com/battlecatsinfo/battlecatsinfo.github.io/issues/50), so its agreement is not an independent second source (D43); kept as a consistency check.",
           "path": "template/js/unit.mjs",
           "tier": "S2",
           "url": "https://github.com/battlecatsinfo/battlecatsinfo.github.io"
@@ -1370,7 +1370,7 @@
           "licence": "MIT",
           "lines": "1560, 1682-1684",
           "name": "battlecatsinfo",
-          "note": "Option metal: treat a non-critical attack as 1.",
+          "note": "Option metal: treat a non-critical attack as 1. battlecatsinfo's main developer said its formulas were at first mostly referenced from Battle Cats Ultimate (github.com/battlecatsinfo/battlecatsinfo.github.io/issues/50), so its agreement is not an independent second source (D43); kept as a consistency check.",
           "path": "template/js/unit.mjs",
           "tier": "S2",
           "url": "https://github.com/battlecatsinfo/battlecatsinfo.github.io"
@@ -1477,7 +1477,7 @@
           "licence": "MIT",
           "lines": "538-540",
           "name": "battlecatsinfo",
-          "note": "DPS uses the total attack of all hits.",
+          "note": "DPS uses the total attack of all hits. battlecatsinfo's main developer said its formulas were at first mostly referenced from Battle Cats Ultimate (github.com/battlecatsinfo/battlecatsinfo.github.io/issues/50), so its agreement is not an independent second source (D43); kept as a consistency check.",
           "path": "template/js/unit.mjs",
           "tier": "S2",
           "url": "https://github.com/battlecatsinfo/battlecatsinfo.github.io"
@@ -1492,7 +1492,7 @@
       "basis": "modeled",
       "equation": "E = (1 - p) * normal + p * critical",
       "id": "expected_critical",
-      "independence_unproven": true,
+      "independence_unproven": false,
       "inputs": [
         {
           "description": "Critical chance in percent.",
@@ -1542,14 +1542,14 @@
           "licence": "MIT",
           "lines": "1636-1642, 1682-1684",
           "name": "battlecatsinfo",
-          "note": "Average mode multiplies by (1 + p/100); only hits with abilities enabled.",
+          "note": "Average mode multiplies by (1 + p/100); only hits with abilities enabled. battlecatsinfo's main developer said its formulas were at first mostly referenced from Battle Cats Ultimate (github.com/battlecatsinfo/battlecatsinfo.github.io/issues/50), so its agreement is not an independent second source (D43); kept as a consistency check.",
           "path": "template/js/unit.mjs",
           "tier": "S2",
           "url": "https://github.com/battlecatsinfo/battlecatsinfo.github.io"
         }
       ],
       "statement": "With a critical chance p on a hit, the average damage of that hit is (1 - p) times normal damage plus p times critical damage. Only hits the form's abilities apply to can be critical.",
-      "status": "cross-checked",
+      "status": "single-source",
       "title": "Expected damage with a critical chance",
       "wiki_check": null
     },
@@ -1645,7 +1645,7 @@
       "basis": "derived",
       "equation": "interval = last_foreswing + max(time_between_attacks - 1, backswing)",
       "id": "attack_interval",
-      "independence_unproven": true,
+      "independence_unproven": false,
       "inputs": [
         {
           "description": "Foreswing of the last hit.",
@@ -1687,14 +1687,14 @@
           "licence": "MIT",
           "lines": null,
           "name": "battlecatsinfo",
-          "note": "All 2,177 form rows satisfy this rule at this commit (Stage 1 check).",
+          "note": "All 2,177 form rows satisfy this rule at this commit (Stage 1 check). battlecatsinfo's main developer said its formulas were at first mostly referenced from Battle Cats Ultimate (github.com/battlecatsinfo/battlecatsinfo.github.io/issues/50), so its agreement is not an independent second source (D43); kept as a consistency check.",
           "path": "data/catstat.tsv",
           "tier": "S2",
           "url": "https://github.com/battlecatsinfo/battlecatsinfo.github.io"
         }
       ],
       "statement": "From the start of one attack to the start of the next: the last hit's foreswing, then the longer of (time between attacks minus 1) and the backswing.",
-      "status": "cross-checked",
+      "status": "single-source",
       "title": "Attack interval",
       "wiki_check": "The wiki page on attack timing could confirm the minus 1."
     },
@@ -1702,7 +1702,7 @@
       "basis": "derived",
       "equation": "tba_frames = stat_file_value * 2",
       "id": "tba_frames",
-      "independence_unproven": true,
+      "independence_unproven": false,
       "inputs": [
         {
           "description": "Column 4 of the unit's stat file.",
@@ -1730,14 +1730,14 @@
           "licence": "MIT",
           "lines": null,
           "name": "battlecatsinfo",
-          "note": "Basic Cat's time_between_attacks is 30 where the stat file has 15.",
+          "note": "Basic Cat's time_between_attacks is 30 where the stat file has 15. battlecatsinfo's main developer said its formulas were at first mostly referenced from Battle Cats Ultimate (github.com/battlecatsinfo/battlecatsinfo.github.io/issues/50), so its agreement is not an independent second source (D43); kept as a consistency check.",
           "path": "data/catstat.tsv",
           "tier": "S2",
           "url": "https://github.com/battlecatsinfo/battlecatsinfo.github.io"
         }
       ],
       "statement": "The stat file stores time between attacks in units of 2 frames.",
-      "status": "cross-checked",
+      "status": "single-source",
       "title": "Time between attacks in frames",
       "wiki_check": "The wiki page on attack timing could confirm it."
     },
@@ -1772,7 +1772,7 @@
           "licence": "MIT",
           "lines": "538-540",
           "name": "battlecatsinfo",
-          "note": null,
+          "note": "battlecatsinfo's main developer said its formulas were at first mostly referenced from Battle Cats Ultimate (github.com/battlecatsinfo/battlecatsinfo.github.io/issues/50), so its agreement is not an independent second source (D43); kept as a consistency check.",
           "path": "template/js/unit.mjs",
           "tier": "S2",
           "url": "https://github.com/battlecatsinfo/battlecatsinfo.github.io"

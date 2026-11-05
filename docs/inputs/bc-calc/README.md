@@ -49,18 +49,18 @@ $ bc-calc stats --dataset fixtures/bc-dataset-sample-en --unit 0 --form 0 --leve
 unit 0 form 0: level 10 (base 10, plus 0); treasures attack 300, health 300
 input: bc-dataset en 14.7.0 (from bc-dataset-sample-en; upstream BCData (fieryhenry), GitHub copy at ce139aac2d64); partial tables (a sample)
 
-result         value  unit    status          basis
-health           700  hp      cross-checked*  derived
-attack, hit 0     55  damage  cross-checked*  derived
+result         value  unit    status         basis
+health           700  hp      single-source  derived
+attack, hit 0     55  damage  single-source  derived
 
-cross-checked*: Two sources agree (Battle Cats Ultimate and battlecatsinfo), but their independence is not proven (docs/OPEN_QUESTIONS.md Q2).
+single-source: One source: Battle Cats Ultimate. battlecatsinfo agrees, but it took most of its formulas from Battle Cats Ultimate, so it is not a second source (docs/DECISIONS.md D43).
 Run with --explain to see every step.
 ```
 
 ```console example
 $ bc-calc explain --query fixtures/SYNTHETIC_cat_hp_query.json
 cat_hp: 700 hp
-status: cross-checked* (Two sources agree (Battle Cats Ultimate and battlecatsinfo), but their independence is not proven (docs/OPEN_QUESTIONS.md Q2).)
+status: single-source (One source: Battle Cats Ultimate. battlecatsinfo agrees, but it took most of its formulas from Battle Cats Ultimate, so it is not a second source (docs/DECISIONS.md D43).)
 basis: derived
 steps:
 1. Level used for scaling [level_total]: base_level = 10, plus_level = 0 -> 10
@@ -98,11 +98,11 @@ No number from bc-calc has been checked against the game yet. Statuses (details 
 |---|---|---|
 | verified-in-game | <!-- claim:formulas-verified-in-game -->0<!-- /claim --> | Matches a value a person saw in the game. |
 | cross-checked | <!-- claim:formulas-cross-checked -->0<!-- /claim --> | Two sources agree and are shown to be independent. None is, yet. |
-| cross-checked* | <!-- claim:formulas-cross-checked-star -->21<!-- /claim --> | Battle Cats Ultimate agrees with battlecatsinfo or the Battle Cats Wiki; the second is not shown to be independent of it. |
-| single-source | <!-- claim:formulas-single-source -->10<!-- /claim --> | One source so far. |
+| cross-checked* | <!-- claim:formulas-cross-checked-star -->7<!-- /claim --> | Battle Cats Ultimate and the Battle Cats Wiki agree; the wiki is not shown to be independent of it. |
+| single-source | <!-- claim:formulas-single-source -->24<!-- /claim --> | One source so far. Includes everything where only battlecatsinfo agrees with Battle Cats Ultimate, since battlecatsinfo took most of its formulas from it. |
 | unverified | <!-- claim:formulas-unverified -->0<!-- /claim --> | No source. Would ship disabled. |
 
-Each result shows the weakest status of the formulas it used, and its basis: `source` (read from an input), `derived` (computed from sources) or `modeled` (an average over chance-based abilities such as critical hits, always shown next to the guaranteed value). Test cases: <!-- claim:cases-golden -->0<!-- /claim --> golden (in-game), <!-- claim:cases-reference -->37<!-- /claim --> reference (battlecatsinfo agrees), <!-- claim:cases-regression -->200<!-- /claim --> regression (bc-calc's own earlier output, which proves nothing about the game). Every formula has a page in [docs/FORMULAS.md](docs/FORMULAS.md).
+Each result shows the weakest status of the formulas it used, and its basis: `source` (read from an input), `derived` (computed from sources) or `modeled` (an average over chance-based abilities such as critical hits, always shown next to the guaranteed value). Test cases: <!-- claim:cases-golden -->0<!-- /claim --> golden (in-game), <!-- claim:cases-reference -->37<!-- /claim --> reference (battlecatsinfo agrees: a consistency and regression check, not a second source), <!-- claim:cases-regression -->200<!-- /claim --> regression (bc-calc's own earlier output, which proves nothing about the game). Every formula has a page in [docs/FORMULAS.md](docs/FORMULAS.md).
 
 The data is from BCData's GitHub copy through bc-dataset: en, kr and tw 14.7.0 and jp 15.0.0, about a year behind the live game.
 
@@ -151,7 +151,7 @@ Use the "Report a wrong value" issue form, or "Submit a golden case" for a value
 
 ## Credits, license and non-affiliation
 
-bc-calc learned its formulas by reading [Battle Cats Ultimate](https://github.com/battlecatsultimate/BCU_java_util_common) (no licence found, so no code was copied) and [battlecatsinfo](https://github.com/battlecatsinfo/battlecatsinfo.github.io) (MIT; a small sample of its numbers is used as reference test cases). Its data comes from bc-dataset, built from [BCData by fieryhenry](https://github.com/fieryhenry/BCData). The [Battle Cats Wiki on Miraheze](https://battlecats.miraheze.org/wiki/Special_Abilities) is the community reference. Details and licences: [NOTICE](NOTICE).
+bc-calc learned its formulas by reading [Battle Cats Ultimate](https://github.com/battlecatsultimate/BCU_java_util_common) (no licence found, so no code was copied) and [battlecatsinfo](https://github.com/battlecatsinfo/battlecatsinfo.github.io) (MIT; its main developer confirmed its early formulas mostly came from Battle Cats Ultimate, so a small sample of its numbers is used as consistency test cases, not as a second source). Its data comes from bc-dataset, built from [BCData by fieryhenry](https://github.com/fieryhenry/BCData). The [Battle Cats Wiki on Miraheze](https://battlecats.miraheze.org/wiki/Special_Abilities) is the community reference. Details and licences: [NOTICE](NOTICE).
 
 Code and docs are under the Apache License 2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE)). Takedown requests: [docs/TAKEDOWN.md](docs/TAKEDOWN.md).
 

@@ -19,7 +19,7 @@ Sources, statuses and open questions are in `src/bc_calc/formulas.json` and docs
 | Alien and starred-alien enemies | Their magnified stats raise. | Their treasure factor enters the two sources' rounding at different points (Q4, Q5). |
 | Attack interval without an animation length | DPS and attack interval raise unless the caller supplies the animation length or the interval. | No reachable data source has the attack animation length yet (Q3, Andrew's decision 3). |
 | Full battle simulation | Not attempted. | DPS assumes the cat attacks without interruption: no walking, knockback, waves, surges or other battle events. |
-| Plus levels in the level multiplier | Computed (base plus plus level), but only BCU and battlecatsinfo say so. | The wiki pages read did not cover plus levels. |
+| Plus levels in the level multiplier | Computed (base plus plus level), but only BCU says so (battlecatsinfo agrees but took most formulas from BCU, D43). | The wiki pages read did not cover plus levels. |
 | Talent orbs, combos and Cat Base upgrades on stats | Not inputs. | Not v1. |
 
 ## Values bc-dataset does not publish (raise until you state them)

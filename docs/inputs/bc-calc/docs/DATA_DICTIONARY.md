@@ -16,7 +16,7 @@ Every formula bc-calc implements, with its sources and verification status. The 
 | `formulas[].basis` | string | yes | no | none | Basis of the formula's output. | `"derived"` |
 | `formulas[].equation` | string | yes | no | none | The equation in plain text. | `"m(L) = 1 - g[0]/100 + sum of g[block]/100 for each level...` |
 | `formulas[].id` | string | yes | no | none | Stable formula id. | `"level_multiplier"` |
-| `formulas[].independence_unproven` | boolean | yes | no | none | True when cross-checked rests on BCU and battlecatsinfo agreeing, whose independence is not proven (open question Q2). Shown as cross-checked*. | `true` |
+| `formulas[].independence_unproven` | boolean | yes | no | none | True when status is cross-checked but the agreeing sources (Battle Cats Ultimate and the Battle Cats Wiki) are not shown to be independent (D40). Shown as cross-checked*. Always false for other statuses. | `true` |
 | `formulas[].inputs` | array | yes | no | none | Inputs with units. | `[]` |
 | `formulas[].inputs[].description` | string | yes | no | none | Plain description. | `"Base level plus plus level."` |
 | `formulas[].inputs[].name` | string | yes | no | none | Input name as used in the equation. | `"level"` |

@@ -1,28 +1,27 @@
 {
   "source_repo": "bc-calc (local suite folder; planned public URL https://github.com/ASM-21/bc-calc)",
-  "source_commit": "53f5284f1eee964affcae0f6ecd016e0e252d04b",
+  "source_commit": "fb48e7f15bc8846bdb14acfa80ec7e7e9cf242c4",
   "source_status": "Status: STAGE 3 COMPLETE",
   "tag": null,
   "planned_tag": "v0.1.0",
   "published": false,
-  "copied_utc": "2026-11-01T19:31:55Z",
+  "copied_utc": "2026-11-05T22:45:35Z",
   "copied_by": "suite orchestrator (orchestrator/feed_sibling_inputs.py)",
   "files_sha256": {
-    "docs/FORMULAS.md": "e06f56b0fa9786a0b0fa9f3ad92692a216291121934cde9e47548e9746dd4859",
-    "docs/LIMITATIONS.md": "5bd3c85497a9cbaa72467d18e276eb486547a88a58ac6473bfe54f9fb9f4c534",
-    "docs/ACCURACY.md": "aa4aff090969fdaf647fa0bc97c81b69aeea572715795a2b57dde3b5cb6bdd01",
-    "docs/DATA_DICTIONARY.md": "4a7156b92010be088fe7f30d8d318f5cde375766681291b17a63e70c25c888d6",
+    "docs/FORMULAS.md": "fe444bc1fe7e9a120e3f2abce35a0a56b0e2b43bc8f3727457fd5296b6f373f6",
+    "docs/LIMITATIONS.md": "6ab346f18fc545d50258c466946b6633677ee938a14947d5f2d9075463c2aaea",
+    "docs/ACCURACY.md": "fbf5858704cac18e5485b79e1371d919eba5ef91f737306fed4b04cefdf04e72",
+    "docs/DATA_DICTIONARY.md": "814396938ea396da1d0c276ae6e2838fb969e54a6d135ce2f62f914334787344",
     "docs/CLI.md": "e9ea617cec7959ca64bd525432876f06f2773c986a45cee8cb0b3eefc219a581",
     "docs/DATASET.md": "f0b719bb5acf4a5f72a6b2a4c26a02efe7eaf0787972901c195cdebe3832325a",
     "schemas/result.schema.json": "d007ac21163f3db3b509903efd3493e0afd448690b7ffb09d8c28391f1d428d3",
     "schemas/query.schema.json": "6f9ddb086250c458deb7f2770d114d26a40960c74ae8349eaaf3d98a67d173ee",
-    "src/bc_calc/formulas.json": "d92ae48579873c8b321c2bb7e35c428fb12b79016bdd620eed88581e9010a34d",
-    "README.md": "d579472fc61f2a4b1b41c13df5d006a13c66fa2094450db100292598c343e439",
+    "src/bc_calc/formulas.json": "c553011b004b336ba73a43c23601df858b29ed2f5ba078415bd761d8690165b1",
+    "README.md": "a4a975927b8405f83328a7679905180f1dc9b0a53247e939f2ad6e2a0badd7ff",
     "pyproject.toml": "6011ff1e323fee384b358d3a996777e7aa690846d51016c679be4441509538dd"
   },
   "notes": [
-    "bc-calc passed its Stage 3 audit and gate 2 (Andrew, 2026-10-31, after the post-audit fixes verified at 7402d37). There is no public repo or tag yet: the suite publishes each tool only at launch. Until then the release reference is this commit of the local repo /home/claude/bc-suite/bc-calc (read it at this commit, never import it from that folder at runtime); the planned first tag is v0.1.0, installed as pip install git+https://github.com/ASM-21/bc-calc@v0.1.0.",
-    "bc-calc's JSON results keep status to the four A3 values and add independence_unproven (true means cross-checked*, Andrew's suite-wide rule of 2026-10-31). Use only mechanics bc-calc supports; everything else goes in bc-counters' not-modeled list.",
-    "Refreshed 2026-11-01 from 53f5284: bc-calc took in bc-dataset 04eb5bc's per-column independence flags (ACCURACY.md, DATASET.md and DATA_DICTIONARY.md changed; no formula status changed)."
+    "bc-calc passed its Stage 3 audit and gate 2 (Andrew, 2026-10-31). Release reference: the local annotated tag v0.1.0, moved on 2026-11-05 to this commit (fb48e7f) after the relabel; it has never been published. Install it from that tag of /home/claude/bc-suite/bc-calc, never import it from the folder.",
+    "Relabel of 2026-11-05 (bc-calc D43): battlecatsinfo is not a second source (its main developer, https://github.com/battlecatsinfo/battlecatsinfo.github.io/issues/50), so the 14 formulas that rested on BCU plus battlecatsinfo are single-source; the 7 resting on BCU plus the wiki stay cross-checked*; all 61 input columns are single-source."
   ]
 }
