@@ -7,7 +7,7 @@ Checks only a person can do, most important first (CLAUDE.md A8). Each takes a p
 - A golden case is one YAML file in `tests/golden/`, named `G0001.yml`, `G0002.yml` and so on (the next free number), checked against `schemas/golden_case.schema.json`. Copy this and fill it in:
 
 ```yaml
-schema_version: "0.2.0"
+schema_version: "0.3.0"
 id: G0001
 fact: lineup_slots        # lineup_slots, lineup_rows or stage_enemy_ids
 kind: in-game             # in-game, or wiki for a wiki revision

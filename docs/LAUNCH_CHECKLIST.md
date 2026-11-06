@@ -25,7 +25,7 @@ Items added during Stage 2 (each is a human task; nothing is posted by an AI ses
    >
    > Hi! I maintain bc-counters (https://github.com/ASM-21/bc-counters), an open, offline tool that suggests Battle Cats lineups for a stage and shows every reason with its source. Your Party Planner does a similar job with a richer model, so I would like to link to CompaNyan from our README, and I would be glad if you linked back. bc-counters is Apache-2.0; nothing of CompaNyan was copied. Happy to hear any feedback.
 
-4. Act on the Stage 3 audit's findings and fill the benchmark (docs/BENCHMARKS.md) before announcing widely; until the benchmark has at least 20 reviewed stages, say "beta" everywhere.
+4. Act on the open findings of the Stage 3 audit and of its delta audit of the post-audit changes (docs/AUDIT.md) and fill the benchmark (docs/BENCHMARKS.md) before announcing widely; until the benchmark has at least 20 reviewed stages, say "beta" everywhere.
 5. Coordinate with the maintainers of the projects this tool reads (bc-dataset and bc-calc in this suite; Battle Cats Ultimate and battlecatsinfo as sources read for understanding) and with the CompaNyan issue above.
 
 ## Where to announce
@@ -36,4 +36,4 @@ Items added during Stage 2 (each is a human task; nothing is posted by an AI ses
 
 ## Draft announcement
 
-> bc-counters is a free, open tool that suggests lineups for a Battle Cats stage from the cats you own, and shows why: damage numbers, trait coverage, weak points and what it cannot model. It is not a simulator and it is in beta. Stages with aliens, crowns or time limits get a warning instead of a ranking. Your cat list never leaves your browser, and it never asks for transfer codes. It covers en, jp, kr and tw data, about a year behind the live game. Feedback and wiki-based checks are very welcome: the repo explains how to report a wrong value.
+> bc-counters is a free, open tool that suggests lineups for a Battle Cats stage from the cats you own, and shows why: damage numbers, trait coverage, weak points and what it cannot model. It is not a simulator and it is in beta. Stages with aliens, crowns or time limits, or mostly enemies whose counters it cannot score, get a warning instead of a ranking. Your cat list never leaves your browser, and it never asks for transfer codes. It covers en, jp, kr and tw data, about a year behind the live game. Feedback and wiki-based checks are very welcome: the repo explains how to report a wrong value.

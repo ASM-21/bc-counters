@@ -17,7 +17,8 @@ Breaking changes to outputs or schemas happen only in major versions.
   witch, eva, colossus, behemoth or sage enemies get a warning instead of a
   ranking; every result says threat shares ignore when enemies appear; lineups
   and slots that are near-ties are marked as close calls (new weight
-  `close_call_pct`). Schemas 0.3.0; site data rebuilt.
+  `close_call_pct`). Schemas 0.3.0; site data rebuilt. A weights file given with
+  `--weights` must now set `close_call_pct` too (start from config/weights.yml).
 
 ### Added
 
@@ -61,6 +62,10 @@ Breaking changes to outputs or schemas happen only in major versions.
 
 ### Fixed
 
+- Delta audit: a close call whose runner-up is another form of the same cat
+  now says so ("another form of this cat") in the CLI and the site, instead of
+  reading as a different cat. Player docs cite docs/DECISIONS.md entries
+  instead of naming who decided.
 - Stage 3 audit: a missing or unreadable `--weights` file, or a folder given
   as owned.json, now exits 3 with a message instead of a stack trace.
 - Stage 3 audit: summon-only forms (stored cost 0, recharge 0) no longer set
