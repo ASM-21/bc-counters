@@ -29,7 +29,7 @@ Suggestions, not guarantees. This does not simulate the battle. Status: heuristi
 
 Lineup 1 (score 0.178)
   row 1 slot 1: unit 0 form 0 Cat [economy]
-      Close call: Macho Cat (unit 0 form 1) was almost as good for this slot.
+      Close call: another form of this cat, Macho Cat (form 1), was almost as good for this slot.
       Level 35 (from your list); tier lv30 used.
 ...
 ```
@@ -61,7 +61,7 @@ The reasons shown for slot 1, <!-- claim:example-first-cat -->Dark Lord Zeus (46
 - Stored cost 3300, recharge 160.0 s.
 - At least 9.5 s between attacks (a modeled lower bound).
 <!-- /claim -->
-Coverage of the stage's enemy traits: <!-- claim:example-coverage -->floating 9% (covered by Heracrist, Dawnbringer Izanagi); traitless 91% (covered by Dark Lord Zeus, Izanami of Dusk)<!-- /claim -->. In this mode <!-- claim:example-not-scored -->806<!-- /claim --> forms are listed as not scored, because bc-calc gives no number for an ability they have. Every result also lists its weak points, the closest single swaps, and what the model does not model. Near-ties are marked as close calls: here <!-- claim:example-close-call-lineups -->2<!-- /claim --> of the three lineups score within <!-- claim:close-call-default -->2.0<!-- /claim --> percent of the next one, and <!-- claim:example-close-call-slot-pct -->43<!-- /claim --> percent of slots had another cat within that margin, so read the order below the first slots as a list of good options, not a strict ranking.
+Coverage of the stage's enemy traits: <!-- claim:example-coverage -->floating 9% (covered by Heracrist, Dawnbringer Izanagi); traitless 91% (covered by Dark Lord Zeus, Izanami of Dusk)<!-- /claim -->. In this mode <!-- claim:example-not-scored -->806<!-- /claim --> forms are listed as not scored, because bc-calc gives no number for an ability they have. Every result also lists its weak points, the closest single swaps, and what the model does not model. Near-ties are marked as close calls: here <!-- claim:example-close-call-lineups -->2<!-- /claim --> of the three lineups score within <!-- claim:close-call-default -->2.0<!-- /claim --> percent of the next one, and <!-- claim:example-close-call-slot-pct -->43<!-- /claim --> percent of slots had another cat, or another form of the same cat, within that margin, so read the order below the first slots as a list of good options, not a strict ranking.
 
 ## What it is not
 
@@ -127,7 +127,7 @@ Every field of every file, with units: [docs/DATA_DICTIONARY.md](docs/DATA_DICTI
 
 **Why is there no ranking for this stage?** It has an alien or starred enemy, a time limit, more than one crown, or a cost limit, or <!-- claim:unmodeled-block-pct -->50<!-- /claim --> percent or more of its threat is witch, eva, colossus, behemoth or sage enemies, whose counters are not scored (<!-- claim:blocked-unmodeled-en -->210<!-- /claim --> en stages). The model cannot represent those honestly, so it shows the warning instead.
 
-**What is a close call?** Two lineups, or two cats for one slot, whose scores are within a small margin (the `close_call_pct` weight). The order between them says little; pick by what you know about the stage.
+**What is a close call?** Two lineups, or two cats (or two forms of one cat) for one slot, whose scores are within a small margin (the `close_call_pct` weight). The order between them says little; pick by what you know about the stage.
 
 **What does "restrictions and crowns not checked" mean?** bc-dataset links <!-- claim:site-linked-family-count -->9<!-- /claim --> of its <!-- claim:site-family-count -->18<!-- /claim --> stage groups to the game's map numbers; for the others the stage's lineup rules and crowns are unknown, so check the stage yourself.
 

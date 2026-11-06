@@ -2,7 +2,7 @@
 // ranks with model.js. Everything the user enters stays in this browser; the
 // share link puts the settings in the URL hash, which browsers do not send to
 // the server.
-import { prepare, rank } from "./model.js";
+import { closeCallText, prepare, rank } from "./model.js";
 
 const $ = (id) => document.getElementById(id);
 const state = { region: "en", stageId: null, cache: {}, weightsDoc: null, messages: null };
@@ -172,9 +172,8 @@ function renderResult(r) {
       const d = el("details");
       d.append(el("summary", { text: `Row ${s.row}, slot ${s.position}: ${s.unit_name || "(no name)"} (unit ${s.unit_id}, form ${s.form})${s.roles.length ? `: ${s.roles.join(", ")}` : ""}${s.close_call ? " (close call)" : ""}` }));
       const reasonTexts = s.reasons.map((x) => x.text);
-      if (s.close_call && s.runner_up) {
-        reasonTexts.unshift(`Close call: ${s.runner_up.unit_name || "(no name)"} (unit ${s.runner_up.unit_id}, form ${s.runner_up.form}) was almost as good for this slot.`);
-      }
+      const closeText = closeCallText(s);
+      if (closeText) reasonTexts.unshift(closeText);
       d.append(listOf(reasonTexts));
       ol.append(el("li", {}, d));
     }

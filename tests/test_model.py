@@ -396,3 +396,30 @@ def test_every_result_carries_the_timing_caveat(real):
     for stage in ("RS-000-00", "RR-000-00"):
         assert any(line.startswith("When enemies appear") for line in
                    rank(real, None, stage)["not_modeled"])
+
+
+def test_close_call_text_says_when_the_runner_up_is_the_same_cat():
+    """Delta audit: a runner-up may be another form of the picked cat (D-53); the text
+    must say so instead of presenting it as another cat. Same text in model.js
+    (tests/js/format.test.mjs)."""
+    from bc_counters.model import close_call_text
+    other = {"unit_id": 0, "form": 0, "unit_name": "Cat", "close_call": True,
+             "runner_up": {"unit_id": 168, "form": 2, "unit_name": "Assassinlan Pasalan"}}
+    same = {"unit_id": 0, "form": 0, "unit_name": "Cat", "close_call": True,
+            "runner_up": {"unit_id": 0, "form": 1, "unit_name": None}}
+    assert close_call_text(other) == ("Close call: another cat, Assassinlan Pasalan (unit "
+                                      "168, form 2), was almost as good for this slot.")
+    assert close_call_text(same) == ("Close call: another form of this cat, (no name) "
+                                     "(form 1), was almost as good for this slot.")
+    assert close_call_text(dict(other, close_call=False)) is None
+    assert close_call_text(dict(other, runner_up=None)) is None
+
+
+def test_cli_close_call_line_names_another_form_of_the_same_cat(capsys):
+    from bc_counters.cli import main
+    path = ROOT / "tests/fixtures/owned/valid/SYNTHETIC_owned_two_forms.json"
+    assert main(["stage", "RS-000-00", "--owned", str(path), "--data",
+                 str(ROOT / "site" / "data")]) == 0
+    out = capsys.readouterr().out
+    assert ("Close call: another form of this cat, Macho Cat (form 1), was almost as good "
+            "for this slot.") in out

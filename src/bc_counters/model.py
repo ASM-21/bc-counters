@@ -78,6 +78,20 @@ def pct(share: float) -> str:
     return fmt_int(share * 100)
 
 
+def close_call_text(slot: dict[str, Any]) -> str | None:
+    """The close-call line for a result slot, or None (same text in model.js). The
+    runner-up may be another form of the same cat (D-53), and the text says so."""
+    ru = slot.get("runner_up")
+    if not slot.get("close_call") or ru is None:
+        return None
+    name = ru["unit_name"] or "(no name)"
+    if ru["unit_id"] == slot["unit_id"]:
+        return (f"Close call: another form of this cat, {name} (form {ru['form']}), was "
+                "almost as good for this slot.")
+    return (f"Close call: another cat, {name} (unit {ru['unit_id']}, form {ru['form']}), was "
+            "almost as good for this slot.")
+
+
 def tier_ids(unit: dict[str, Any]) -> list[str]:
     return [t for t, v in unit["tiers"].items() if v is not None]
 

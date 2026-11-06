@@ -18,7 +18,7 @@ weights:
     max: 20.0
     step: 0.5
     unit: pct
-    description: A lineup whose value, or a slot whose pick gain, is within this percent of the next lineup or the best other cat for that slot is marked a close call (a near-tie). Labels only; it does not change the ranking.
+    description: A lineup whose value, or a slot whose pick gain, is within this percent of the next lineup or of the best other form for that slot (which may be another form of the same cat) is marked a close call (a near-tie). Labels only; it does not change the ranking.
     effect: Raising it marks more close calls; 0 marks only exact ties.
   - id: coverage
     value: 1.0

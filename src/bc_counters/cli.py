@@ -18,6 +18,7 @@ from bc_counters.errors import (
     InputError,
     explain,
 )
+from bc_counters.model import close_call_text
 from bc_counters.stage_data import StageData
 
 EXIT_CODES = """exit codes:
@@ -76,10 +77,9 @@ def print_result(r: dict) -> None:
         for s in lineup["slots"]:
             print(f"  row {s['row']} slot {s['position']}: unit {s['unit_id']} form "
                   f"{s['form']} {s['unit_name'] or ''} [{', '.join(s['roles'])}]".rstrip())
-            if s["close_call"] and s["runner_up"]:
-                ru = s["runner_up"]
-                print(f"      Close call: {ru['unit_name'] or '(no name)'} (unit "
-                      f"{ru['unit_id']} form {ru['form']}) was almost as good for this slot.")
+            close_text = close_call_text(s)
+            if close_text:
+                print(f"      {close_text}")
             for reason in s["reasons"]:
                 print(f"      {reason['text']}")
         cov = [f"{c['trait']} {c['share_pct']:.0f}%: "

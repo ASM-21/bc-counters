@@ -23,6 +23,16 @@ export function fmt2(x) {
 }
 
 const pct = (share) => fmtInt(share * 100);
+
+export function closeCallText(slot) {
+  const ru = slot.runner_up;
+  if (!slot.close_call || ru === null || ru === undefined) return null;
+  const name = ru.unit_name || "(no name)";
+  if (ru.unit_id === slot.unit_id) {
+    return `Close call: another form of this cat, ${name} (form ${ru.form}), was almost as good for this slot.`;
+  }
+  return `Close call: another cat, ${name} (unit ${ru.unit_id}, form ${ru.form}), was almost as good for this slot.`;
+}
 const ROLE_ORDER = ["damage", "frontline", "long range", "economy", "crowd control"];
 const CC_ABILITIES = ["freeze", "slow", "knockback"];
 
