@@ -6,7 +6,7 @@ How far each part of bc-counters can be trusted (CLAUDE.md A3). Nothing here has
 
 - **verified-in-game**: matches what a person saw in the game, stored as a golden case in tests/golden/.
 - **cross-checked**: two independent sources agree.
-- **cross-checked\***: two sources agree (here usually Battle Cats Ultimate and battlecatsinfo), but they have not been shown to be independent of each other (suite rule of 2026-10-31).
+- **cross-checked\***: two sources agree, but they have not been shown to be independent of each other (suite rule of 2026-10-31). Battle Cats Ultimate (BCU) and battlecatsinfo no longer count as two sources: battlecatsinfo's main developer said its formulas were referenced from BCU early on (https://github.com/battlecatsinfo/battlecatsinfo.github.io/issues/50; docs/DECISIONS.md D-55), so agreement between them is one source. No row below is cross-checked\* today.
 - **single-source**: one source so far.
 - **unverified**: no source. Such an item would ship disabled.
 - **modeled**: a choice of this tool's model (a weight, a setting, an assumption), not a game fact. It can be changed or switched off.
@@ -20,18 +20,18 @@ The README counts these rows.
 <!-- status-table -->
 | Item | Basis | Status | Source |
 |---|---|---|---|
-| Stage spawn lines: enemy, count, magnification, boss, triggers | source | cross-checked\* | bc-dataset `stage_spawns` (BCU and battlecatsinfo agree) |
-| Enemy base stats: hit points, range, speed | source | cross-checked\* | bc-dataset `enemy_stats` |
-| Enemy star code (starred aliens and others) | source | cross-checked\* | bc-dataset `enemies.star_code` |
-| Restriction values (rarity, deploy limit, first row, cost, unit groups) | source | cross-checked\* | bc-dataset `stage_restrictions`, `unit_groups` |
+| Stage spawn lines: enemy, count, magnification, boss, triggers | source | single-source | bc-dataset `stage_spawns` (BCU's reading; battlecatsinfo agrees but is not a second source, D-55) |
+| Enemy base stats: hit points, range, speed | source | single-source | bc-dataset `enemy_stats` |
+| Enemy star code (starred aliens and others) | source | single-source | bc-dataset `enemies.star_code` |
+| Restriction values (rarity, deploy limit, first row, cost, unit groups) | source | single-source | bc-dataset `stage_restrictions`, `unit_groups` |
 | How restrictions combine at a crown level | derived | single-source | BCU Limit.combine, as bc-dataset ID_SCHEME.md describes it; battlecatsinfo's stage.js ports that function line by line, so it is not a second source (Stage 3 audit) |
-| Unit stats: cost, recharge, range, hit points at level 1 | source | cross-checked\* | bc-dataset `unit_form_stats` |
-| Unit rarity code and level caps | source | cross-checked\* | bc-dataset `units` |
-| Cat hit points at a level (treasures 300) | derived | cross-checked\* | bc-calc `cat_hp` |
-| Enemy hit points under magnification | derived | cross-checked\* | bc-calc `enemy_hp` (null where its readings disagree) |
-| Frame rate, 30 per second | source | cross-checked\* | bc-calc `frames.py` |
-| Summon-only units (16 of 17) | derived | cross-checked\* | BCU rule (stat index 110) on BCData unit files, and battlecatsinfo `cat.tsv` (D-40) |
-| Stage family code | source | cross-checked\* | bc-dataset `stages` |
+| Unit stats: cost, recharge, range, hit points at level 1 | source | single-source | bc-dataset `unit_form_stats` |
+| Unit rarity code and level caps | source | single-source | bc-dataset `units` |
+| Cat hit points at a level (treasures 300) | derived | single-source | bc-calc `cat_hp`: its level and treasure formulas rest on BCU and the Battle Cats Wiki, but the result takes the weakest status of its steps, and its round-half-up step rests on BCU alone |
+| Enemy hit points under magnification | derived | single-source | bc-calc `enemy_hp` (null where its readings disagree) |
+| Frame rate, 30 per second | source | single-source | bc-calc `frames.py` (formula frame_rate) |
+| Summon-only units (16 of 17) | derived | single-source | BCU rule (stat index 110) on BCData unit files; battlecatsinfo `cat.tsv` agrees, a consistency check only (D-40, D-55) |
+| Stage family code | source | single-source | bc-dataset `stages` |
 | Stage time limit | source | single-source | bc-dataset `stages` |
 | Damage per attack against a trait | derived | single-source | bc-calc `burst` (multiplier order from BCU only, bc-calc D23) |
 | Attack cycle lower bound | derived | single-source | bc-calc `attack_interval` with no backswing; a lower bound |
@@ -40,7 +40,7 @@ The README counts these rows.
 | Enemy abilities and immunities | source | single-source | bc-dataset `enemy_abilities` |
 | Unit abilities and their chance | source | single-source | bc-dataset `unit_form_abilities` |
 | Map link: which stages have restrictions and crowns | derived | single-source | bc-dataset D-44 (battlecatsinfo alone; 9 of 18 families) |
-| Crown count of a map | source | single-source | bc-dataset `stage_maps.star_count` (value cross-checked\*, link single-source) |
+| Crown count of a map | source | single-source | bc-dataset `stage_maps.star_count` (value and map link each rest on one source) |
 | Lineup size: 2 rows of 5 | source | single-source | BCU `battle/LineUp.java` line 27 (`Form[2][5]`) |
 | One form of a unit per lineup | source | single-source | BCU `battle/LineUp.java` lines 165 to 175 |
 | Freeze, slow and knockback reach only enemies with a target trait of the cat | source | single-source | BCU `battle/entity/Entity.java` processProcs and traitCompatible, lines 1889 to 1891 and 2341 to 2353 (Stage 3 audit) |

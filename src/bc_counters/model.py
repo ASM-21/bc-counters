@@ -41,11 +41,12 @@ GLOBAL_NOT_MODELED = (
     "Treasures: assumed at maximum for attack and health, with no fruit treasures.",
     "The cost a unit has in battle: only the stored cost is known.",
     "Money, the wallet and worker cat levels: the wallet setting is a heuristic.",
-    "When enemies appear: threat shares count an enemy the same whether it spawns at the "
-    "start or only after many minutes (Andrew's decision of 2026-11-04 keeps this until the "
-    "benchmark can test a time weighting).",
+    "When enemies appear: an enemy that only shows up after many minutes counts as much as "
+    "one that is there from the start, so a late boss can steer the lineup more than it "
+    "should. This stays until the benchmark can test a better rule (docs/DECISIONS.md "
+    "D-52).",
     "Summoning: units that only appear when another cat summons them are left out of "
-    "lineups (BCU's rule, checked against battlecatsinfo). The own-everything mode also "
+    "lineups (Battle Cats Ultimate's rule on the game files). The own-everything mode also "
     "leaves out forms with no name in this region, which may not be available there.",
 )
 ROLE_ORDER = ("damage", "frontline", "long range", "economy", "crowd control")

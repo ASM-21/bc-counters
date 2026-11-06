@@ -33,7 +33,7 @@ def for_data(region: str, game_version: str, form_costs: dict[tuple[int, int], i
 
     Gate: every form with a stored cost of 0 must belong to a listed unit, and every
     listed unit present in the data must have cost 0 (on every region at bc-dataset
-    5b30c99 the two sets are equal). A mismatch, or cost-0 forms with no list for this
+    5b30c99 and b584f08 the two sets are equal). A mismatch, or cost-0 forms with no list for this
     version, stops the build so a person rechecks the list.
     """
     entry = load()["regions"].get(region)

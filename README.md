@@ -81,8 +81,8 @@ Statuses of the facts and rules it uses (details and sources in [docs/ACCURACY.m
 |---|---|---|
 | verified-in-game | <!-- claim:accuracy-verified -->0<!-- /claim --> | Matches what a person saw in the game. |
 | cross-checked | <!-- claim:accuracy-cross-checked -->0<!-- /claim --> | Two independent sources agree. |
-| cross-checked\* | <!-- claim:accuracy-cross-checked-star -->11<!-- /claim --> | Two sources agree, but they have not been shown to be independent. |
-| single-source | <!-- claim:accuracy-single-source -->16<!-- /claim --> | One source so far. |
+| cross-checked\* | <!-- claim:accuracy-cross-checked-star -->0<!-- /claim --> | Two sources agree, but they have not been shown to be independent. |
+| single-source | <!-- claim:accuracy-single-source -->27<!-- /claim --> | One source so far. |
 | unverified | <!-- claim:accuracy-unverified -->0<!-- /claim --> | No source; would ship disabled. |
 | modeled | <!-- claim:accuracy-modeled -->8<!-- /claim --> | A choice of the model (weights, wallet, treasures), not a game fact. |
 
@@ -143,7 +143,7 @@ Use the "Report a wrong value" issue form with the game version, region, what th
 
 ## Credits, license and non-affiliation
 
-Built on bc-dataset and bc-calc (this suite), which read [BCData](https://github.com/fieryhenry/BCData) by fieryhenry (game files), [Battle Cats Ultimate](https://github.com/battlecatsultimate/BCU_java_util_common) (read for understanding; no licence found, no code copied) and [battlecatsinfo](https://github.com/battlecatsinfo/battlecatsinfo.github.io) (MIT). Links point to [The Battle Cats Wiki](https://battlecats.miraheze.org/) (CC BY-SA 4.0); no wiki text is copied. A tool with a similar job is the Party Planner in [Battle Cats CompaNyan](https://github.com/Ishidad/Battle-Cats-CompaNyan).
+Built on bc-dataset and bc-calc (this suite), which read [BCData](https://github.com/fieryhenry/BCData) by fieryhenry (game files), [Battle Cats Ultimate](https://github.com/battlecatsultimate/BCU_java_util_common) (read for understanding; no licence found, no code copied) and [battlecatsinfo](https://github.com/battlecatsinfo/battlecatsinfo.github.io) (中文網, MIT; used as a consistency check, not a second source, because its formulas were referenced from Battle Cats Ultimate). Links point to [The Battle Cats Wiki](https://battlecats.miraheze.org/) (CC BY-SA 4.0); no wiki text is copied. A tool with a similar job is the Party Planner in [Battle Cats CompaNyan](https://github.com/Ishidad/Battle-Cats-CompaNyan).
 
 Code and docs are under the Apache License 2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE)). Takedown requests: [docs/TAKEDOWN.md](docs/TAKEDOWN.md).
 

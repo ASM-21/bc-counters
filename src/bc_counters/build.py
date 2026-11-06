@@ -56,9 +56,9 @@ def _label(field: str, status: str, basis: str, source: str) -> dict[str, Any]:
 
 
 THREAT_LABELS = [
-    _label("profiles[].spawns[]", "cross-checked*", "source",
+    _label("profiles[].spawns[]", "single-source", "source",
            "bc-dataset stage_spawns (counts, magnification, boss, triggers)"),
-    _label("profiles[].spawns[].hp_magnified", "cross-checked*", "derived",
+    _label("profiles[].spawns[].hp_magnified", "single-source", "derived",
            "bc-calc enemy_hp; null where bc-calc refuses"),
     _label("profiles[].restrictions", "single-source", "derived",
            "bc-dataset stage_restrictions combined at the first crown level; the map link "
@@ -85,8 +85,8 @@ def unit_labels(seen: dict[str, list[str]]) -> list[dict[str, Any]]:
                "bc-calc burst against a trait-less hypothetical enemy"),
         _label("units[].tiers.*.damage_by_trait", dmg, "derived",
                "bc-calc burst against a hypothetical enemy with that one trait"),
-        _label("units[].cost_eoc1_raw", "cross-checked*", "source", "bc-dataset"),
-        _label("units[].range", "cross-checked*", "source", "bc-dataset"),
+        _label("units[].cost_eoc1_raw", "single-source", "source", "bc-dataset"),
+        _label("units[].range", "single-source", "source", "bc-dataset"),
         _label("units[].attack_cycle_lower_bound_frames", "single-source", "modeled",
                "bc-calc attack_interval with no backswing (a lower bound)"),
     ]

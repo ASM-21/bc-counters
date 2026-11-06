@@ -269,4 +269,7 @@ After gate 2 (Andrew, 2026-11-04). Not part of the audit itself; made by the bui
 | A-6 | Mark near-ties | `close_call` on lineups and slots with `runner_up`, from the modeled weight `close_call_pct` (2.0) in config/weights.yml; CLI, JSON and site; labels only (D-53) | c91caf1 |
 | B-9 | (with the rebuild) | Weight descriptions corrected; site/data rebuilt; schemas 0.3.0 (D-54) | c91caf1 |
 
+| (relabel) | battlecatsinfo is not a second source (its developer, https://github.com/battlecatsinfo/battlecatsinfo.github.io/issues/50) | Inputs bc-dataset b584f08 and bc-calc fb48e7f; wheel rebuilt from the moved v0.1.0 tag; fixture recut and site/data rebuilt; every BCU-plus-battlecatsinfo status single-source (cross-checked\* 0, single-source 27); NOTICE and README credit battlecatsinfo (中文網) as a consistency check (D-55) | see git log, 2026-11-06 |
+| (minor) | Plain words on results | The spawn-time line in "Not modeled" explains the effect for players and points to docs/DECISIONS.md (D-56) | same |
+
 Acceptance criterion 6 is now met for stages dominated by unmodeled traits; unlinked families stay ranked with a warning (D-25). Criterion 3 stays partly met (B-5). `make verify` (also with CI=true) and `make ship-check` pass from a fresh clone after these changes.

@@ -830,7 +830,7 @@ def summon_units_schema() -> dict[str, Any]:
                  "unit_ids": array("Summon-only unit IDs (BCU's rule).", [[729]],
                                    {"minimum": 0, "type": "integer"}),
                  "both_readings": array("Of those, the ones battlecatsinfo also marks "
-                                        "(cross-checked*).", [[729]],
+                                        "(a consistency check, not a second source).", [[729]],
                                         {"minimum": 0, "type": "integer"}),
                  "bcu_rule_only": array("The ones battlecatsinfo is silent about "
                                         "(single-source).", [[825]],

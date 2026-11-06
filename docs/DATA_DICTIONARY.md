@@ -444,7 +444,7 @@ config/summon_units.yml: units another cat summons in battle, written by tools/s
 | `$defs.entry.bcdata_commit` | string | yes | no | none | BCData commit read. | `"ce139aac00000000000000000000000000000000"` |
 | `$defs.entry.bcdata_folder` | string | yes | no | none | BCData version folder. | `"14.7.0en"` |
 | `$defs.entry.bcu_rule_only` | array | yes | no | none | The ones battlecatsinfo is silent about (single-source). | `[825]` |
-| `$defs.entry.both_readings` | array | yes | no | none | Of those, the ones battlecatsinfo also marks (cross-checked*). | `[729]` |
+| `$defs.entry.both_readings` | array | yes | no | none | Of those, the ones battlecatsinfo also marks (a consistency check, not a second source). | `[729]` |
 | `$defs.entry.game_version` | string | yes | no | none | Game version the list was derived for. | `"14.7.0"` |
 | `$defs.entry.summoned_by` | object | yes | no | none | Summoned unit ID to [unit_id, form] summoners. | `{"825": [[824, 0]]}` |
 | `$defs.entry.unit_ids` | array | yes | no | none | Summon-only unit IDs (BCU's rule). | `[729]` |

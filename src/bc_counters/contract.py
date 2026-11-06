@@ -64,7 +64,7 @@ def version_tuple(version: str) -> tuple[int, ...]:
     return tuple(int(part) for part in version.split("."))
 
 
-# Frames per second: bc-calc's frames.py (formula frame_rate, cross-checked*).
+# Frames per second: bc-calc's frames.py (formula frame_rate, single-source).
 FRAMES_PER_SECOND = 30
 
 # A lineup holds at most one form of each unit: BCU removes another form of the same

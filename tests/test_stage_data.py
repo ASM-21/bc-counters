@@ -37,7 +37,7 @@ def test_real_fixture_loads_as_partial():
     assert data.unit_name(0, 0) == "Cat"
     block = data.inputs_block()
     assert block["partial"] is True
-    assert block["dataset_commit"] == "5b30c999c95c3fbbf1c6d70128eee6ef0cb7165c"
+    assert block["dataset_commit"] == "b584f08f476cf88cb5b26d501b28ba4980432a63"
 
 
 def test_every_spawned_enemy_is_known():

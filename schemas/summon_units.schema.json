@@ -50,7 +50,7 @@
           "x-unit": null
         },
         "both_readings": {
-          "description": "Of those, the ones battlecatsinfo also marks (cross-checked*).",
+          "description": "Of those, the ones battlecatsinfo also marks (a consistency check, not a second source).",
           "examples": [
             [
               729

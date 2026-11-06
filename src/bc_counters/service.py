@@ -96,7 +96,7 @@ def apply_level_overrides(bundle: Bundle, owned: list[dict[str, Any]],
                     f"level {level} for unit {o['unit_id']} is above its cap of "
                     f"{unit['max_level']} plus {unit['max_plus_level']}",
                     "caps come from bc-dataset units.max_level and max_plus_level "
-                    "(cross-checked*)", "give a level within the cap"))
+                    "(single-source)", "give a level within the cap"))
             o = {"unit_id": o["unit_id"], "form": o["form"], "level": level, "plus_level": 0}
         out.append(o)
     return out

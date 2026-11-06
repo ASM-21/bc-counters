@@ -9,6 +9,10 @@ Breaking changes to outputs or schemas happen only in major versions.
 
 ### Changed
 
+- Relabel (2026-11-05): battlecatsinfo is not a second source, so every status
+  that rested on Battle Cats Ultimate plus battlecatsinfo is single-source.
+  Inputs bc-dataset b584f08 and bc-calc fb48e7f (rebuilt wheel); site data
+  rebuilt. The spawn-time line on results is in plain words.
 - Post-audit (Andrew, 2026-11-04): stages where half or more of the threat is
   witch, eva, colossus, behemoth or sage enemies get a warning instead of a
   ranking; every result says threat shares ignore when enemies appear; lineups

@@ -1,6 +1,6 @@
 {
   "cut_by": "tools/cut_dataset_fixture.py",
-  "dataset_commit": "5b30c999c95c3fbbf1c6d70128eee6ef0cb7165c",
+  "dataset_commit": "b584f08f476cf88cb5b26d501b28ba4980432a63",
   "dataset_published": false,
   "dataset_repo": "https://github.com/ASM-21/bc-dataset",
   "game_version": "14.7.0",
@@ -12,9 +12,9 @@
   ],
   "region": "en",
   "release_zip": {
-    "bytes": 43173452,
+    "bytes": 43174189,
     "name": "bc-dataset-en-14.7.0.zip",
-    "sha256": "920a0dab98fea11d43b954d549cd0e347a9fae9d3792dc646c6afd617607f094"
+    "sha256": "c732e3d476f3a068e4d3528185a82113b5ee5dadd1bb4a98605cda4f45d644cc"
   },
   "schema_version": "0.3.0",
   "selection": {
@@ -72,16 +72,16 @@
     "_columns": {
       "copied": "whole",
       "release_rows": 200,
-      "release_sha256": "0511ea3aaaf6a6f02059f738c9811284f8296b9fcab2be8bde5d771aebd5e7ac",
+      "release_sha256": "408717d5d84a885eb84617f18e5968d7445943416fe97922c093782b59624bdc",
       "rows": 200,
-      "sha256": "0511ea3aaaf6a6f02059f738c9811284f8296b9fcab2be8bde5d771aebd5e7ac"
+      "sha256": "408717d5d84a885eb84617f18e5968d7445943416fe97922c093782b59624bdc"
     },
     "_versions": {
       "copied": "whole",
       "release_rows": 16,
-      "release_sha256": "ef4fed32f83d00582187b58c371973f6b680b23a145f299a75e73a1fb5a6736a",
+      "release_sha256": "dbe1b97a76d7c458b7ce1900badc50eb4cbe34667422327774f4ba79b93b2cb8",
       "rows": 16,
-      "sha256": "ef4fed32f83d00582187b58c371973f6b680b23a145f299a75e73a1fb5a6736a"
+      "sha256": "dbe1b97a76d7c458b7ce1900badc50eb4cbe34667422327774f4ba79b93b2cb8"
     },
     "enemies": {
       "copied": "subset",
