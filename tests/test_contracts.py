@@ -117,3 +117,25 @@ def test_bc_calc_is_never_resolved_from_a_package_index():
     deps = [d for d in doc["project"]["dependencies"] if d.replace(" ", "").startswith("bc-calc")]
     assert deps == ["bc-calc @ git+https://github.com/ASM-21/bc-calc@v0.1.0"]
     assert doc["tool"]["hatch"]["metadata"]["allow-direct-references"] is True
+
+
+def test_player_facing_text_points_to_decisions_not_to_who_decided():
+    """Delta audit: player-facing text (CLI and site messages, README, the docs it links
+    for players, schema descriptions) explains a rule and points to docs/DECISIONS.md
+    instead of naming who decided it."""
+    import re
+
+    from bc_counters import contract, model
+    pattern = re.compile(r"Andrew('s| decided|,)")
+    texts = {"GLOBAL_NOT_MODELED": "\n".join(model.GLOBAL_NOT_MODELED),
+             "WARNING_MESSAGES": "\n".join(contract.WARNING_MESSAGES.values())}
+    root = Path(__file__).resolve().parent.parent
+    files = ["README.md", "config/weights.yml", "docs/HOW_IT_WORKS.md", "docs/LIMITATIONS.md",
+             "docs/ACCURACY.md", "docs/WEIGHTS.md", "docs/GLOSSARY.md",
+             "docs/DATA_DICTIONARY.md", "site/index.html", "site/app/main.js",
+             "site/app/model.js", "site/data/messages.json", "site/data/weights.json"]
+    files += [str(p.relative_to(root)) for p in sorted((root / "schemas").glob("*.json"))]
+    for name in files:
+        texts[name] = (root / name).read_text(encoding="utf-8")
+    hits = [name for name, text in texts.items() if pattern.search(text)]
+    assert hits == []

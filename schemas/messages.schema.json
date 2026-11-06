@@ -135,7 +135,7 @@
       "x-unit": null
     },
     "unmodeled_block_pct": {
-      "description": "No ranking when this percent or more of the threat is enemies with an unmodeled trait (Andrew, 2026-11-04; modeled).",
+      "description": "No ranking when this percent or more of the threat is enemies with an unmodeled trait (docs/DECISIONS.md D-51; modeled).",
       "examples": [
         50
       ],

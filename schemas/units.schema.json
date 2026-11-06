@@ -858,7 +858,7 @@
             "x-unit": "frames"
           },
           "scored": {
-            "description": "False when bc-calc refuses the form; it is then listed as not scored on every result (Andrew's decision 3).",
+            "description": "False when bc-calc refuses the form; it is then listed as not scored on every result (docs/DECISIONS.md D-31).",
             "examples": [
               true
             ],

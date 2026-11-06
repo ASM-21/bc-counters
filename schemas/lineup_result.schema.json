@@ -1028,7 +1028,7 @@
       ],
       "items": {
         "additionalProperties": false,
-        "description": "An owned form that is not scored (Andrew's decision 3).",
+        "description": "An owned form that is not scored (docs/DECISIONS.md D-31).",
         "examples": [
           {
             "abilities": [

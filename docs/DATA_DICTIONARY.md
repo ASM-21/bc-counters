@@ -253,7 +253,7 @@ site/data/messages.json: the contract constants and texts the browser model read
 | `schema_version` | string | yes | no | none | Version of this file's schema, SemVer. The schema's default is the current version. | `"0.3.0"` |
 | `tool_version` | string | yes | no | none | bc-counters version. | `"0.1.0"` |
 | `traits` | array | yes | no | none | Trait names in model order. | `["red"]` |
-| `unmodeled_block_pct` | integer | yes | no | pct | No ranking when this percent or more of the threat is enemies with an unmodeled trait (Andrew, 2026-11-04; modeled). | `50` |
+| `unmodeled_block_pct` | integer | yes | no | pct | No ranking when this percent or more of the threat is enemies with an unmodeled trait (docs/DECISIONS.md D-51; modeled). | `50` |
 | `unmodeled_traits` | array | yes | no | none | Traits whose counters are not modeled. | `["witch"]` |
 | `warning_messages` | object | yes | no | none | Warning code to message. | `{"timed_stage": "..."}` |
 
@@ -489,7 +489,7 @@ site/data/<region>/units.json: what each form offers, from bc-dataset and bc-cal
 | `units[].range` | integer | yes | no | none | Standing range. | `140` |
 | `units[].rarity_code` | integer | yes | no | none | bc-dataset units.rarity_code. | `0` |
 | `units[].recharge_frames` | integer | yes | no | frames | Recharge time. | `150` |
-| `units[].scored` | boolean | yes | no | none | False when bc-calc refuses the form; it is then listed as not scored on every result (Andrew's decision 3). | `true` |
+| `units[].scored` | boolean | yes | no | none | False when bc-calc refuses the form; it is then listed as not scored on every result (docs/DECISIONS.md D-31). | `true` |
 | `units[].speed` | integer | yes | no | none | Movement speed as stored. | `10` |
 | `units[].summoned_by` | array | yes | no | none | [unit_id, form] pairs that summon this unit; empty for most. | `[]` |
 | `units[].target_traits` | array | yes | no | none | Traits the form targets (bc-dataset targets_*). | `["red", "floating"]` |

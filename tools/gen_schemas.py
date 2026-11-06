@@ -444,7 +444,7 @@ def units() -> dict[str, Any]:
             "defensive_traits": traits_field("Targeted traits it takes less damage from "
                                              "(resistant or insanely_tough; bc-dataset)."),
             "scored": field("boolean", "False when bc-calc refuses the form; it is then "
-                            "listed as not scored on every result (Andrew's decision 3).",
+                            "listed as not scored on every result (docs/DECISIONS.md D-31).",
                             [True]),
             "not_scored_abilities": array("Abilities behind the refusal.", [[], ["wave"]],
                                           {"type": "string"}),
@@ -546,7 +546,7 @@ def lineup_result() -> dict[str, Any]:
          "weak_points": array("Weak points, in plain words.", [[]], {"type": "string"}),
          "sensitivity": array("Best single swaps (rank 1 only).", [[]], swap, maxItems=3)})
     not_scored = obj(
-        "An owned form that is not scored (Andrew's decision 3).",
+        "An owned form that is not scored (docs/DECISIONS.md D-31).",
         [{"unit_id": 59, "form": 2, "abilities": ["wave"]}],
         dict(unit_ref_props(), **{
             "unit_name": field(["string", "null"], "Display name, or null.", [None]),
@@ -813,8 +813,8 @@ def messages_schema() -> dict[str, Any]:
          "unmodeled_traits": array("Traits whose counters are not modeled.", [["witch"]],
                                    {"enum": TRAITS, "type": "string"}),
          "unmodeled_block_pct": field("integer", "No ranking when this percent or more of the "
-                                      "threat is enemies with an unmodeled trait (Andrew, "
-                                      "2026-11-04; modeled).", [50], "pct", minimum=0,
+                                      "threat is enemies with an unmodeled trait "
+                                      "(docs/DECISIONS.md D-51; modeled).", [50], "pct", minimum=0,
                                       maximum=100)})
 
 

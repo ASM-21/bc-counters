@@ -53,7 +53,7 @@ The README counts these rows.
 | Treasures at maximum, no fruit | modeled | modeled | bc-calc's default (D-30) |
 | Threat weights (hit points times count, boss weight) | modeled | modeled | D-28; uses the unrounded product, not a game number |
 | Level tiers 1 to 50 | modeled | modeled | D-30 |
-| No ranking at 50% or more unmodeled-trait threat | modeled | modeled | Andrew's decision of 2026-11-04 (A-5), D-51 |
+| No ranking at 50% or more unmodeled-trait threat | modeled | modeled | docs/DECISIONS.md D-51 (audit finding A-5) |
 | Close-call margin (near-ties) | modeled | modeled | config/weights.yml `close_call_pct` (A-6), D-53 |
 <!-- /status-table -->
 

@@ -9,7 +9,7 @@ bc-counters ranks lineups with a fixed scoring rule over precomputed profiles. I
 
 ## 2. Threat shares
 
-<!-- caveat:threat-timing-how -->Threat shares do not use when an enemy first appears: an enemy that spawns after many minutes counts as much as one there from the start. Andrew's decision of 2026-11-04 (audit finding A-4) keeps this model, with a line on every result, until the benchmark can test a time weighting.
+<!-- caveat:threat-timing-how -->Threat shares do not use when an enemy first appears: an enemy that spawns after many minutes counts as much as one there from the start. This model stays, with a line on every result, until the benchmark can test a time weighting (docs/DECISIONS.md D-52).
 
 Each enemy on the stage gets a weight: hit points at 100% times its magnification divided by 100, times its counted spawns (a line with no limit counts as `unlimited_spawn_count`), times `boss_weight` for a boss. The weight is a modeled size, not a game number, and is not rounded. Its share is the weight divided by the sum. Trait groups add up the shares of the enemies that have each trait (an enemy with two traits counts in both).
 
@@ -28,7 +28,7 @@ Damage and frontline are divided by the best value of any scored form a lineup c
 
 Greedy selection: add the form with the highest gain (its score, plus `coverage` times the share of each trait group it covers that no chosen form covers yet), until the lineup is full (10 slots in 2 rows of 5, or 5 when the stage allows only the first row). Rules: one form per unit; at most `max_same_role` forms with the same main role; ties go to the lower unit_id, then form. The stage's restrictions (rarity, unit groups) and the summon-only list remove forms first. Alternatives leave out one unit of lineup 1 at a time; the three best distinct lineups are ranked by their value (the sum of scores plus the coverage bonus). Sensitivity lists the three best single swaps of lineup 1 with another owned unit.
 
-Close calls (Andrew's decision of 2026-11-04, audit finding A-6): a lineup is a close call when the next-ranked lineup's value is within `close_call_pct` percent of its own (the last lineup never is). A slot is a close call when, at the step that picked it, the best other eligible form (its `runner_up`, which may be another form of the same cat) had a gain within `close_call_pct` percent of the picked form's gain. Close calls are labels only: they never change the ranking. The margin is a modeled constant.
+Close calls (docs/DECISIONS.md D-53): a lineup is a close call when the next-ranked lineup's value is within `close_call_pct` percent of its own (the last lineup never is). A slot is a close call when, at the step that picked it, the best other eligible form (its `runner_up`, which may be another form of the same cat) had a gain within `close_call_pct` percent of the picked form's gain. Close calls are labels only: they never change the ranking. The margin is a modeled constant.
 
 ## 5. Reasons, weak points and the not-modeled list
 
@@ -36,7 +36,7 @@ Each slot's reasons are fixed templates filled with the numbers above. Weak poin
 
 ## 6. Warnings
 
-A warning replaces the ranking on stages with an alien or starred enemy, a time limit, more than one crown, or a cost rule, and on stages where <!-- claim:unmodeled-block-pct -->50<!-- /claim --> percent or more of the threat (step 2) comes from enemies with a witch, eva, colossus, behemoth or sage trait, whose killers and slayers are not scored (Andrew's decision of 2026-11-04, audit finding A-5). That last rule uses the threat shares, so it follows the `boss_weight` and `unlimited_spawn_count` weights; the stage search marks stages at the default weights. Other warnings (restrictions and crowns not checked, unnamed enemies, an enemy standing in for the base, cat-deaths triggers, traits whose killers are not modeled, a summon-only form in your list, a level above the cap) are shown with the ranking.
+A warning replaces the ranking on stages with an alien or starred enemy, a time limit, more than one crown, or a cost rule, and on stages where <!-- claim:unmodeled-block-pct -->50<!-- /claim --> percent or more of the threat (step 2) comes from enemies with a witch, eva, colossus, behemoth or sage trait, whose killers and slayers are not scored (docs/DECISIONS.md D-51). That last rule uses the threat shares, so it follows the `boss_weight` and `unlimited_spawn_count` weights; the stage search marks stages at the default weights. Other warnings (restrictions and crowns not checked, unnamed enemies, an enemy standing in for the base, cat-deaths triggers, traits whose killers are not modeled, a summon-only form in your list, a level above the cap) are shown with the ranking.
 
 ## Worked example
 
