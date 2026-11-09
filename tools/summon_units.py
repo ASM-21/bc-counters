@@ -110,6 +110,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     doc = yaml.safe_load(OUT.read_text(encoding="utf-8")) if OUT.is_file() else None
     doc = doc or {"schema_version": SCHEMA_VERSION, "regions": {}}
+    doc["schema_version"] = SCHEMA_VERSION  # the writer's schema, also for an existing file
     version = args.folder.rstrip("enjpkrtw")
     doc["regions"][args.region] = {
         "game_version": version,
@@ -127,7 +128,8 @@ def main(argv: list[str] | None = None) -> int:
     OUT.write_text(header + yaml.safe_dump(doc, sort_keys=True, allow_unicode=True),
                    encoding="utf-8")
     print(f"summon_units: {args.region} {version}: {len(bcu)} summon-only unit(s), "
-          f"{len(said & set(bcu))} confirmed by battlecatsinfo, none contradicted")
+          f"{len(said & set(bcu))} agreeing with battlecatsinfo (a consistency check), "
+          "none contradicted")
     return 0
 
 
