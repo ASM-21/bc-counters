@@ -12,7 +12,7 @@
       "value": 2.0
     },
     {
-      "description": "A lineup whose value, or a slot whose pick gain, is within this percent of the next lineup or of the best other form for that slot (which may be another form of the same cat) is marked a close call (a near-tie). Labels only; it does not change the ranking.",
+      "description": "A lineup whose value, or a slot whose pick gain, is within this percent of the next lineup or of the best other cat for that slot is marked a close call (a near-tie). Other forms of the picked cat never count, because a lineup holds one form per cat (single-source; docs/DECISIONS.md D-57). Labels only; it does not change the ranking.",
       "effect": "Raising it marks more close calls; 0 marks only exact ties.",
       "id": "close_call_pct",
       "max": 20.0,

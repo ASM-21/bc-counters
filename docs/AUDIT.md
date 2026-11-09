@@ -73,11 +73,12 @@ Fix: all four updated; the announcement is 110 words.
 
 **C-4. OPEN_QUESTIONS OQ-5 still called the star code cross-checked\*. Fixed in a9cc04f.** It is single-source after D-55.
 
-**C-5. Close calls mark most slots. Open (design).**
+**C-5. Close calls mark most slots. Resolved by Andrew's decision of 2026-11-09 (DECISIONS D-57).**
 Evidence: the A-6 sample above: 550 of 750 slots flagged at the default 2 percent; 311 of them against another form of the same cat; 379 of 750 slots have a different cat within 2 percent. On the README example, 13 of 30 slots and 2 of 3 lineups.
 Why not fixed: which runner-ups count and the default margin are D-53 choices. Recommendation for Andrew: leave other forms of the picked cat out of `runner_up` (the game allows one form per unit in a lineup, single-source), and review the default margin once the benchmark exists.
+Resolution: runner-ups are now always a different cat, in model.py and model.js (D-57); the 2 percent margin stays until the benchmark exists. Re-measured on the same sample (seed 20261106, 25 en stages, own everything, 750 slots): 379 of 750 slots flagged (51 percent), down from 550 of 750 (73 percent); none against another form of the same cat.
 
-**C-6. config/summon_units.yml still says schema_version 0.2.0. Open (low risk).** The schemas are 0.3.0; the file validates (the field is checked by pattern) and its structure did not change. `tools/summon_units.py` writes the current version only for a new file; it will update when the list is next regenerated.
+**C-6. config/summon_units.yml still says schema_version 0.2.0. Fixed after the delta audit (DECISIONS D-58).** The schemas are 0.3.0; the file validates (the field is checked by pattern) and its structure did not change. `tools/summon_units.py` writes the current version only for a new file; it will update when the list is next regenerated. Fix: the tool now always writes the current version; regenerating all four regions changed only that line (0.3.0).
 
 ## Fixes made in this delta audit
 
@@ -90,7 +91,7 @@ Why not fixed: which runner-ups count and the default margin are D-53 choices. R
 
 ## Open items and human tasks
 
-- C-5 and C-6 above.
+- C-5 and C-6 above: both closed after the delta audit (D-57, D-58).
 - Unchanged from the Stage 3 audit: A-6 (rankings sensitive to the weights), A-7 (nothing verified in game; inputs unpublished), B-5 to B-8, B-10, B-11, and the human tasks H-1 to H-8 below. H-5 (RC-081-01) now decides whether the 50 percent block is right: read the stage's wiki page and say whether players need witch killers there.
 - Not checked here: a real GitHub Actions run (FIRST_RUN_CHECKLIST) and the wiki (blocked from this sandbox).
 

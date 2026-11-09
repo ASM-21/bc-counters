@@ -5,7 +5,7 @@ Every constant of the ranking model, from config/weights.yml. Each is a slider o
 | Constant | Default | Slider range | Unit | What it does | Raising it |
 |---|---|---|---|---|---|
 | `boss_weight` | 2.0 | 1.0 to 5.0 (step 0.5) | none | Multiplies the threat weight of an enemy that appears as a boss. | Raising it makes the stage's bosses count for more in shares and coverage. |
-| `close_call_pct` | 2.0 | 0.0 to 20.0 (step 0.5) | pct | A lineup whose value, or a slot whose pick gain, is within this percent of the next lineup or of the best other form for that slot (which may be another form of the same cat) is marked a close call (a near-tie). Labels only; it does not change the ranking. | Raising it marks more close calls; 0 marks only exact ties. |
+| `close_call_pct` | 2.0 | 0.0 to 20.0 (step 0.5) | pct | A lineup whose value, or a slot whose pick gain, is within this percent of the next lineup or of the best other cat for that slot is marked a close call (a near-tie). Other forms of the picked cat never count, because a lineup holds one form per cat (single-source; docs/DECISIONS.md D-57). Labels only; it does not change the ranking. | Raising it marks more close calls; 0 marks only exact ties. |
 | `coverage` | 1.0 | 0.0 to 3.0 (step 0.1) | none | Bonus for each trait group a lineup covers, times that group's share of the threat. | Raising it favors lineups that answer every enemy trait over raw strength. |
 | `crowd_control` | 0.5 | 0.0 to 2.0 (step 0.1) | none | Weight of the share of the threat a cat can freeze, slow or knock back (enemies immune to it do not count). | Raising it favors crowd-control cats. |
 | `economy` | 0.5 | 0.0 to 2.0 (step 0.1) | none | Weight of low stored cost and short recharge, scaled down as the wallet level rises. | Raising it favors cheap, fast-recharging cats. |
@@ -21,6 +21,7 @@ Every constant of the ranking model, from config/weights.yml. Each is a slider o
 
 - The five score weights (offense, survivability, range, economy, crowd_control) trade off against each other; only their ratios matter for the order of single forms, while `coverage` decides how much the lineup favors answering every trait.
 - `max_same_role` is the diversity rule: at 10 it is off.
+- `close_call_pct` changes only the close-call labels. A slot's runner-up is always a different cat, never another form of the picked one, since a lineup holds one form per cat (single-source; docs/DECISIONS.md D-57). The 2 percent default is provisional: it is to be reviewed once the wiki benchmark (docs/HUMAN_VERIFICATION.md step 3) exists.
 - `boss_weight` and `unlimited_spawn_count` change the threat shares, and so which traits count as the stage's main threat.
 - `role_threshold` changes only labels and the main role used by the diversity rule.
 - `weak_share_pct` changes only which weak points are listed.

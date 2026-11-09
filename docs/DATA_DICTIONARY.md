@@ -155,7 +155,7 @@ What `bc-counters stage --json` prints and the site shows: up to three ranked li
 | `lineups[].sensitivity[].swap_in` | ref #/$defs/unit | yes | no | none | Owned form put in. | `{"form": 0, "unit_id": 1}` |
 | `lineups[].sensitivity[].swap_out` | ref #/$defs/unit | yes | no | none | Form taken out. | `{"form": 0, "unit_id": 0}` |
 | `lineups[].slots` | array | yes | no | none | The slots. | `[]` |
-| `lineups[].slots[].close_call` | boolean | yes | no | none | True when the best other owned form for this slot came within close_call_pct percent of this one's pick gain (a near-tie, A-6). basis: modeled. | `false` |
+| `lineups[].slots[].close_call` | boolean | yes | no | none | True when the best owned form of another cat for this slot came within close_call_pct percent of this one's pick gain (a near-tie, D-53, D-57). basis: modeled. | `false` |
 | `lineups[].slots[].form` | integer | yes | no | none | Form index as bc-dataset numbers forms: 0 normal, 1 evolved, 2 true, 3 ultra (suite contract). | `0` |
 | `lineups[].slots[].level_tier` | string | yes | no | none | Tier used. | `"lv30"` |
 | `lineups[].slots[].position` | integer | yes | no | none | Position in the row, 1 to 5. | `1` |
@@ -165,7 +165,7 @@ What `bc-counters stage --json` prints and the site shows: up to three ranked li
 | `lineups[].slots[].reasons[].text` | string | yes | no | none | The reason in plain words. | `"About 120 damage per attack."` |
 | `lineups[].slots[].roles` | array | yes | no | none | Role labels (numeric rules, docs/HOW_IT_WORKS.md). | `["damage"]` |
 | `lineups[].slots[].row` | integer | yes | no | none | Row, 1 or 2 (2 rows of 5, single-source). | `1` |
-| `lineups[].slots[].runner_up` | object or null | yes | yes | none | The best other form for this slot at that pick, or null when there was none. | `null` |
+| `lineups[].slots[].runner_up` | object or null | yes | yes | none | The best form of a different cat for this slot at that pick, never another form of the picked cat (a lineup holds one form per cat, single-source; D-57), or null when there was none. | `null` |
 | `lineups[].slots[].runner_up.form` | integer | yes | no | none | Form index as bc-dataset numbers forms: 0 normal, 1 evolved, 2 true, 3 ultra (suite contract). | `0` |
 | `lineups[].slots[].runner_up.unit_id` | integer | yes | no | none | Unit ID as bc-dataset assigns it (suite contract); 0 is the Cat. | `0` |
 | `lineups[].slots[].runner_up.unit_name` | string or null | yes | yes | none | Display name, or null. | `null` |

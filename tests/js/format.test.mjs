@@ -2,7 +2,8 @@
 // the same rule as src/bc_counters/model.py (fmt_int, fmt_1, fmt_2).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { closeCallText, fmt1, fmt2, fmtInt, pickTier } from "../../site/app/model.js";
+import { readFileSync } from "node:fs";
+import { closeCallText, fmt1, fmt2, fmtInt, pickTier, prepare, rank } from "../../site/app/model.js";
 
 test("fmtInt rounds half up", () => {
   assert.equal(fmtInt(2.5), "3");
@@ -24,15 +25,39 @@ test("pickTier takes the highest tier at or below the level", () => {
   assert.equal(pickTier(unit, 0), "lv1");
 });
 
-test("closeCallText says when the runner-up is another form of the same cat", () => {
+test("closeCallText names another cat", () => {
   const other = { unit_id: 0, form: 0, unit_name: "Cat", close_call: true,
     runner_up: { unit_id: 168, form: 2, unit_name: "Assassinlan Pasalan" } };
-  const same = { unit_id: 0, form: 0, unit_name: "Cat", close_call: true,
-    runner_up: { unit_id: 0, form: 1, unit_name: null } };
   assert.equal(closeCallText(other),
     "Close call: another cat, Assassinlan Pasalan (unit 168, form 2), was almost as good for this slot.");
-  assert.equal(closeCallText(same),
-    "Close call: another form of this cat, (no name) (form 1), was almost as good for this slot.");
   assert.equal(closeCallText({ ...other, close_call: false }), null);
   assert.equal(closeCallText({ ...other, runner_up: null }), null);
+});
+
+// D-57: a slot's runner-up is never another form of the picked cat. A SYNTHETIC
+// stage and three forms (two of unit 0) run through rank().
+test("rank never names another form of the picked cat as runner-up", () => {
+  const C = JSON.parse(readFileSync(new URL("../../site/data/messages.json", import.meta.url)));
+  const tier = (hp) => ({ lv30: { base_level: 30, plus_level: 0, hp, damage_base: 100, damage_by_trait: {} } });
+  const unit = (unit_id, form, hp) => ({
+    unit_id, form, unit_name: `SYNTHETIC ${unit_id}/${form}`, deployable: true, scored: true,
+    rarity_code: 0, max_level: 50, max_plus_level: 0, cost_eoc1_raw: 100, recharge_frames: 60,
+    range: 140, crowd_control: [], target_traits: [], offensive_traits: [], defensive_traits: [],
+    not_scored_abilities: [], attack_cycle_lower_bound_frames: 30, tiers: tier(hp),
+  });
+  const stage = { stage_id: "SYN-000-00", stage_name: "SYNTHETIC", rankable: true, warnings: [],
+    link: "single-source", restrictions: null,
+    spawns: [{ enemy_id: 0, spawn_count_limited: 1, unlimited: false, boss: false, magnification_hp_pct_max: 100 }] };
+  const enemies = { enemies: [{ enemy_id: 0, enemy_name: "SYNTHETIC", traits: [], abilities: [], hp_base: 100, range: 100 }] };
+  const weights = Object.fromEntries(JSON.parse(readFileSync(new URL("../../site/data/weights.json", import.meta.url)))
+    .weights.map((w) => [w.id, w.value]));
+  weights.close_call_pct = 5;
+  const run = (units) => rank(prepare(stage, enemies, { units }, C), units.map((u) => ({ unit_id: u.unit_id, form: u.form })),
+    { wallet_level: 5, default_level_tier: "lv30" }, weights, {});
+  const three = run([unit(0, 0, 1000), unit(0, 1, 999), unit(1, 0, 600)]).lineups[0].slots[0];
+  assert.deepEqual([three.unit_id, three.form, three.runner_up.unit_id], [0, 0, 1]);
+  assert.equal(three.close_call, false);
+  const two = run([unit(0, 0, 1000), unit(0, 1, 999)]).lineups[0].slots[0];
+  assert.equal(two.runner_up, null);
+  assert.equal(two.close_call, false);
 });

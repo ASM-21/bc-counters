@@ -398,28 +398,44 @@ def test_every_result_carries_the_timing_caveat(real):
                    rank(real, None, stage)["not_modeled"])
 
 
-def test_close_call_text_says_when_the_runner_up_is_the_same_cat():
-    """Delta audit: a runner-up may be another form of the picked cat (D-53); the text
-    must say so instead of presenting it as another cat. Same text in model.js
-    (tests/js/format.test.mjs)."""
+def test_close_call_text_names_another_cat():
+    """The runner-up is always another cat (D-57), and the text says so. Same text in
+    model.js (tests/js/format.test.mjs)."""
     from bc_counters.model import close_call_text
     other = {"unit_id": 0, "form": 0, "unit_name": "Cat", "close_call": True,
              "runner_up": {"unit_id": 168, "form": 2, "unit_name": "Assassinlan Pasalan"}}
-    same = {"unit_id": 0, "form": 0, "unit_name": "Cat", "close_call": True,
-            "runner_up": {"unit_id": 0, "form": 1, "unit_name": None}}
     assert close_call_text(other) == ("Close call: another cat, Assassinlan Pasalan (unit "
                                       "168, form 2), was almost as good for this slot.")
-    assert close_call_text(same) == ("Close call: another form of this cat, (no name) "
-                                     "(form 1), was almost as good for this slot.")
     assert close_call_text(dict(other, close_call=False)) is None
     assert close_call_text(dict(other, runner_up=None)) is None
 
 
-def test_cli_close_call_line_names_another_form_of_the_same_cat(capsys):
+def test_runner_up_is_never_another_form_of_the_picked_cat(tmp_path):
+    """D-57 (delta audit C-5): the game allows one form per unit in a lineup
+    (single-source), so another form of the picked cat is no alternative for its slot."""
+    forms = [{"unit_id": 0, "form": 0, "hp": 1000}, {"unit_id": 0, "form": 1, "hp": 999},
+             {"unit_id": 1, "form": 0, "hp": 600}]
+    b = release(tmp_path, [{"enemy_id": 0, "traits": []}], forms)
+    slot = rank(b, w=dict(W, close_call_pct=5.0))["lineups"][0]["slots"][0]
+    assert (slot["unit_id"], slot["form"]) == (0, 0)
+    assert slot["runner_up"]["unit_id"] == 1  # not form 1 of unit 0, which is closer
+    assert not slot["close_call"]  # unit 1 is far behind
+    only = release(tmp_path, [{"enemy_id": 0, "traits": []}], forms[:2], name="only")
+    slot = rank(only)["lineups"][0]["slots"][0]
+    assert slot["runner_up"] is None and not slot["close_call"]
+
+
+def test_no_runner_up_shares_the_slot_unit_on_real_stages(real):
+    for stage in ("EX-029-01", "RS-000-00", "RS-130-00", "L-000-00"):
+        for lu in rank(real, None, stage)["lineups"]:
+            for s in lu["slots"]:
+                assert s["runner_up"] is None or s["runner_up"]["unit_id"] != s["unit_id"]
+
+
+def test_cli_close_call_line_never_names_a_form_of_the_same_cat(capsys):
     from bc_counters.cli import main
     path = ROOT / "tests/fixtures/owned/valid/SYNTHETIC_owned_two_forms.json"
     assert main(["stage", "RS-000-00", "--owned", str(path), "--data",
                  str(ROOT / "site" / "data")]) == 0
     out = capsys.readouterr().out
-    assert ("Close call: another form of this cat, Macho Cat (form 1), was almost as good "
-            "for this slot.") in out
+    assert "another form of this cat" not in out and "Close call" not in out

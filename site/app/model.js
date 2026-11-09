@@ -28,9 +28,6 @@ export function closeCallText(slot) {
   const ru = slot.runner_up;
   if (!slot.close_call || ru === null || ru === undefined) return null;
   const name = ru.unit_name || "(no name)";
-  if (ru.unit_id === slot.unit_id) {
-    return `Close call: another form of this cat, ${name} (form ${ru.form}), was almost as good for this slot.`;
-  }
   return `Close call: another cat, ${name} (unit ${ru.unit_id}, form ${ru.form}), was almost as good for this slot.`;
 }
 const ROLE_ORDER = ["damage", "frontline", "long range", "economy", "crowd control"];
@@ -258,12 +255,15 @@ function greedy(cands, groups, weights, size, banned, meta = null) {
           gain = gain + weights.coverage * g.share;
         }
       }
+      // A runner-up is always a different unit: a lineup holds one form per unit (D-57).
       if (bestGain === null || gain > bestGain) {
-        runner = best;
-        runnerGain = bestGain;
+        if (best !== null && best.unit.unit_id !== c.unit.unit_id) {
+          runner = best;
+          runnerGain = bestGain;
+        }
         best = c;
         bestGain = gain;
-      } else if (runnerGain === null || gain > runnerGain) {
+      } else if (c.unit.unit_id !== best.unit.unit_id && (runnerGain === null || gain > runnerGain)) {
         runner = c;
         runnerGain = gain;
       }

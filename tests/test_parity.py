@@ -89,3 +89,5 @@ def test_python_and_javascript_rankings_are_identical(tmp_path):
                   for r in js)
     close = sum(s["close_call"] for r in js for lu in r["lineups"] for s in lu["slots"])
     assert blocked >= 3 and close >= 10  # the post-audit rules (A-5, A-6) are exercised
+    assert all(s["runner_up"] is None or s["runner_up"]["unit_id"] != s["unit_id"]
+               for r in js for lu in r["lineups"] for s in lu["slots"])  # D-57

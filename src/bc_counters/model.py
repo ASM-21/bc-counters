@@ -80,14 +80,11 @@ def pct(share: float) -> str:
 
 def close_call_text(slot: dict[str, Any]) -> str | None:
     """The close-call line for a result slot, or None (same text in model.js). The
-    runner-up may be another form of the same cat (D-53), and the text says so."""
+    runner-up is always another cat, never another form of the picked one (D-57)."""
     ru = slot.get("runner_up")
     if not slot.get("close_call") or ru is None:
         return None
     name = ru["unit_name"] or "(no name)"
-    if ru["unit_id"] == slot["unit_id"]:
-        return (f"Close call: another form of this cat, {name} (form {ru['form']}), was "
-                "almost as good for this slot.")
     return (f"Close call: another cat, {name} (unit {ru['unit_id']}, form {ru['form']}), was "
             "almost as good for this slot.")
 
@@ -306,7 +303,10 @@ def lineup_value(picks: list[dict[str, Any]], groups: list[dict[str, Any]],
 
 def greedy(cands, groups, weights, size, banned, meta=None):
     """Pick forms by marginal gain. meta, if given, receives per pick (gain, runner-up,
-    runner-up gain): the best other eligible form at that step, or None."""
+    runner-up gain): the best eligible form of a different unit at that step, or None.
+    Other forms of the picked unit are never runner-ups: a lineup holds one form per unit
+    (single-source, BCU battle/LineUp.java lines 165 to 175), so they are not an
+    alternative for the slot (D-57)."""
     picks: list[dict[str, Any]] = []
     while len(picks) < size:
         units = {c["unit"]["unit_id"] for c in picks}
@@ -324,9 +324,11 @@ def greedy(cands, groups, weights, size, banned, meta=None):
                         not any(g["trait"] in p["covers"] for p in picks):
                     gain = gain + weights["coverage"] * g["share"]
             if best_gain is None or gain > best_gain:
-                runner, runner_gain = best, best_gain
+                if best is not None and best["unit"]["unit_id"] != c["unit"]["unit_id"]:
+                    runner, runner_gain = best, best_gain
                 best, best_gain = c, gain
-            elif runner_gain is None or gain > runner_gain:
+            elif c["unit"]["unit_id"] != best["unit"]["unit_id"] and \
+                    (runner_gain is None or gain > runner_gain):
                 runner, runner_gain = c, gain
         if best is None:
             break

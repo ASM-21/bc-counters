@@ -9,6 +9,12 @@ Breaking changes to outputs or schemas happen only in major versions.
 
 ### Changed
 
+- Close calls (D-57): a slot's runner-up is always a different cat, never another
+  form of the picked one, since a lineup holds one form per cat. On a 25-stage
+  sample, flagged slots fall from 73 to 51 percent. The 2 percent margin stays
+  until the wiki benchmark exists.
+- config/summon_units.yml regenerated: schema version 0.3.0, lists unchanged
+  (D-58).
 - Relabel (2026-11-05): battlecatsinfo is not a second source, so every status
   that rested on Battle Cats Ultimate plus battlecatsinfo is single-source.
   Inputs bc-dataset b584f08 and bc-calc fb48e7f (rebuilt wheel); site data

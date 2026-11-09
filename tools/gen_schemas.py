@@ -507,12 +507,15 @@ def lineup_result() -> dict[str, Any]:
                                [["damage"]], {"enum": ["damage", "frontline", "long range",
                                                        "economy", "crowd control",
                                                        "anti-trait"], "type": "string"}),
-                "close_call": field("boolean", "True when the best other owned form for "
-                                    "this slot came within close_call_pct percent of this "
-                                    "one's pick gain (a near-tie, A-6). basis: modeled.",
+                "close_call": field("boolean", "True when the best owned form of another cat "
+                                    "for this slot came within close_call_pct percent of "
+                                    "this one's pick gain (a near-tie, D-53, D-57). basis: "
+                                    "modeled.",
                                     [False]),
-                "runner_up": obj("The best other form for this slot at that pick, or null "
-                                 "when there was none.", [None],
+                "runner_up": obj("The best form of a different cat for this slot at that "
+                                 "pick, never another form of the picked cat (a lineup holds "
+                                 "one form per cat, single-source; D-57), or null when there "
+                                 "was none.", [None],
                                  dict(unit_ref_props(), unit_name=field(
                                      ["string", "null"], "Display name, or null.", [None])),
                                  nullable=True),
