@@ -1,3 +1,99 @@
+# Delta audit: post-audit changes
+
+Independent audit of the changes made after the Stage 3 audit, 00449fe..3558bcc (c91caf1, 95639bd, 78c33d1, 813cf3d, 3558bcc), run on 2026-11-05, 2026-11-06 and 2026-11-09 (UTC) by a Claude Code subagent that did not build or audit this repo. Every claim about those changes was treated as unverified. docs/DECISIONS.md and docs/PROGRESS.md were read only after the checks below. The earlier audit text follows this section unchanged.
+
+Scratch work is in `/home/claude/scratch/delta-bc-counters/` (outside the repo): `scripts/hand_share.py` and `scripts/check_close2.py` (block rule and close calls), `scripts/all_regions.py` (block rule in every region), `scripts/rederive.py` (profiles against the tables), `scripts/js_sample.py` (Python and JavaScript), `scripts/site_check.py` and `scripts/site_slider.py` (site), `scripts/cmp_data.py` (site data before and after the relabel).
+
+## Summary
+
+**Verdict: ship after the listed fixes**, as v0.x beta, behind the same launch gates as before (published bc-dataset and bc-calc, site data rebuilt from them, the benchmark). The fixes are committed. The three post-audit changes do what DECISIONS D-51 to D-53 say, in the CLI, the JSON and the site, with Python and JavaScript identical; the relabel (D-55) is consistent across ACCURACY, the README, the site data labels and the inputs.
+
+| Severity | Found | Fixed in this delta audit | Left open |
+|---|---|---|---|
+| blocker | 0 | 0 | 0 |
+| major | 0 | 0 | 0 |
+| minor | 6 | 4 | 2 |
+
+Top risks:
+1. **Close calls are on most slots.** At the default margin of 2 percent, 550 of 750 slots (73 percent) on 25 sampled en stages are marked close calls in own-everything mode; 311 of those 550 have another form of the same cat as runner-up (C-5, open). The label is honest after fix C-1, but it says little when it is on almost every slot.
+2. **The unmodeled-trait block depends on the threat model.** It uses the same threat shares as the ranking, so it inherits their known gaps (spawn time is ignored, A-4) and moves with `boss_weight` and `unlimited_spawn_count`; the stage search marks stages at the default weights only (documented in HOW_IT_WORKS).
+3. **Still nothing checked against the game.** verified-in-game 0, benchmark 0 stages; after the relabel, cross-checked\* 0 and single-source 27, so every game fact now rests on one source.
+
+## Checks and results
+
+| Check | Result |
+|---|---|
+| Fresh clone of 3558bcc: `make verify`, `CI=true make verify`, `make ship-check` | all pass: ruff clean, 391 passed, 3 skipped (two bc-template-only ship-check tests and the dev-zip test), node tests pass, claims 59 markers and 11 caveats, 6 examples |
+| Dev-zip test with `BC_DATASET_RELEASE_ZIP` = b584f08 en zip | pass; all four zips match the sha256 in docs/inputs/bc-dataset/PROVENANCE.json |
+| site/data from the four b584f08 zips (`tools/build_site_data.py`) at 3558bcc and at a9cc04f | 0 of 87 files changed: the committed data is a fresh build |
+| Relabel kept the data (3558bcc against 95639bd) | of 87 site data files, 76 changed only `inputs` and `labels`, 8 only `inputs`; messages.json changed only the not-modeled text; no profile value changed |
+| Vendored bc-calc wheel | rebuilt by `uv build --wheel` from a clean clone of bc-calc tag v0.1.0 (fb48e7f): same sha256 25a8725f... as vendor/bc-calc/PROVENANCE.json and uv.lock |
+| Fresh clone of a9cc04f (after the fixes): the same three commands | all pass: 394 passed, 3 skipped |
+
+**A-5, no ranking at 50 percent or more unmodeled-trait threat (D-51).** Recomputed by hand for every stage of every region from bc-dataset b584f08's CSV tables (`stage_spawns`, `enemies` trait flags, `enemy_stats` hit points), with the documented threat weight (hit points x highest magnification / 100 x counted spawns, unlimited lines as 10, boss x 2) and none of bc-counters' code. en: 5025 stages, 2872 rankable before the rule, 2662 after, 210 newly blocked; jp 2926, 2715, 211; kr and tw as en. Mismatches between the hand decision and `stage_index.json`: 0 of 20,177 stages. The 71 en stages between 45 and 50 or 50 and 55 percent all fall on the right side (closest: RA-038-11 at 50.12 percent blocked, RA-038-12 at 49.55 percent ranked). Seeded sample (seed **20261105**, 24 en stages, 12 from all rankable and 12 with an unmodeled trait): hand decision, `bc-counters stage --json` (`ranked`, warning `unmodeled_trait_majority`) and the index agree on all 24; 7 blocked. The CLI and the site show the warning and the disclaimer and no lineup (RC-081-01); JSON results validate against schemas/lineup_result.schema.json. A weights file without `close_call_pct` now fails with a plain message, exit 3.
+
+**A-6, close calls (D-53).** On 25 en stages drawn with seed **20261106** (own everything, level 30, default weights), an independent greedy run from the model's candidate scores reproduced all 75 lineups slot by slot and gave the same `close_call` on all 75 lineups (31 flagged; each checked as score minus next score at most 2 percent of the score) and all 750 slots (550 flagged; gain minus best other gain at most 2 percent of the gain), and every `runner_up` had the best other gain. Changing `close_call_pct` to 0, 2 and 20 in the site changes only the labels (5, 13 and 30 slot flags on RS-000-00; same cats and scores). Finding C-1 below.
+
+**A-4, spawn-time line on every result (D-52, D-56).** Present in the not-modeled list of every CLI, JSON and site result checked, ranked and blocked; it now explains the effect in players' words and points to D-52. Test: `test_every_result_carries_the_timing_caveat`.
+
+**Python and JavaScript.** Besides the parity suite (120 cases, random weights including `close_call_pct`, at least 3 blocked and 10 close-call slots asserted): 72 more cases (seed 20261106; 24 en stages at default weights, at `boss_weight` 1 with `close_call_pct` 0, and at `close_call_pct` 20) gave identical JSON from model.py and model.js.
+
+**Profiles against the inputs.** For every en stage, the spawn aggregates in site/data (enemy set, limited count, unlimited, boss, highest magnification, line count) match the b584f08 `stage_spawns` table: 0 mismatches over 5025 stages; cost, range and recharge of all 2062 forms match `unit_form_stats`; hit points, range and speed of every enemy match `enemy_stats`.
+
+**Labels (D-55).** Every site data label is single-source (no cross-checked\* left). ACCURACY: 27 single-source and 8 modeled rows, matching the README claims. bc-dataset b584f08's columns.yml lists 282 columns, all single-source. bc-calc fb48e7f's formulas.json: the 7 formulas still cross-checked (independence unproven) are level multiplier, truncation, treasure factor, cat hit points, cat attack, critical hit and metal hit, as D-55 says; cat hit points at a level are single-source in ACCURACY because bc-calc gives a result the weakest status of its steps (its ACCURACY.md line 21). Remaining "cross-checked\*" in docs and the site are the status legend only.
+
+**Site at phone width.** A fresh copy served locally, headless Chromium at 375 x 740, light and dark: no horizontal scroll with a ranked (RS-000-00) or blocked (RC-081-01) result; 12 requests, none to another origin; no console errors; the close-call slider is in "Model weights"; no text names who decided anything.
+
+**Docs and decisions.** D-51 to D-56 record every post-audit change with its basis; ACCURACY's two new modeled rows cite them. README numbers: `tools/claims.py --lint-numbers` finds only the items the earlier audit left outside markers on purpose (the "30 seconds" heading, the SYNTHETIC fixture's description, ordinals, exit codes, licence versions) and the "level 30" setting of the example, an input, not an output.
+
+## Findings
+
+### Blocker
+
+None.
+
+### Major
+
+None.
+
+### Minor
+
+**C-1. A close call against another form of the same cat read as another cat. Fixed in e98fd8e.**
+Evidence: D-53 and HOW_IT_WORKS say a slot's `runner_up` may be another form of the same cat, but the CLI and the site printed "Close call: Filibuster Cat (unit 53 form 1) was almost as good for this slot." under Evangelist Cat (53/0), and the README's own example showed "Macho Cat" under the Cat. config/weights.yml, WEIGHTS.md and the README spoke of "the best other cat" and "another cat within that margin". In the C-5 sample, 311 of 550 flagged slots are of this kind.
+Reproduce: at 3558bcc, `python -m bc_counters stage RS-000-00 --all --data site/data`.
+Fix: one text function in model.py and model.js (`close_call_text`, `closeCallText`) used by the CLI and the site: "Close call: another form of this cat, Macho Cat (form 1), ..." or "Close call: another cat, ... (unit 168, form 2), ...". Weight description, WEIGHTS.md and README corrected; site/data/weights.json rebuilt from the b584f08 zips (only it and PROVENANCE changed). Tests: `test_close_call_text_says_when_the_runner_up_is_the_same_cat`, `test_cli_close_call_line_names_another_form_of_the_same_cat`, and the same cases in tests/js/format.test.mjs; all failed before the fix.
+
+**C-2. Player docs named who decided. Fixed in 6e92cf4.**
+Evidence: the CLI line was already fixed in 3558bcc (D-56; checked), but HOW_IT_WORKS (three places), LIMITATIONS (two), ACCURACY (one row) and the `unmodeled_block_pct` schema description (so DATA_DICTIONARY) said "Andrew's decision of 2026-11-04"; two older schema descriptions said "Andrew's decision 3".
+Fix: each now cites the DECISIONS entry (D-31, D-51, D-52, D-53). Test: `test_player_facing_text_points_to_decisions_not_to_who_decided` (CLI and site messages, README, player docs, site files, schemas); it failed before the fix.
+
+**C-3. Launch checklist, golden template and changelog behind the repo. Fixed in 318ffe4.**
+Evidence: LAUNCH_CHECKLIST item 4 named only the Stage 3 audit; the draft announcement listed aliens, crowns and time limits as the only reasons for no ranking (D-51 adds a fourth); HUMAN_VERIFICATION's golden template said schema 0.2.0 (valid by pattern, but the schemas are 0.3.0); the CHANGELOG did not say that a `--weights` file must now set `close_call_pct`.
+Fix: all four updated; the announcement is 110 words.
+
+**C-4. OPEN_QUESTIONS OQ-5 still called the star code cross-checked\*. Fixed in a9cc04f.** It is single-source after D-55.
+
+**C-5. Close calls mark most slots. Open (design).**
+Evidence: the A-6 sample above: 550 of 750 slots flagged at the default 2 percent; 311 of them against another form of the same cat; 379 of 750 slots have a different cat within 2 percent. On the README example, 13 of 30 slots and 2 of 3 lineups.
+Why not fixed: which runner-ups count and the default margin are D-53 choices. Recommendation for Andrew: leave other forms of the picked cat out of `runner_up` (the game allows one form per unit in a lineup, single-source), and review the default margin once the benchmark exists.
+
+**C-6. config/summon_units.yml still says schema_version 0.2.0. Open (low risk).** The schemas are 0.3.0; the file validates (the field is checked by pattern) and its structure did not change. `tools/summon_units.py` writes the current version only for a new file; it will update when the list is next regenerated.
+
+## Fixes made in this delta audit
+
+| Commit | Finding | Test |
+|---|---|---|
+| e98fd8e | C-1 | tests/test_model.py (two tests), tests/js/format.test.mjs |
+| 6e92cf4 | C-2 | tests/test_contracts.py `test_player_facing_text_points_to_decisions_not_to_who_decided` |
+| 318ffe4 | C-3 | docs only; `make verify` (claims, examples) |
+| a9cc04f | C-4 | docs only |
+
+## Open items and human tasks
+
+- C-5 and C-6 above.
+- Unchanged from the Stage 3 audit: A-6 (rankings sensitive to the weights), A-7 (nothing verified in game; inputs unpublished), B-5 to B-8, B-10, B-11, and the human tasks H-1 to H-8 below. H-5 (RC-081-01) now decides whether the 50 percent block is right: read the stage's wiki page and say whether players need witch killers there.
+- Not checked here: a real GitHub Actions run (FIRST_RUN_CHECKLIST) and the wiki (blocked from this sandbox).
+
 # Stage 3 audit
 
 Independent audit of bc-counters, run on 2026-11-03 and 2026-11-04 (UTC) by a Claude Code subagent that did not build the repo (CLAUDE.md section 0 and A12). It started from commit 1f0e948 ("Stage 2 complete") and ends at the commit that adds this file. Every "done", "verified" and "passes" claim in the repo was treated as unverified until re-checked here. docs/DECISIONS.md and docs/PROGRESS.md were read only at step 6.

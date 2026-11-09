@@ -13,6 +13,8 @@ Post-audit changes (2026-11-04), on Andrew's gate 2 decisions: A-5 stages with h
 
 Relabel (2026-11-05, D-55, D-56): battlecatsinfo is not a second source; every former BCU-plus-battlecatsinfo status is single-source (cross-checked\* 0, single-source 27); inputs bc-dataset b584f08 and bc-calc fb48e7f; wheel, fixture and site data rebuilt.
 
+Delta audit (2026-11-05 to 2026-11-09) of 00449fe..3558bcc, top section of docs/AUDIT.md: ship after the listed fixes, as v0.x beta. Findings: 0 blocker, 0 major, 6 minor (4 fixed in e98fd8e, 6e92cf4, 318ffe4, a9cc04f; 2 open: C-5 close calls on most slots, a design choice for Andrew, and C-6). `make verify` (also with CI=true) and `make ship-check` pass from a fresh clone after the fixes.
+
 Next: the human checks under "Needs a browser or a human" in docs/AUDIT.md (above all the benchmark), then the launch checklist.
 
 Prompt to resume: "Read CLAUDE.md, docs/SPEC.md, docs/PROGRESS.md and docs/AUDIT.md. Stage 3 and the post-audit changes are done; continue with the launch checklist."
