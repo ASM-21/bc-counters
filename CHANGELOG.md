@@ -9,6 +9,10 @@ Breaking changes to outputs or schemas happen only in major versions.
 
 ### Changed
 
+- Late filler (D-59): non-boss spawn lines that first appear at 15 minutes or
+  later are left out of the enemy list and threat, and named on each result, as
+  the wiki's stage pages do. README example and counts change; schemas 0.4.0.
+- Lineup size is cross-checked* with wiki revisions (D-62).
 - Close calls (D-57): a slot's runner-up is always a different cat, never another
   form of the picked one, since a lineup holds one form per cat. On a 25-stage
   sample, flagged slots fall from 73 to 51 percent. The 2 percent margin stays
@@ -27,6 +31,9 @@ Breaking changes to outputs or schemas happen only in major versions.
   `--weights` must now set `close_call_pct` too (start from config/weights.yml).
 
 ### Added
+
+- Seven wiki golden cases (G0001 to G0007) and a 20-stage benchmark with a
+  second, percentile view (D-60); close-call margin review (D-61).
 
 - Shared tools in `tools/`: claims checker, console example runner, schema
   validator, data dictionary generator, canonical JSON writer, polite HTTP

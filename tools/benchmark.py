@@ -54,6 +54,38 @@ def run(doc: dict, data_dir: Path) -> list[tuple[dict, benchmark.Overlap]]:
     return out
 
 
+def unit_percentiles(doc: dict, data_dir: Path) -> tuple[list[float], int]:
+    """Second view (D-60): for each recommended unit the tool can score, its rank among the
+    stage's scored units (best form each, own-everything, default tier), as a percent of
+    the number of units (1 is best). Returns (percents, recommended units not scored)."""
+    from bc_counters import model
+
+    values, _, _ = weights.load()
+    out: list[float] = []
+    not_scored = 0
+    bundles: dict[str, service.Bundle] = {}
+    for entry in doc["stages"]:
+        region = entry["region"]
+        if region not in bundles:
+            bundles[region] = service.from_site_data(data_dir, region)
+        b = bundles[region]
+        stage = b.stages[entry["stage_id"]]
+        shares = model.threat_shares(stage, b.enemies, values)
+        cands, *_ = model._candidates(stage, b.enemies, shares, b.units, service.all_forms(b),
+                                      SETTINGS, values, [])
+        best: dict[int, float] = {}
+        for c in cands:
+            uid = c["unit"]["unit_id"]
+            best[uid] = max(best.get(uid, c["score"]), c["score"])
+        for rec in entry["recommended"]:
+            if rec["unit_id"] not in best:
+                not_scored += 1
+                continue
+            higher = sum(1 for v in best.values() if v > best[rec["unit_id"]])
+            out.append(100 * (higher + 1) / len(best))
+    return out, not_scored
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Report top-K overlap with wiki-recommended units.",
@@ -87,6 +119,11 @@ def main(argv: list[str] | None = None) -> int:
     total = benchmark.overall(r for _, r in results)
     print(f"benchmark: {len(results)} stage(s): {total.matched} of {total.recommended} "
           f"recommended unit(s) in the top {doc['top_k']} ({round(100 * total.share)}%)")
+    pcts, not_scored = unit_percentiles(doc, args.data)
+    if pcts:
+        import statistics
+        print(f"benchmark: scored recommended units: {len(pcts)}, median rank in the top "
+              f"{round(statistics.median(pcts))}% of scored units; {not_scored} not scored")
     return 0
 
 

@@ -41,7 +41,7 @@ The README counts these rows.
 | Unit abilities and their chance | source | single-source | bc-dataset `unit_form_abilities` |
 | Map link: which stages have restrictions and crowns | derived | single-source | bc-dataset D-44 (battlecatsinfo alone; 9 of 18 families) |
 | Crown count of a map | source | single-source | bc-dataset `stage_maps.star_count` (value and map link each rest on one source) |
-| Lineup size: 2 rows of 5 | source | single-source | BCU `battle/LineUp.java` line 27 (`Form[2][5]`) |
+| Lineup size: 2 rows of 5 | source | cross-checked\* | BCU `battle/LineUp.java` line 27 (`Form[2][5]`) and Battle Cats Wiki revisions (Underground_Labyrinth 510178: 10 units; Cat_Combo 516958: top row of 5); golden cases G0006, G0007; the wiki is not shown to be independent of BCU (D-62) |
 | One form of a unit per lineup | source | single-source | BCU `battle/LineUp.java` lines 165 to 175 |
 | Freeze, slow and knockback reach only enemies with a target trait of the cat | source | single-source | BCU `battle/entity/Entity.java` processProcs and traitCompatible, lines 1889 to 1891 and 2341 to 2353 (Stage 3 audit) |
 | Summon-only unit 825 | derived | single-source | BCU rule only; battlecatsinfo is silent |
@@ -53,6 +53,7 @@ The README counts these rows.
 | Treasures at maximum, no fruit | modeled | modeled | bc-calc's default (D-30) |
 | Threat weights (hit points times count, boss weight) | modeled | modeled | D-28; uses the unrounded product, not a game number |
 | Level tiers 1 to 50 | modeled | modeled | D-30 |
+| Late filler left out (first spawn at 15 minutes or later, not a boss) | modeled | modeled | D-59; matches five wiki stage pages (golden cases G0001 to G0005) |
 | No ranking at 50% or more unmodeled-trait threat | modeled | modeled | docs/DECISIONS.md D-51 (audit finding A-5) |
 | Close-call margin (near-ties) | modeled | modeled | config/weights.yml `close_call_pct` (A-6), D-53 |
 <!-- /status-table -->
@@ -67,7 +68,7 @@ None ships. Two open guesses are handled by leaving things out, not by using the
 
 <!-- caveat:demand-inferred -->Demand for this tool is inferred from how players of tower-defense games ask "what beats this stage"; no request thread was retrieved (spec section 2, OQ-12). There is no ground truth for the best lineup without simulating the battle.
 
-<!-- caveat:benchmark-unfilled -->The benchmark (benchmarks/known_stages.yml) lists <!-- claim:benchmark-stage-count -->0<!-- /claim --> stages, so it has not been run and no overlap with wiki recommendations can be reported. Filling at least 20 stages is a human task (docs/HUMAN_VERIFICATION.md, docs/BENCHMARKS.md). Until a person has filled and reviewed it, releases stay v0.x and labeled beta.
+<!-- caveat:benchmark-unfilled -->The benchmark (benchmarks/known_stages.yml) lists <!-- claim:benchmark-stage-count -->20<!-- /claim --> stages, read from wiki revisions on 2026-11-09 by a script (the cats linked in each page's Strategy section), not chosen by a person. With every form owned, lineup 1 holds <!-- claim:benchmark-matched -->1<!-- /claim --> of the <!-- claim:benchmark-recommended -->91<!-- /claim --> recommended units (<!-- claim:benchmark-share-pct -->1<!-- /claim -->%): the wiki recommends cheap, common cats a new player owns, while the own-everything ranking picks the strongest units in the data. Of the recommended units the tool can score, the median sits in the top <!-- claim:benchmark-median-percentile -->22<!-- /claim -->% of scored units. So the benchmark does not support any claim that the defaults pick what players pick; it has not been reviewed by a person, and releases stay v0.x and labeled beta (docs/BENCHMARKS.md, docs/DECISIONS.md D-60).
 
 ## Known limits
 

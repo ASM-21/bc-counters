@@ -7,7 +7,7 @@ Checks only a person can do, most important first (CLAUDE.md A8). Each takes a p
 - A golden case is one YAML file in `tests/golden/`, named `G0001.yml`, `G0002.yml` and so on (the next free number), checked against `schemas/golden_case.schema.json`. Copy this and fill it in:
 
 ```yaml
-schema_version: "0.3.0"
+schema_version: "0.4.0"
 id: G0001
 fact: lineup_slots        # lineup_slots, lineup_rows or stage_enemy_ids
 kind: in-game             # in-game, or wiki for a wiki revision
@@ -28,10 +28,16 @@ observed_on: "2026-11-03"
 1. **Lineup size (decides every lineup).** In the game, open the lineup (Equip) screen. Count the slots in one row and the number of rows (switch rows with the arrow if there is one). Record two golden cases: `fact: lineup_slots`, `expected:` the total; and `fact: lineup_rows`, `expected:` the rows. The tool uses 10 and 2 (single-source).
 2. **One form per unit.** On the same screen, try to put two forms of one cat (for example the Cat and its evolved form) into the lineup at once. Record in an issue whether the game allows it. The tool assumes it does not (single-source).
 3. **Benchmark: wiki-recommended units (the only quality check of the ranking).** Pick a stage you know. Find its page on [The Battle Cats Wiki](https://battlecats.miraheze.org/), open "View history", and copy the link of the newest revision (it contains `oldid=`). Note the cats the page recommends. Find each cat's unit ID by running `bc-counters stage <stage_id> --all --data site/data --json` and searching for the name, or from bc-dataset's names table. Add an entry to `benchmarks/known_stages.yml` (the format is in the comment at the top of the file); store only the link and the IDs, never wiki text. Then run `python tools/benchmark.py --verbose`. The goal is 20 stages across several families.
+   Done for 20 stages on 2026-11-09 (wiki revisions read by the suite orchestrator; `recommended` = Strategy-section links read by a script). Result and what it means: docs/BENCHMARKS.md. Still needed: a person's review of the entries, and more stages.
 4. **Enemies of five stages.** For each of RS-000-00 (Rich Cat (Easy)), RN-000-00 (Earthshaker), L-000-00 (Underground B1F), RR-000-00 (Crimson Trial) and RNA-046-05 (Neverending Footsteps): open the stage in the game (or its wiki page, then use `kind: wiki` and the revision link) and list the enemies. Compare with the `enemy_id`s in `site/data/en/stages/<FAMILY>.json` for that stage (names are in `site/data/en/enemies.json`). Record a golden case with `fact: stage_enemy_ids`, `key: {stage_id: ...}` and `expected:` the list of enemy_ids you saw.
+   Done on 2026-11-09 from wiki revisions (golden cases G0001 to G0005, all pass). The wiki leaves out non-boss lines that first spawn after 15 minutes (Ms. Sign); the tool now does the same (docs/DECISIONS.md D-59). An in-game check would make them verified-in-game.
 5. **A stage restriction.** Open RS-130-00 (Tiny Meows (Deadly)) in the game and read its restriction line. The tool says only rarity codes 1 and 2 may be deployed (rarity mask 6, single-source map link). Report in an issue whether the game agrees and what the rarities are called.
+   Wiki check 2026-11-09: Tiny_Meows_(Deadly) (oldid 511450) shows "Rarity: Only Special and Rare", so mask 6 allows rarity codes 1 (Special) and 2 (Rare), as the tool reads it. The in-game check stays open.
 6. **Summon-only unit 825.** On the wiki, look up the cat with unit ID 824 (Sorceress Sidmi in en) and check whether it summons another unit in battle. The tool treats unit 825 as that summon on Battle Cats Ultimate's rule alone; battlecatsinfo is silent. Report the result in an issue.
+   Done on 2026-11-09: the Cat Release Order (oldid 514398) lists 825 as "Summon 17", obtained as the Spirit of Sorceress Sidmi (824). The summon rule holds.
 7. **Forms with no name.** Units 54, 89 and 90 have no English name in the en data. Check on the wiki whether they exist in the English version of the game. The own-everything mode leaves such forms out (OQ-18); report what you find in an issue.
+   Done on 2026-11-09: the pages of units 54, 89 and 90 (oldid 516107, 516212, 516213) carry the wiki's "exclusive to the Japanese version" banner, so leaving them out of en is right (OQ-18).
 8. **Cost in battle.** In any normal stage, read the deploy cost of the Cat on the battle screen and compare with its stored cost, 50 (bc-dataset `cost_eoc1_raw`). Report both numbers in an issue (OQ-15).
 9. **Crowns.** Open a stage of map RN-000 (Earthshaker) in the game and count its crown levels. The tool says 4 (single-source link). Report in an issue.
 10. **Wiki lineup page.** Find a wiki page that describes the battle lineup and note its revision link and what it says about rows and slots. Record it as two golden cases with `kind: wiki`, as in step 1.
+   Done on 2026-11-09: Underground_Labyrinth (oldid 510178) says 10 units are equipped; Cat_Combo (oldid 516958) calls the first 5 entries the top row. Golden cases G0006 (10 slots) and G0007 (2 rows, combining the two pages). Step 1 in the game stays the authority.

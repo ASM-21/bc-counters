@@ -33,7 +33,7 @@ ID_BASE = "https://github.com/ASM-21/bc-counters/schemas/"
 
 # Current version of every schema written here. 0.x while the tool is in beta:
 # fields may still change before 1.0.0 (docs/DECISIONS.md D-13).
-VERSION = "0.3.0"
+VERSION = "0.4.0"
 
 REGIONS = ["en", "jp", "kr", "tw"]
 # The fifteen trait flags bc-dataset publishes in its enemies table
@@ -313,7 +313,19 @@ def stage_profile_def() -> dict[str, Any]:
          "max_enemies": field("integer", "Most enemies at once, raw value.", [8], minimum=0),
          "stage_width": field("integer", "Length of the battlefield, as stored.", [3200],
                               minimum=0),
-         "spawns": array("Enemies the stage spawns, by enemy_id.", [[]], spawn, minItems=1)})
+         "spawns": array("Enemies the stage spawns, by enemy_id, without late filler.", [[]],
+                         spawn, minItems=1),
+         "late_spawns": array(
+             "Late filler left out of spawns and the threat (D-59): non-boss spawn lines "
+             "whose first spawn, counted from the start of the battle, is at 27000 frames (15 "
+             "minutes) or later, by enemy. An enemy can also be in spawns through its other "
+             "lines. A modeled rule.", [[]],
+             obj("One enemy left out.", [{"enemy_id": 21, "first_spawn_frames": 27000}],
+                 {"enemy_id": field("integer", "Enemy ID.", [21], minimum=0),
+                  "first_spawn_frames": field("integer", "Earliest first spawn of its late "
+                                              "lines.", [27000], "frames", minimum=0),
+                  "spawn_lines": field("integer", "Late lines of this enemy.", [1],
+                                       minimum=1)}))})
 
 
 def stage_family() -> dict[str, Any]:

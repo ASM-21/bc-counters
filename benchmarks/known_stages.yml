@@ -16,6 +16,262 @@
 #        form: 2
 #    checked_by: your-github-name
 #    checked_on: "2026-11-02"
-schema_version: "0.3.0"
+# Filled on 2026-11-09 from bc-suite captures/2026-11-09-bc-counters-benchmark.yml: 20
+# stages read by the suite orchestrator through Andrew's browser (read-only). Copied as
+# proposed; the only additions are this file's schema_version and top_k and a notes line
+# per entry saying how recommended was made. Five "Growing" stages exist as identical RS,
+# RB and EX copies; the RS copy is used and the others are named in a comment.
+schema_version: "0.4.0"
 top_k: 10
-stages: []
+stages:
+  - stage_id: RS-000-00
+    region: en
+    game_version: "14.7.0"
+    wiki_url: https://battlecats.miraheze.org/w/index.php?title=Rich_Cat_(Easy)&oldid=433156
+    recommended:   # Titan Cat, Lizard Cat
+      - unit_id: 8
+      - unit_id: 7
+    checked_by: "orchestrator (strategy-section links, Andrew's Chrome)"
+    checked_on: "2026-11-09"
+    notes: "recommended = the cats linked in the page's Strategy section, read by a script (page title to normal-form name to unit_id through bc-dataset en 14.7.0 names); not a person's judgment of the best cats."
+  - stage_id: EX-029-01
+    region: en
+    game_version: "14.7.0"
+    wiki_url: https://battlecats.miraheze.org/w/index.php?title=4th_Round:_Dusk_(Veteran)&oldid=405406
+    recommended:   # Salon Cat, Weightlifter Cat, Bahamut Cat, Valkyrie Cat
+      - unit_id: 41
+      - unit_id: 151
+      - unit_id: 25
+      - unit_id: 24
+    checked_by: "orchestrator (strategy-section links, Andrew's Chrome)"
+    checked_on: "2026-11-09"
+    notes: "recommended = the cats linked in the page's Strategy section, read by a script (page title to normal-form name to unit_id through bc-dataset en 14.7.0 names); not a person's judgment of the best cats."
+  - stage_id: RS-130-00
+    region: en
+    game_version: "14.7.0"
+    wiki_url: https://battlecats.miraheze.org/w/index.php?title=Tiny_Meows_(Deadly)&oldid=511450
+    recommended:   # Red Riding Mina, Cat God the Great, Rocker Cat, Ancient Egg: N001, Adult Cat, Jagando Jr., Onmyoji Cat, Curling Cat
+      - unit_id: 268
+      - unit_id: 437
+      - unit_id: 148
+      - unit_id: 656
+      - unit_id: 79
+      - unit_id: 622
+      - unit_id: 198
+      - unit_id: 324
+    checked_by: "orchestrator (strategy-section links, Andrew's Chrome)"
+    checked_on: "2026-11-09"
+    notes: "recommended = the cats linked in the page's Strategy section, read by a script (page title to normal-form name to unit_id through bc-dataset en 14.7.0 names); not a person's judgment of the best cats."
+  - stage_id: RH-000-00
+    region: en
+    game_version: "14.7.0"
+    wiki_url: https://battlecats.miraheze.org/w/index.php?title=Trench_Warfare_(Insane)&oldid=141081
+    recommended:   # Apple Cat, Hip Hop Cat, Swordsman Cat, Fish Cat, Crazed Fish Cat, Ancient Egg: N101, Salon Cat
+      - unit_id: 39
+      - unit_id: 32
+      - unit_id: 58
+      - unit_id: 6
+      - unit_id: 97
+      - unit_id: 658
+      - unit_id: 41
+    checked_by: "orchestrator (strategy-section links, Andrew's Chrome)"
+    checked_on: "2026-11-09"
+    notes: "recommended = the cats linked in the page's Strategy section, read by a script (page title to normal-form name to unit_id through bc-dataset en 14.7.0 names); not a person's judgment of the best cats."
+  - stage_id: RH-008-00
+    region: en
+    game_version: "14.7.0"
+    wiki_url: https://battlecats.miraheze.org/w/index.php?title=Monster's_Nest_(Deadly)&oldid=172850
+    recommended:   # Jurassic Cat, Space Cat, Catornado, Crazed Moneko, Cheerleader Cat, Rocker Cat
+      - unit_id: 46
+      - unit_id: 78
+      - unit_id: 267
+      - unit_id: 418
+      - unit_id: 273
+      - unit_id: 148
+    checked_by: "orchestrator (strategy-section links, Andrew's Chrome)"
+    checked_on: "2026-11-09"
+    notes: "recommended = the cats linked in the page's Strategy section, read by a script (page title to normal-form name to unit_id through bc-dataset en 14.7.0 names); not a person's judgment of the best cats."
+  - stage_id: RS-101-02   # same spawns as EX-019-00, RB-000-02
+    region: en
+    game_version: "14.7.0"
+    wiki_url: https://battlecats.miraheze.org/w/index.php?title=Rays_of_Gold_(Insane)&oldid=507138
+    recommended:   # Bahamut Cat, Rocker Cat
+      - unit_id: 25
+      - unit_id: 148
+    checked_by: "orchestrator (strategy-section links, Andrew's Chrome)"
+    checked_on: "2026-11-09"
+    notes: "recommended = the cats linked in the page's Strategy section, read by a script (page title to normal-form name to unit_id through bc-dataset en 14.7.0 names); not a person's judgment of the best cats."
+  - stage_id: EX-005-00
+    region: en
+    game_version: "14.7.0"
+    wiki_url: https://battlecats.miraheze.org/w/index.php?title=Doom_Paradise_(Insane)&oldid=441098
+    recommended:   # Kotatsu Cat, Flower Cat, Weightlifter Cat
+      - unit_id: 33
+      - unit_id: 127
+      - unit_id: 151
+    checked_by: "orchestrator (strategy-section links, Andrew's Chrome)"
+    checked_on: "2026-11-09"
+    notes: "recommended = the cats linked in the page's Strategy section, read by a script (page title to normal-form name to unit_id through bc-dataset en 14.7.0 names); not a person's judgment of the best cats."
+  - stage_id: EX-006-00
+    region: en
+    game_version: "14.7.0"
+    wiki_url: https://battlecats.miraheze.org/w/index.php?title=Acts_of_Cat-God_(Insane)&oldid=508363
+    recommended:   # Bahamut Cat, Rocker Cat, Bishop Cat, Juliet Cat, A Gift of Cats, Crazed Cat, Crazed Tank Cat, Salon Cat, Lizard Cat, Mer-Cat, Stilts Cat
+      - unit_id: 25
+      - unit_id: 148
+      - unit_id: 50
+      - unit_id: 150
+      - unit_id: 244
+      - unit_id: 91
+      - unit_id: 92
+      - unit_id: 41
+      - unit_id: 7
+      - unit_id: 149
+      - unit_id: 146
+    checked_by: "orchestrator (strategy-section links, Andrew's Chrome)"
+    checked_on: "2026-11-09"
+    notes: "recommended = the cats linked in the page's Strategy section, read by a script (page title to normal-form name to unit_id through bc-dataset en 14.7.0 names); not a person's judgment of the best cats."
+  - stage_id: RC-012-01
+    region: en
+    game_version: "14.7.0"
+    wiki_url: https://battlecats.miraheze.org/w/index.php?title=ParaDroid_(Insane)&oldid=509635
+    recommended:   # Nerd Cat
+      - unit_id: 35
+    checked_by: "orchestrator (strategy-section links, Andrew's Chrome)"
+    checked_on: "2026-11-09"
+    notes: "recommended = the cats linked in the page's Strategy section, read by a script (page title to normal-form name to unit_id through bc-dataset en 14.7.0 names); not a person's judgment of the best cats."
+  - stage_id: RH-003-00
+    region: en
+    game_version: "14.7.0"
+    wiki_url: https://battlecats.miraheze.org/w/index.php?title=An_Hour's_Training_(Insane)&oldid=509798
+    recommended:   # Weightlifter Cat, Kasa Jizo, Flower Cat
+      - unit_id: 151
+      - unit_id: 137
+      - unit_id: 127
+    checked_by: "orchestrator (strategy-section links, Andrew's Chrome)"
+    checked_on: "2026-11-09"
+    notes: "recommended = the cats linked in the page's Strategy section, read by a script (page title to normal-form name to unit_id through bc-dataset en 14.7.0 names); not a person's judgment of the best cats."
+  - stage_id: RH-001-00
+    region: en
+    game_version: "14.7.0"
+    wiki_url: https://battlecats.miraheze.org/w/index.php?title=The_Precipice_(Insane)&oldid=302061
+    recommended:   # Gross Cat, Lizard Cat, Salon Cat, Bahamut Cat, Ururun Wolf
+      - unit_id: 3
+      - unit_id: 7
+      - unit_id: 41
+      - unit_id: 25
+      - unit_id: 130
+    checked_by: "orchestrator (strategy-section links, Andrew's Chrome)"
+    checked_on: "2026-11-09"
+    notes: "recommended = the cats linked in the page's Strategy section, read by a script (page title to normal-form name to unit_id through bc-dataset en 14.7.0 names); not a person's judgment of the best cats."
+  - stage_id: RS-099-02   # same spawns as EX-017-00, RB-002-02
+    region: en
+    game_version: "14.7.0"
+    wiki_url: https://battlecats.miraheze.org/w/index.php?title=Red_Passions_(Insane)&oldid=444241
+    recommended:   # Pirate Cat, Apple Cat, Bath Cat, Bahamut Cat
+      - unit_id: 48
+      - unit_id: 39
+      - unit_id: 40
+      - unit_id: 25
+    checked_by: "orchestrator (strategy-section links, Andrew's Chrome)"
+    checked_on: "2026-11-09"
+    notes: "recommended = the cats linked in the page's Strategy section, read by a script (page title to normal-form name to unit_id through bc-dataset en 14.7.0 names); not a person's judgment of the best cats."
+  - stage_id: RS-098-00   # same spawns as EX-008-00, RB-003-00
+    region: en
+    game_version: "14.7.0"
+    wiki_url: https://battlecats.miraheze.org/w/index.php?title=Violet_Flash_(Hard)&oldid=509012
+    recommended:   # Lizard Cat, Salon Cat, Bahamut Cat, Fish Cat, Weightlifter Cat
+      - unit_id: 7
+      - unit_id: 41
+      - unit_id: 25
+      - unit_id: 6
+      - unit_id: 151
+    checked_by: "orchestrator (strategy-section links, Andrew's Chrome)"
+    checked_on: "2026-11-09"
+    notes: "recommended = the cats linked in the page's Strategy section, read by a script (page title to normal-form name to unit_id through bc-dataset en 14.7.0 names); not a person's judgment of the best cats."
+  - stage_id: RM-000-00
+    region: en
+    game_version: "14.7.0"
+    wiki_url: https://battlecats.miraheze.org/w/index.php?title=Higher_Score&oldid=511577
+    recommended:   # Valkyrie Cat, Bahamut Cat
+      - unit_id: 24
+      - unit_id: 25
+    checked_by: "orchestrator (strategy-section links, Andrew's Chrome)"
+    checked_on: "2026-11-09"
+    notes: "recommended = the cats linked in the page's Strategy section, read by a script (page title to normal-form name to unit_id through bc-dataset en 14.7.0 names); not a person's judgment of the best cats."
+  - stage_id: RS-240-00
+    region: en
+    game_version: "14.7.0"
+    wiki_url: https://battlecats.miraheze.org/w/index.php?title=Quarterfinals_(Veteran)&oldid=509657
+    recommended:   # Bahamut Cat, Titan Cat
+      - unit_id: 25
+      - unit_id: 8
+    checked_by: "orchestrator (strategy-section links, Andrew's Chrome)"
+    checked_on: "2026-11-09"
+    notes: "recommended = the cats linked in the page's Strategy section, read by a script (page title to normal-form name to unit_id through bc-dataset en 14.7.0 names); not a person's judgment of the best cats."
+  - stage_id: RND-005-02
+    region: en
+    game_version: "14.7.0"
+    wiki_url: https://battlecats.miraheze.org/w/index.php?title=Ominous_Fin_Alert&oldid=511173
+    recommended:   # Stone Cat, Rocker Cat, Kasli the Bane, Lilin, Hayabusa, The Grateful Crane
+      - unit_id: 581
+      - unit_id: 148
+      - unit_id: 543
+      - unit_id: 619
+      - unit_id: 261
+      - unit_id: 135
+    checked_by: "orchestrator (strategy-section links, Andrew's Chrome)"
+    checked_on: "2026-11-09"
+    notes: "recommended = the cats linked in the page's Strategy section, read by a script (page title to normal-form name to unit_id through bc-dataset en 14.7.0 names); not a person's judgment of the best cats."
+  - stage_id: RA-036-03
+    region: en
+    game_version: "14.7.0"
+    wiki_url: https://battlecats.miraheze.org/w/index.php?title=A_Colossal_New_Year!_(2021)/Year_of_the_Tiger_Lv.1~10&oldid=508350
+    recommended:   # Catornado, Jurassic Cat, Crazed Moneko, Bahamut Cat, Suntan Cat, Healer, Curling Cat, Teacher BearCat, Mer-Cat
+      - unit_id: 267
+      - unit_id: 46
+      - unit_id: 418
+      - unit_id: 25
+      - unit_id: 565
+      - unit_id: 120
+      - unit_id: 324
+      - unit_id: 531
+      - unit_id: 149
+    checked_by: "orchestrator (strategy-section links, Andrew's Chrome)"
+    checked_on: "2026-11-09"
+    notes: "recommended = the cats linked in the page's Strategy section, read by a script (page title to normal-form name to unit_id through bc-dataset en 14.7.0 names); not a person's judgment of the best cats."
+  - stage_id: RS-001-02
+    region: en
+    game_version: "14.7.0"
+    wiki_url: https://battlecats.miraheze.org/w/index.php?title=Speed_Cat_(Hard)&oldid=433161
+    recommended:   # Titan Cat, Gross Cat, Lizard Cat
+      - unit_id: 8
+      - unit_id: 3
+      - unit_id: 7
+    checked_by: "orchestrator (strategy-section links, Andrew's Chrome)"
+    checked_on: "2026-11-09"
+    notes: "recommended = the cats linked in the page's Strategy section, read by a script (page title to normal-form name to unit_id through bc-dataset en 14.7.0 names); not a person's judgment of the best cats."
+  - stage_id: RS-098-01   # same spawns as EX-012-00, RB-003-01
+    region: en
+    game_version: "14.7.0"
+    wiki_url: https://battlecats.miraheze.org/w/index.php?title=Violet_Flash_(Expert)&oldid=444234
+    recommended:   # Bird Cat, Crazed Bird Cat, Salon Cat, Bahamut Cat
+      - unit_id: 5
+      - unit_id: 96
+      - unit_id: 41
+      - unit_id: 25
+    checked_by: "orchestrator (strategy-section links, Andrew's Chrome)"
+    checked_on: "2026-11-09"
+    notes: "recommended = the cats linked in the page's Strategy section, read by a script (page title to normal-form name to unit_id through bc-dataset en 14.7.0 names); not a person's judgment of the best cats."
+  - stage_id: RS-099-00   # same spawns as EX-009-00, RB-002-00
+    region: en
+    game_version: "14.7.0"
+    wiki_url: https://battlecats.miraheze.org/w/index.php?title=Red_Passions_(Hard)&oldid=444239
+    recommended:   # Apple Cat, Swordsman Cat, Sushi Cat, Tank Cat
+      - unit_id: 39
+      - unit_id: 58
+      - unit_id: 61
+      - unit_id: 1
+    checked_by: "orchestrator (strategy-section links, Andrew's Chrome)"
+    checked_on: "2026-11-09"
+    notes: "recommended = the cats linked in the page's Strategy section, read by a script (page title to normal-form name to unit_id through bc-dataset en 14.7.0 names); not a person's judgment of the best cats."

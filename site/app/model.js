@@ -370,6 +370,11 @@ function notModeled(stage, enemies, C) {
     const extra = e.abilities.filter((a) => !immunities.includes(a));
     if (extra.length) out.push(`Enemy ${e.enemy_name || e.enemy_id}: ${extra.join(", ")}.`);
   }
+  const late = stage.late_spawns || [];
+  if (late.length) {
+    const who = late.map((x) => String(enemies.get(x.enemy_id).enemy_name || x.enemy_id)).join(", ");
+    out.push(`Left out as late filler: the spawns of ${who} that first appear only after 15 minutes or more; they are not in the threat (docs/DECISIONS.md D-59).`);
+  }
   return out;
 }
 

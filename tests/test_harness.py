@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from bc_counters import benchmark, build, weights
+from bc_counters import benchmark, build, service, weights
 from bc_counters.cli import main as cli_main
 from bc_counters.stage_data import StageData
 from tools import build_site_data, golden
@@ -80,9 +80,17 @@ def test_overlap_repeats_count_once_and_overall_pools():
         benchmark.overlap([], [], 0)
 
 
-def test_benchmark_template_is_empty_and_honest():
+def test_benchmark_entries_are_labeled_as_script_reads():
+    """D-60: the 20 entries were read by a script from Strategy-section links; each says so,
+    and every recommended unit exists in the en data."""
     doc = load_yaml((ROOT / "benchmarks/known_stages.yml").read_text())
-    assert doc["stages"] == []  # filling it is a human task (spec section 8)
+    assert len(doc["stages"]) >= 20
+    b = service.from_site_data(ROOT / "site" / "data", "en")
+    for e in doc["stages"]:
+        assert "read by a script" in e["notes"] and "oldid=" in e["wiki_url"]
+        assert e["stage_id"] in b.stages
+        for r in e["recommended"]:
+            assert any(k[0] == r["unit_id"] for k in b.units), (e["stage_id"], r)
 
 
 # Site data ---------------------------------------------------------------------------
@@ -164,7 +172,7 @@ def test_benchmark_runner_on_a_synthetic_entry(tmp_path):
     values, _, _ = weights.load()
     top = service.rank_stage(b, "EX-029-01", service.all_forms(b), bench_tool.SETTINGS,
                              values)["lineups"][0]["slots"][0]["unit_id"]
-    entry = {"schema_version": "0.3.0", "top_k": 10, "stages": [{
+    entry = {"schema_version": "0.4.0", "top_k": 10, "stages": [{
         "stage_id": "EX-029-01", "region": "en", "game_version": "14.7.0",
         "wiki_url": "https://battlecats.miraheze.org/w/index.php?title=SYNTHETIC&oldid=1",
         "recommended": [{"unit_id": top}, {"unit_id": 9999, "form": 0}],

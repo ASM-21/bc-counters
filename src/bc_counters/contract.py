@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 # Version of bc-counters' own schemas (tools/gen_schemas.py). 0.x while in beta.
-SCHEMA_VERSION = "0.3.0"
+SCHEMA_VERSION = "0.4.0"
 # bc-checklist's owned.json: readers accept any 1.x.y (its DATA_MODEL.md).
 OWNED_SUPPORTED_MAJOR = 1
 # bc-dataset's table schema: this version reads 1.x.y.
@@ -42,20 +42,24 @@ class SourcedFact:
 
 
 LINEUP_ROWS = SourcedFact(
-    value=2, status="single-source", independence_unproven=False, basis="source",
+    value=2, status="cross-checked", independence_unproven=True, basis="source",
     sources=("Battle Cats Ultimate, BCU_java_util_common at 8920447e, battle/LineUp.java "
-             "line 27: the lineup is declared as Form[2][5]",),
-    note="Andrew's decision 4d of 2026-11-02: 2 rows of 5, single-source until the wiki "
-         "check (docs/OPEN_QUESTIONS.md OQ-1).",
+             "line 27: the lineup is declared as Form[2][5]",
+             "Battle Cats Wiki, Underground_Labyrinth oldid 510178 (10 units equipped) and "
+             "Cat_Combo oldid 516958 (the top row is the first 5 entries); golden cases "
+             "G0006, G0007"),
+    note="2 rows of 5 (docs/DECISIONS.md D-62). The wiki is not shown to be independent of "
+         "BCU, so cross-checked*; 2 rows combines two wiki pages. The in-game lineup screen "
+         "(docs/HUMAN_VERIFICATION.md step 1) stays the authority.",
 )
 LINEUP_SLOTS_PER_ROW = SourcedFact(
-    value=5, status="single-source", independence_unproven=False, basis="source",
+    value=5, status="cross-checked", independence_unproven=True, basis="source",
     sources=LINEUP_ROWS.sources, note=LINEUP_ROWS.note,
 )
 
 
 def lineup_slots() -> int:
-    """Total lineup slots: rows times slots per row (derived from two single-source facts)."""
+    """Total lineup slots: rows times slots per row (derived from two cross-checked* facts)."""
     return LINEUP_ROWS.value * LINEUP_SLOTS_PER_ROW.value
 
 

@@ -1,5 +1,5 @@
 # SYNTHETIC: tests the golden runner only. Not a real observation.
-schema_version: "0.3.0"
+schema_version: "0.4.0"
 id: G9002
 fact: stage_enemy_ids
 kind: wiki
@@ -7,7 +7,7 @@ region: en
 game_version: "14.7.0"
 key:
   stage_id: RS-000-00
-expected: [0, 1, 2, 3, 21, 22]
-evidence: SYNTHETIC test of the runner, not evidence; the list was read from the fixture itself
+expected: [0, 1, 2, 3, 22]
+evidence: SYNTHETIC test of the runner, not evidence; the list was read from the fixture itself, without the late filler line of enemy 21 (D-59)
 observed_by: SYNTHETIC
 observed_on: "2000-01-01"

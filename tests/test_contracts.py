@@ -54,7 +54,8 @@ def test_traits_and_regions_match_code():
 
 def test_lineup_size_is_two_rows_of_five_and_labeled():
     assert contract.lineup_slots() == 10
-    assert contract.LINEUP_ROWS.status == "single-source"
+    assert contract.LINEUP_ROWS.status == "cross-checked"
+    assert contract.LINEUP_ROWS.independence_unproven
     assert "LineUp.java" in contract.LINEUP_ROWS.sources[0]
     slot = load("lineup_result.schema.json")["$defs"]
     assert slot  # $defs exist; slot bounds are checked below through validation

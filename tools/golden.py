@@ -6,7 +6,8 @@ source S4). Each case is checked against what bc-counters uses:
 
   lineup_slots     the lineup size (src/bc_counters/contract.py)
   lineup_rows      the number of lineup rows
-  stage_enemy_ids  the set of enemy_ids on a stage's spawn lines, including an
+  stage_enemy_ids  the set of enemy_ids on the spawn lines the tool counts (late filler
+                   lines left out, docs/DECISIONS.md D-59), including an
                    enemy standing in for the base, read from the dataset given
                    with --dataset for the case's region and game version
 
@@ -40,6 +41,7 @@ if str(ROOT) not in sys.path:
 
 from bc_counters.contract import LINEUP_ROWS, lineup_slots  # noqa: E402
 from bc_counters.errors import BcCountersError  # noqa: E402
+from bc_counters.profiles import counted_lines  # noqa: E402
 from bc_counters.stage_data import StageData  # noqa: E402
 from tools.validate_schemas import load_yaml  # noqa: E402
 
@@ -106,7 +108,8 @@ def check(doc: dict[str, Any], datasets: list[StageData]) -> Outcome:
         if data.partial:
             return Outcome(cid, "skipped", f"{stage_id} is not in the partial {data.label}")
         return Outcome(cid, "fail", f"{stage_id} is not in {data.label}")
-    actual_ids = sorted({line.enemy_id for line in data.spawns(stage_id)})
+    kept, _ = counted_lines(data.spawns(stage_id))  # late filler left out (D-59)
+    actual_ids = sorted({line.enemy_id for line in kept})
     want = sorted(set(expected))
     verdict = "pass" if actual_ids == want else "fail"
     return Outcome(cid, verdict, f"{stage_id} enemy_ids: expected {want}, data has "

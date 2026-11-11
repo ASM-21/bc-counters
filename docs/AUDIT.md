@@ -346,10 +346,14 @@ Every fix was checked to fail its test without the code change, and `make verify
 The wiki (battlecats.miraheze.org) is blocked from this sandbox. Ordered by impact; docs/HUMAN_VERIFICATION.md has the step-by-step format.
 
 - H-1. **Lineup size.** Wiki page on lineups or the in-game Equip screen: confirm 2 rows of 5 slots and one form per unit. Record as golden cases `lineup_slots`, `lineup_rows`.
+  Wiki check 2026-11-09: golden cases G0006 (10 slots, Underground_Labyrinth 510178) and G0007 (2 rows, with Cat_Combo 516958); now cross-checked\* (D-62). The in-game check stays open.
 - H-2. **Benchmark.** Fill benchmarks/known_stages.yml with at least 20 stages from Miraheze strategy pages (revision links), then run `tools/benchmark.py`. Start with RS-000-00, L-000-00, EX-029-01 and RC-081-01.
+  Filled on 2026-11-09 with 20 stages (Strategy-section links read by a script): 1 of 91 recommended units in the own-everything top 10; see docs/BENCHMARKS.md and D-60.
 - H-3. **Crowd control and target traits (A-2).** Special Abilities page, Freeze, Slow and Knockback sections: confirm they affect only enemies with the cat's target trait. Then compare in game: a cat that freezes only red enemies against a traitless enemy.
 - H-4. **RS-000-00 timing (A-4).** In game or on the stage's wiki page: confirm Ms. Sign appears only after about 15 minutes, and compare the wiki's suggested cats with the README lineup.
+  Wiki check 2026-11-09: the stage page (Rich_Cat_(Easy), 433156) lists no Ms. Sign; the wiki leaves out such late lines. The tool now leaves out non-boss lines first spawning at 15 minutes or later (D-59); RS-000-00's lineup no longer leans on Ms. Sign.
 - H-5. **RC-081-01 (A-5).** Read the stage's wiki page: which abilities do players use against the Nutcracker Witch? If witch killers dominate, block rankings on such stages.
+  Wiki check 2026-11-09: The_Nutcracker_Witch_(Merciless) (509336) says the collab Ubers' Witch Killer helps a lot, with weaken and knockback immunity: the stage turns on Witch Killer, which the tool does not score, so the 50% block (D-51) is right there. It also says Li'l Homura may not be deployed, matching the deny group (units 289 and 300).
 - H-6. **Unit 673 (B-6).** Wiki unit page: is it a normal deployable cat with cost 1 and a very long recharge? If not, it should not set the cost reference.
 - H-7. **RA restrictions.** In game, RA-025-09 and RA-050-09: confirm the "at most 10 cats on the field" rule (Stage_option.csv deploy limit 10).
 - H-8. **Launch gates.** Publish bc-dataset and bc-calc, rebuild site/data from the published releases, switch `[tool.uv.sources]` to the bc-calc tag (LAUNCH_CHECKLIST step 2), and check the README pip install from a clean machine.
@@ -368,5 +372,6 @@ After gate 2 (Andrew, 2026-11-04). Not part of the audit itself; made by the bui
 
 | (relabel) | battlecatsinfo is not a second source (its developer, https://github.com/battlecatsinfo/battlecatsinfo.github.io/issues/50) | Inputs bc-dataset b584f08 and bc-calc fb48e7f; wheel rebuilt from the moved v0.1.0 tag; fixture recut and site/data rebuilt; every BCU-plus-battlecatsinfo status single-source (cross-checked\* 0, single-source 27); NOTICE and README credit battlecatsinfo (中文網) as a consistency check (D-55) | see git log, 2026-11-06 |
 | (minor) | Plain words on results | The spawn-time line in "Not modeled" explains the effect for players and points to docs/DECISIONS.md (D-56) | same |
+| (wiki checks) | Record the 2026-11-09 wiki checks and run the benchmark | Seven wiki golden cases (G0001 to G0007, all pass); late filler rule (D-59, proposal for Andrew, default applied); benchmark filled with 20 stages: 1 of 91 in the top 10 (D-60); close-call margin reviewed, 2 percent kept (D-61); lineup size cross-checked\* (D-62); notes on H-1, H-2, H-4, H-5 | see git log, 2026-11-11 |
 
 Acceptance criterion 6 is now met for stages dominated by unmodeled traits; unlinked families stay ranked with a warning (D-25). Criterion 3 stays partly met (B-5). `make verify` (also with CI=true) and `make ship-check` pass from a fresh clone after these changes.

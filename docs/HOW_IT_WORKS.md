@@ -9,7 +9,9 @@ bc-counters ranks lineups with a fixed scoring rule over precomputed profiles. I
 
 ## 2. Threat shares
 
-<!-- caveat:threat-timing-how -->Threat shares do not use when an enemy first appears: an enemy that spawns after many minutes counts as much as one there from the start. This model stays, with a line on every result, until the benchmark can test a time weighting (docs/DECISIONS.md D-52).
+Late filler is left out first: a non-boss spawn line whose first spawn, counted from the start of the battle, is at 27,000 frames (15 minutes) or later is not in the enemy list or the threat, and the result names it (docs/DECISIONS.md D-59). The wiki's stage pages leave such lines out too.
+
+<!-- caveat:threat-timing-how -->Otherwise threat shares do not use when an enemy first appears: an enemy that spawns after several minutes counts as much as one there from the start. This model stays, with a line on every result, until the benchmark can test a time weighting (docs/DECISIONS.md D-52).
 
 Each enemy on the stage gets a weight: hit points at 100% times its magnification divided by 100, times its counted spawns (a line with no limit counts as `unlimited_spawn_count`), times `boss_weight` for a boss. The weight is a modeled size, not a game number, and is not rounded. Its share is the weight divided by the sum. Trait groups add up the shares of the enemies that have each trait (an enemy with two traits counts in both).
 
@@ -46,13 +48,12 @@ The stage is <!-- claim:example-stage -->Rich Cat (Easy) (RS-000-00)<!-- /claim 
 <!-- claim:how-enemies -->
 | Enemy | Traits | Hit points at 100% | Magnification | Counted spawns | Boss | Share of the threat |
 |---|---|---|---|---|---|---|
-| Doge | traitless | 90 | 100% | 10 (no limit) | no | 0.8% |
-| Snache | traitless | 100 | 100% | 10 (no limit) | no | 0.9% |
-| Those Guys | traitless | 200 | 100% | 10 (no limit) | no | 1.7% |
-| Hippoe | traitless | 1000 | 100% | 1 | no | 0.9% |
-| Ms. Sign | traitless | 10000 | 100% | 10 (no limit) | no | 87.0% |
-| Mooth | floating | 5000 | 100% | 1 | yes | 8.7% |
+| Doge | traitless | 90 | 100% | 10 (no limit) | no | 6.0% |
+| Snache | traitless | 100 | 100% | 10 (no limit) | no | 6.7% |
+| Those Guys | traitless | 200 | 100% | 10 (no limit) | no | 13.4% |
+| Hippoe | traitless | 1000 | 100% | 1 | no | 6.7% |
+| Mooth | floating | 5000 | 100% | 1 | yes | 67.1% |
 <!-- /claim -->
-The first pick, <!-- claim:example-first-cat -->Dark Lord Zeus (466/1)<!-- /claim -->, at tier <!-- claim:how-tier -->lv30<!-- /claim --> (step 3): share-weighted damage per attack <!-- claim:how-offense -->197705<!-- /claim -->, hit points per stored cost <!-- claim:how-survival -->23.18<!-- /claim -->, outranged share <!-- claim:how-range -->0.13<!-- /claim -->, crowd-control share <!-- claim:how-cc -->0.00<!-- /claim -->, score <!-- claim:how-score -->0.70<!-- /claim -->, roles <!-- claim:how-roles -->damage, anti-trait<!-- /claim -->. Its large bonus against traitless enemies, which are most of this stage's threat, also earns the coverage bonus, so it is picked first. The full lineup and its reasons are in the README.
+The first pick, <!-- claim:example-first-cat -->Dawnbringer Izanagi (731/1)<!-- /claim -->, at tier <!-- claim:how-tier -->lv30<!-- /claim --> (step 3): share-weighted damage per attack <!-- claim:how-offense -->338243<!-- /claim -->, hit points per stored cost <!-- claim:how-survival -->41.93<!-- /claim -->, outranged share <!-- claim:how-range -->1.00<!-- /claim -->, crowd-control share <!-- claim:how-cc -->0.00<!-- /claim -->, score <!-- claim:how-score -->1.14<!-- /claim -->, roles <!-- claim:how-roles -->damage, long range, anti-trait<!-- /claim -->. Its large bonus against traitless enemies, which are most of this stage's threat, also earns the coverage bonus, so it is picked first. The full lineup and its reasons are in the README.
 
 To recompute any of this: `bc-counters stage RS-000-00 --all --data site/data --json` prints the full result, and `site/data/en/stages/RS.json`, `enemies.json` and `units.json` hold every input number.

@@ -1,0 +1,12 @@
+schema_version: "0.4.0"
+id: G0007
+fact: lineup_rows
+kind: wiki
+region: en
+game_version: "14.7.0"
+key: {}
+expected: 2
+evidence: "https://battlecats.miraheze.org/w/index.php?title=Cat_Combo&oldid=516958 (top row of 5) together with https://battlecats.miraheze.org/w/index.php?title=Underground_Labyrinth&oldid=510178 (10 units)"
+observed_by: maintainer
+observed_on: "2026-11-09"
+notes: "Two rows combines two pages: Cat_Combo counts cats within the first 5 entries (the top row), and Underground_Labyrinth says 10 units are equipped. No single sentence says 2 rows. The in-game lineup screen (docs/HUMAN_VERIFICATION.md step 1) stays the authority."

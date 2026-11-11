@@ -124,9 +124,30 @@ def enemy_table(data: StageData) -> list[dict[str, Any]]:
     return out
 
 
+# Late filler lines (docs/DECISIONS.md D-59): a non-boss line whose first spawn, counted
+# from the start of the battle, is at or after this many frames (15 minutes at 30 frames
+# per second) is left out of the enemy list and the threat and shown as a note. The wiki
+# does not list such lines (2026-11-09 check of five stage pages); a modeled rule.
+LATE_SPAWN_FRAMES = 27000
+
+
+def is_late_filler(line: Any) -> bool:
+    return (line.first_spawn_frames >= LATE_SPAWN_FRAMES and line.boss_code == 0
+            and not line.first_spawn_after_trigger and not line.is_enemy_base)
+
+
+def counted_lines(lines: list[Any]) -> tuple[list[Any], list[Any]]:
+    """(lines the tool counts, late filler lines left out). If every line is late
+    filler, all are counted, so a stage never has an empty enemy list."""
+    kept = [x for x in lines if not is_late_filler(x)]
+    if not kept:
+        return list(lines), []
+    return kept, [x for x in lines if is_late_filler(x)]
+
+
 def threat_profile(data: StageData, stage_id: str) -> dict[str, Any]:
     stage = data.stage(stage_id)
-    lines = data.spawns(stage_id)
+    lines, late = counted_lines(data.spawns(stage_id))
     link = data.maps.get((stage.stage_family, stage.map_index))
     star_count = link["star_count"] if link else None
     crown = link["star_1_magnification_pct"] if link else 100
@@ -194,6 +215,11 @@ def threat_profile(data: StageData, stage_id: str) -> dict[str, Any]:
         "enemy_base_enemy_id": stage.enemy_base_enemy_id, "max_enemies": stage.max_enemies,
         "stage_width": stage.stage_width,
         "spawns": spawns,
+        "late_spawns": [{"enemy_id": eid,
+                         "first_spawn_frames": min(x.first_spawn_frames for x in late
+                                                   if x.enemy_id == eid),
+                         "spawn_lines": sum(1 for x in late if x.enemy_id == eid)}
+                        for eid in sorted({x.enemy_id for x in late})],
     }
 
 

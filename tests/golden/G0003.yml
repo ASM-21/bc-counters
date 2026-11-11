@@ -1,0 +1,13 @@
+schema_version: "0.4.0"
+id: G0003
+fact: stage_enemy_ids
+kind: wiki
+region: en
+game_version: "14.7.0"
+key:
+  stage_id: L-000-00
+expected: [2, 36, 40, 42]
+evidence: "https://battlecats.miraheze.org/w/index.php?title=Underground_Labyrinth&oldid=510178"
+observed_by: maintainer
+observed_on: "2026-11-09"
+notes: "The page's Stage 1 row: Those Guys, Celeboodle, Rain D., Duche. Read by the suite orchestrator through Andrew's browser (read-only); enemy names mapped to enemy_ids through bc-dataset's en 14.7.0 names table (wiki enemy number = enemy_id + 2). The wiki describes the current game, not 14.7.0. Capture: bc-suite captures/2026-11-09-wiki-checks.md."

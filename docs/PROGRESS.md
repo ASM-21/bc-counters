@@ -17,6 +17,8 @@ Delta audit (2026-11-05 to 2026-11-09) of 00449fe..3558bcc, top section of docs/
 
 After the delta audit (2026-11-09): C-5 resolved by Andrew's decision (D-57: runner-ups are other cats; 379 of 750 sampled slots flagged, was 550) and C-6 fixed (D-58).
 
+Wiki checks recorded (2026-11-11, from the 2026-11-09 checks): seven wiki golden cases pass; late filler rule (D-59, proposal for Andrew with the default applied); benchmark filled, 1 of 91 recommended units in the own-everything top 10, median recommended unit in the top 22% of scored units (D-60); close-call margin kept at 2% (D-61); lineup size cross-checked* (D-62). Decisions waiting for Andrew: D-59, D-60, D-61.
+
 Next: the human checks under "Needs a browser or a human" in docs/AUDIT.md (above all the benchmark), then the launch checklist.
 
 Prompt to resume: "Read CLAUDE.md, docs/SPEC.md, docs/PROGRESS.md and docs/AUDIT.md. Stage 3 and the post-audit changes are done; continue with the launch checklist."

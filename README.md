@@ -15,8 +15,8 @@ $ python -m bc_counters stage RS-000-00 --all --data site/data --region en
 RS-000-00 Rich Cat (Easy): en 14.7.0
 Suggestions, not guarantees. This does not simulate the battle. Status: heuristic, basis: modeled, beta.
 
-Lineup 1 (score 8.580, close call: the next lineup is within the margin)
-  row 1 slot 1: unit 466 form 1 Dark Lord Zeus [damage, anti-trait]
+Lineup 1 (score 9.205, close call: the next lineup is within the margin)
+  row 1 slot 1: unit 731 form 1 Dawnbringer Izanagi [damage, long range, anti-trait]
 ...
 ```
 
@@ -27,7 +27,7 @@ $ python -m bc_counters stage RS-000-00 --owned tests/fixtures/owned/valid/SYNTH
 RS-000-00 Rich Cat (Easy): en 14.7.0
 Suggestions, not guarantees. This does not simulate the battle. Status: heuristic, basis: modeled, beta.
 
-Lineup 1 (score 0.178)
+Lineup 1 (score 0.292)
   row 1 slot 1: unit 0 form 0 Cat [economy]
       Level 35 (from your list); tier lv30 used.
 ...
@@ -35,32 +35,32 @@ Lineup 1 (score 0.178)
 
 ## Example output
 
-For <!-- claim:example-stage -->Rich Cat (Easy) (RS-000-00)<!-- /claim --> on <!-- claim:example-data -->en 14.7.0<!-- /claim -->, assuming every form is owned, at level 30 and the default weights, lineup 1 scores <!-- claim:example-score -->8.58<!-- /claim -->:
+For <!-- claim:example-stage -->Rich Cat (Easy) (RS-000-00)<!-- /claim --> on <!-- claim:example-data -->en 14.7.0<!-- /claim -->, assuming every form is owned, at level 30 and the default weights, lineup 1 scores <!-- claim:example-score -->9.20<!-- /claim -->:
 <!-- claim:example-lineup -->
 | Row | Slot | Cat | unit/form | Roles |
 |---|---|---|---|---|
-| 1 | 1 | Dark Lord Zeus | 466/1 | damage, anti-trait |
-| 1 | 2 | Cyberpunk Cat | 35/2 | long range, crowd control |
-| 1 | 3 | Assassinlan Pasalan | 168/2 | long range, crowd control |
-| 1 | 4 | Evangelist Cat | 53/0 | long range, crowd control |
-| 1 | 5 | Sniper the Heavy | 239/1 | long range, crowd control |
-| 2 | 1 | Ultima Galaxy Cosmo | 135/2 | long range |
-| 2 | 2 | Heracrist | 471/0 | damage, anti-trait |
-| 2 | 3 | Mega Cat EX | 103/2 | long range |
-| 2 | 4 | Izanami of Dusk | 738/0 | anti-trait |
-| 2 | 5 | Dawnbringer Izanagi | 731/1 | anti-trait |
+| 1 | 1 | Dawnbringer Izanagi | 731/1 | damage, long range, anti-trait |
+| 1 | 2 | Diabolic Gao | 333/1 | long range, anti-trait |
+| 1 | 3 | Cat God the Golden | 437/2 | long range, crowd control |
+| 1 | 4 | Ultralan Pasalan | 34/2 | long range, crowd control |
+| 1 | 5 | Betrothed Pasalan | 711/1 | long range, crowd control |
+| 2 | 1 | Slug Jockey Cat | 343/0 | crowd control |
+| 2 | 2 | Healer CC | 120/1 | crowd control |
+| 2 | 3 | Ken | 517/0 | crowd control, anti-trait |
+| 2 | 4 | Samba Saki CC | 393/2 | crowd control |
+| 2 | 5 | Stone Cat | 581/0 | frontline |
 <!-- /claim -->
-The reasons shown for slot 1, <!-- claim:example-first-cat -->Dark Lord Zeus (466/1)<!-- /claim -->:
+The reasons shown for slot 1, <!-- claim:example-first-cat -->Dawnbringer Izanagi (731/1)<!-- /claim -->:
 <!-- claim:example-first-reasons -->
 - Level 30 (the default); tier lv30 used.
-- About 197705 damage per attack against this stage's enemies, weighted by their share of the threat.
-- Deals 212500 per attack to traitless enemies, against 42500 to others; traitless enemies are 91% of the threat.
-- 76500 hit points for a stored cost of 3300.
-- Range 455: longer than 13% of the threat.
-- Stored cost 3300, recharge 160.0 s.
-- At least 9.5 s between attacks (a modeled lower bound).
+- About 338243 damage per attack against this stage's enemies, weighted by their share of the threat.
+- Deals 459000 per attack to floating enemies, against 91800 to others; floating enemies are 67% of the threat.
+- 125800 hit points for a stored cost of 3000.
+- Range 350: longer than 100% of the threat.
+- Stored cost 3000, recharge 133.3 s.
+- At least 7.3 s between attacks (a modeled lower bound).
 <!-- /claim -->
-Coverage of the stage's enemy traits: <!-- claim:example-coverage -->floating 9% (covered by Heracrist, Dawnbringer Izanagi); traitless 91% (covered by Dark Lord Zeus, Izanami of Dusk)<!-- /claim -->. In this mode <!-- claim:example-not-scored -->806<!-- /claim --> forms are listed as not scored, because bc-calc gives no number for an ability they have. Every result also lists its weak points, the closest single swaps, and what the model does not model. Near-ties are marked as close calls: here <!-- claim:example-close-call-lineups -->2<!-- /claim --> of the three lineups score within <!-- claim:close-call-default -->2.0<!-- /claim --> percent of the next one, and <!-- claim:example-close-call-slot-pct -->33<!-- /claim --> percent of slots had another cat within that margin (another form of the same cat never counts, because a lineup holds one form per cat; docs/DECISIONS.md D-57), so read the order below the first slots as a list of good options, not a strict ranking.
+Coverage of the stage's enemy traits: <!-- claim:example-coverage -->floating 67% (covered by Dawnbringer Izanagi, Ken); traitless 33% (covered by Diabolic Gao)<!-- /claim -->. In this mode <!-- claim:example-not-scored -->806<!-- /claim --> forms are listed as not scored, because bc-calc gives no number for an ability they have. Every result also lists its weak points, the closest single swaps, and what the model does not model. Near-ties are marked as close calls: here <!-- claim:example-close-call-lineups -->1<!-- /claim --> of the three lineups score within <!-- claim:close-call-default -->2.0<!-- /claim --> percent of the next one, and <!-- claim:example-close-call-slot-pct -->23<!-- /claim --> percent of slots had another cat within that margin (another form of the same cat never counts, because a lineup holds one form per cat; docs/DECISIONS.md D-57), so read the order below the first slots as a list of good options, not a strict ranking.
 
 ## What it is not
 
@@ -72,7 +72,7 @@ Coverage of the stage's enemy traits: <!-- claim:example-coverage -->floating 9%
 
 ## How accurate it is
 
-<!-- caveat:readme-heuristic -->The ranking is a heuristic: there is no ground truth for "the best lineup" without simulating the battle. No suggestion has been checked against the game, and the benchmark of wiki-recommended units is empty, so the tool is in beta.
+<!-- caveat:readme-heuristic -->The ranking is a heuristic: there is no ground truth for "the best lineup" without simulating the battle. No suggestion has been checked against the game, and on a first 20-stage benchmark of wiki-recommended cats its own-everything lineups share almost none of them (docs/BENCHMARKS.md), so the tool is in beta.
 
 Statuses of the facts and rules it uses (details and sources in [docs/ACCURACY.md](docs/ACCURACY.md)):
 
@@ -80,19 +80,19 @@ Statuses of the facts and rules it uses (details and sources in [docs/ACCURACY.m
 |---|---|---|
 | verified-in-game | <!-- claim:accuracy-verified -->0<!-- /claim --> | Matches what a person saw in the game. |
 | cross-checked | <!-- claim:accuracy-cross-checked -->0<!-- /claim --> | Two independent sources agree. |
-| cross-checked\* | <!-- claim:accuracy-cross-checked-star -->0<!-- /claim --> | Two sources agree, but they have not been shown to be independent. |
-| single-source | <!-- claim:accuracy-single-source -->27<!-- /claim --> | One source so far. |
+| cross-checked\* | <!-- claim:accuracy-cross-checked-star -->1<!-- /claim --> | Two sources agree, but they have not been shown to be independent. |
+| single-source | <!-- claim:accuracy-single-source -->26<!-- /claim --> | One source so far. |
 | unverified | <!-- claim:accuracy-unverified -->0<!-- /claim --> | No source; would ship disabled. |
-| modeled | <!-- claim:accuracy-modeled -->8<!-- /claim --> | A choice of the model (weights, wallet, treasures), not a game fact. |
+| modeled | <!-- claim:accuracy-modeled -->9<!-- /claim --> | A choice of the model (weights, wallet, treasures), not a game fact. |
 
 The data is bc-dataset's: about a year behind the live game.
 <!-- claim:region-table -->
 | Region | Game version | Stages | Ranked | Forms | Scored |
 |---|---|---|---|---|---|
-| en | 14.7.0 | 5025 | 2662 | 2062 | 1201 |
-| jp | 15.0.0 | 5102 | 2715 | 2080 | 1228 |
-| kr | 14.7.0 | 5025 | 2662 | 2063 | 1201 |
-| tw | 14.7.0 | 5025 | 2662 | 2062 | 1201 |
+| en | 14.7.0 | 5025 | 2661 | 2062 | 1201 |
+| jp | 15.0.0 | 5102 | 2714 | 2080 | 1228 |
+| kr | 14.7.0 | 5025 | 2661 | 2063 | 1201 |
+| tw | 14.7.0 | 5025 | 2661 | 2062 | 1201 |
 <!-- /claim -->
 ## Install and usage
 
@@ -124,7 +124,7 @@ Every field of every file, with units: [docs/DATA_DICTIONARY.md](docs/DATA_DICTI
 
 **Why does my strongest uber say "not scored"?** It has an ability bc-calc does not model yet (for example waves, surges or a killer ability), and bc-calc gives no number rather than one that leaves it out. The result lists those cats with the ability names so you can judge them yourself.
 
-**Why is there no ranking for this stage?** It has an alien or starred enemy, a time limit, more than one crown, or a cost limit, or <!-- claim:unmodeled-block-pct -->50<!-- /claim --> percent or more of its threat is witch, eva, colossus, behemoth or sage enemies, whose counters are not scored (<!-- claim:blocked-unmodeled-en -->210<!-- /claim --> en stages). The model cannot represent those honestly, so it shows the warning instead.
+**Why is there no ranking for this stage?** It has an alien or starred enemy, a time limit, more than one crown, or a cost limit, or <!-- claim:unmodeled-block-pct -->50<!-- /claim --> percent or more of its threat is witch, eva, colossus, behemoth or sage enemies, whose counters are not scored (<!-- claim:blocked-unmodeled-en -->211<!-- /claim --> en stages). The model cannot represent those honestly, so it shows the warning instead.
 
 **What is a close call?** Two lineups, or two different cats for one slot, whose scores are within a small margin (the `close_call_pct` weight, 2 percent for now; it will be reviewed once the wiki benchmark exists). The order between them says little; pick by what you know about the stage.
 

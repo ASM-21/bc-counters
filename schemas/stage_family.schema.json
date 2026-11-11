@@ -353,6 +353,60 @@
           "type": "integer",
           "x-unit": null
         },
+        "late_spawns": {
+          "description": "Late filler left out of spawns and the threat (D-59): non-boss spawn lines whose first spawn, counted from the start of the battle, is at 27000 frames (15 minutes) or later, by enemy. An enemy can also be in spawns through its other lines. A modeled rule.",
+          "examples": [
+            []
+          ],
+          "items": {
+            "additionalProperties": false,
+            "description": "One enemy left out.",
+            "examples": [
+              {
+                "enemy_id": 21,
+                "first_spawn_frames": 27000
+              }
+            ],
+            "properties": {
+              "enemy_id": {
+                "description": "Enemy ID.",
+                "examples": [
+                  21
+                ],
+                "minimum": 0,
+                "type": "integer",
+                "x-unit": null
+              },
+              "first_spawn_frames": {
+                "description": "Earliest first spawn of its late lines.",
+                "examples": [
+                  27000
+                ],
+                "minimum": 0,
+                "type": "integer",
+                "x-unit": "frames"
+              },
+              "spawn_lines": {
+                "description": "Late lines of this enemy.",
+                "examples": [
+                  1
+                ],
+                "minimum": 1,
+                "type": "integer",
+                "x-unit": null
+              }
+            },
+            "required": [
+              "enemy_id",
+              "first_spawn_frames",
+              "spawn_lines"
+            ],
+            "type": "object",
+            "x-unit": null
+          },
+          "type": "array",
+          "x-unit": null
+        },
         "link": {
           "description": "single-source when bc-dataset links the family to the game's map numbers (its D-44); null when it does not.",
           "enum": [
@@ -395,7 +449,7 @@
           "x-unit": null
         },
         "spawns": {
-          "description": "Enemies the stage spawns, by enemy_id.",
+          "description": "Enemies the stage spawns, by enemy_id, without late filler.",
           "examples": [
             []
           ],
@@ -655,7 +709,8 @@
         "enemy_base_enemy_id",
         "max_enemies",
         "stage_width",
-        "spawns"
+        "spawns",
+        "late_spawns"
       ],
       "type": "object",
       "x-unit": null
@@ -925,10 +980,10 @@
       "x-unit": null
     },
     "schema_version": {
-      "default": "0.3.0",
+      "default": "0.4.0",
       "description": "Version of this file's schema, SemVer. The schema's default is the current version.",
       "examples": [
-        "0.3.0"
+        "0.4.0"
       ],
       "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
       "type": "string",

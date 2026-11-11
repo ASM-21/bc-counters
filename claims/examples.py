@@ -139,19 +139,25 @@ def accuracy_count(status: str) -> str:
     return str(sum(1 for s in statuses if re.sub(r"\\", "", s) == status))
 
 
-def biggest_threat():
-    """The example stage's enemy with the largest threat share (docs/LIMITATIONS.md)."""
-    values, _, _ = weights.load()
+def late_filler_names() -> str:
+    """Enemies left out of the example stage as late filler (D-59)."""
     b = bundle()
-    stage = b.stages[STAGE]
-    shares = model.threat_shares(stage, b.enemies, values)
-    i = max(range(len(shares)), key=lambda k: (shares[k], -k))
-    return b.enemies[stage["spawns"][i]["enemy_id"]], stage["spawns"][i]
+    return ", ".join(b.enemies[x["enemy_id"]]["enemy_name"] or str(x["enemy_id"])
+                     for x in b.stages[STAGE]["late_spawns"])
 
 
-def biggest_threat_minutes() -> str:
-    frames = biggest_threat()[1]["earliest_spawn_frames"]
-    return str(frames // (model.FRAMES_PER_SECOND * 60))
+def late_filler_stages(region: str = "en") -> str:
+    return str(sum(1 for s in bundle(region).stages.values() if s["late_spawns"]))
+
+
+@functools.cache
+def benchmark_result() -> tuple:
+    from tools import benchmark as tool
+    doc = load_yaml((ROOT / "benchmarks" / "known_stages.yml").read_text(encoding="utf-8"))
+    from bc_counters.benchmark import overall
+    total = overall(r for _, r in tool.run(doc, DATA))
+    pcts, not_scored = tool.unit_percentiles(doc, DATA)
+    return total, pcts, not_scored
 
 
 def summon_count() -> str:
@@ -210,8 +216,15 @@ CLAIMS = {
     "accuracy-verified": lambda: accuracy_count("verified-in-game"),
     "accuracy-modeled": lambda: accuracy_count("modeled"),
     "summon-count": summon_count,
-    "example-biggest-threat": lambda: biggest_threat()[0]["enemy_name"],
-    "example-biggest-threat-minutes": biggest_threat_minutes,
+    "example-late-filler": late_filler_names,
+    "late-filler-stage-count-en": late_filler_stages,
+    "benchmark-matched": lambda: str(benchmark_result()[0].matched),
+    "benchmark-recommended": lambda: str(benchmark_result()[0].recommended),
+    "benchmark-share-pct": lambda: str(round(100 * benchmark_result()[0].share)),
+    "benchmark-scored-recommended": lambda: str(len(benchmark_result()[1])),
+    "benchmark-not-scored": lambda: str(benchmark_result()[2]),
+    "benchmark-median-percentile": lambda: str(round(__import__("statistics").median(
+        benchmark_result()[1]))),
     "golden-schema-json": lambda: json.dumps(sorted(load_yaml(
         (ROOT / "schemas" / "golden_case.schema.json").read_text())["properties"]["fact"][
         "enum"])),

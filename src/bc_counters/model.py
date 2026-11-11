@@ -437,6 +437,12 @@ def _not_modeled(stage, enemies):
         extra = [a for a in e["abilities"] if a not in [x + "_immune" for x in CC_ABILITIES]]
         if extra:
             out.append(f"Enemy {e['enemy_name'] or e['enemy_id']}: " + ", ".join(extra) + ".")
+    late = stage.get("late_spawns") or []
+    if late:
+        who = ", ".join(str(enemies[x["enemy_id"]]["enemy_name"] or x["enemy_id"]) for x in late)
+        out.append(f"Left out as late filler: the spawns of {who} that first appear only "
+                   "after 15 minutes or more; they are not in the threat (docs/DECISIONS.md "
+                   "D-59).")
     return out
 
 

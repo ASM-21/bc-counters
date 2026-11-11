@@ -135,17 +135,17 @@ ok: bc-dataset en 14.7.0 (bc-dataset-en-14.7.0-subset), a partial subset
 
 bc-counters' own schemas are written by `tools/gen_schemas.py` (edit it, run it, commit; a test fails when a committed schema is stale). There are <!-- claim:schema-count -->13<!-- /claim --> schemas; `schemas/owned.schema.json` is bc-checklist's, vendored byte for byte, and a test compares it with docs/inputs/bc-checklist/. Their version is 0.x while the tool is in beta (docs/DECISIONS.md D-13).
 
-`python tools/build_site_data.py --dataset <release or fixture>` (repeat `--dataset` per region) writes, per region, `site/data/<region>/stage_index.json`, `enemies.json`, `units.json` and one `stages/<FAMILY>.json` per stage family, plus `site/data/weights.json` and `site/data/PROVENANCE.json`. Data files are one compact canonical line each; a file is rewritten only when its bytes change, and files a build no longer makes are removed. The committed site data currently holds <!-- claim:site-stage-count -->5025<!-- /claim --> en stages, <!-- claim:site-rankable-count -->2662<!-- /claim --> of them ranked, and <!-- claim:site-form-count -->2062<!-- /claim --> forms, <!-- claim:site-scored-count -->1201<!-- /claim --> of them scored. A test fails when the committed files differ from a fresh build.
+`python tools/build_site_data.py --dataset <release or fixture>` (repeat `--dataset` per region) writes, per region, `site/data/<region>/stage_index.json`, `enemies.json`, `units.json` and one `stages/<FAMILY>.json` per stage family, plus `site/data/weights.json` and `site/data/PROVENANCE.json`. Data files are one compact canonical line each; a file is rewritten only when its bytes change, and files a build no longer makes are removed. The committed site data currently holds <!-- claim:site-stage-count -->5025<!-- /claim --> en stages, <!-- claim:site-rankable-count -->2661<!-- /claim --> of them ranked, and <!-- claim:site-form-count -->2062<!-- /claim --> forms, <!-- claim:site-scored-count -->1201<!-- /claim --> of them scored. A test fails when the committed files differ from a fresh build.
 
 ### Golden cases, benchmark and synthetic data
 
-- Golden cases (tests/golden/, schemas/golden_case.schema.json) record what a person saw in the game or on a wiki revision. `python tools/golden.py` checks each one against what bc-counters uses (the lineup size of <!-- claim:lineup-slot-count -->10<!-- /claim --> slots, or a stage's enemies). A bad case file stops the run; a failing case fails `make test`. There are <!-- claim:golden-case-count -->0<!-- /claim --> cases so far.
-- The benchmark (benchmarks/known_stages.yml) lists <!-- claim:benchmark-stage-count -->0<!-- /claim --> stages. Filling it is a human task; the top-K overlap arithmetic is in `src/bc_counters/benchmark.py` and the ranking it compares arrives in M2.
+- Golden cases (tests/golden/, schemas/golden_case.schema.json) record what a person saw in the game or on a wiki revision. `python tools/golden.py` checks each one against what bc-counters uses (the lineup size of <!-- claim:lineup-slot-count -->10<!-- /claim --> slots, or a stage's enemies). A bad case file stops the run; a failing case fails `make test`. There are <!-- claim:golden-case-count -->7<!-- /claim --> cases so far.
+- The benchmark (benchmarks/known_stages.yml) lists <!-- claim:benchmark-stage-count -->20<!-- /claim --> stages. Filling it is a human task; the top-K overlap arithmetic is in `src/bc_counters/benchmark.py` and the ranking it compares arrives in M2.
 - `tests/synthetic.py` writes SYNTHETIC releases in bc-dataset's layout for known-answer tests, and seeded owned sets for property tests. Synthetic files are named `SYNTHETIC_` and never appear in docs as game data.
 
 ```console example
 $ python tools/golden.py
-golden: 0 case(s): 0 pass, 0 fail, 0 skipped
+golden: 7 case(s): 7 pass, 0 fail, 0 skipped
 ```
 
 ### Workflows
