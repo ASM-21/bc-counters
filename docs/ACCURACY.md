@@ -55,6 +55,7 @@ The README counts these rows.
 | Level tiers 1 to 50 | modeled | modeled | D-30 |
 | Late filler left out (first spawn at 15 minutes or later, not a boss) | modeled | modeled | D-59; matches five wiki stage pages (golden cases G0001 to G0005) |
 | No ranking at 50% or more unmodeled-trait threat | modeled | modeled | docs/DECISIONS.md D-51 (audit finding A-5) |
+| Rarity names of codes 0 to 5 (Normal, Special, Rare, Super Rare, Uber Rare, Legend Rare) | source | cross-checked\* | wiki unit page titles, one unit per code (D-64), and battlecatsinfo's code order; independence not shown |
 | Typical collection (Normal to Super Rare; benchmark and an owned-set mode) | modeled | modeled | an assumption about what players own, D-63 |
 | Close-call margin (near-ties) | modeled | modeled | config/weights.yml `close_call_pct` (A-6), D-53 |
 <!-- /status-table -->

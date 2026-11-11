@@ -10,7 +10,7 @@ There is no ground truth for the best lineup without simulating the battle, so t
 
 The benchmark ranks each stage twice, with two assumed collections; the ranking logic is the same in both.
 - **own-everything**: every deployable, named form (as `bc-counters stage --all`).
-- **typical** (docs/DECISIONS.md D-63): every deployable, named form of rarity Normal, Special, Rare or Super Rare, and no Uber Rare or Legend Rare (as `bc-counters stage --typical`, and "Assume a typical collection" on the site). It stands for the players the wiki's strategy pages are written for: those pages mostly name cats that any player can unlock or roll without luck on rare draws. It is an assumption, not a fact about any player. Rarity codes 0 to 3 are read in battlecatsinfo's order (single-source); the wiki's RS-130-00 page shows codes 1 and 2 as Special and Rare.
+- **typical** (docs/DECISIONS.md D-63): every deployable, named form of rarity Normal, Special, Rare or Super Rare, and no Uber Rare or Legend Rare (as `bc-counters stage --typical`, and "Assume a typical collection" on the site). It stands for the players the wiki's strategy pages are written for: those pages mostly name cats that any player can unlock or roll without luck on rare draws. It is an assumption, not a fact about any player. The names of the rarity codes come from the wiki's unit page titles, one unit per code, and agree with battlecatsinfo's code order (cross-checked\*, docs/DECISIONS.md D-64).
 
 ## Result
 

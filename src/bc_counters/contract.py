@@ -113,7 +113,8 @@ UNMODELED_BLOCK_PCT = 50
 
 # The "typical collection" (docs/DECISIONS.md D-63): an assumption standing for the
 # players the wiki's strategy pages are written for. Every deployable, named form whose
-# units.rarity_code is in this set: codes 0 to 3, read as Normal, Special, Rare and Super
-# Rare (battlecatsinfo's code order, single-source; the wiki shows codes 1 and 2 as
-# Special and Rare on RS-130-00), without Uber Rare (4) and Legend Rare (5).
+# units.rarity_code is in this set: codes 0 to 3, Normal, Special, Rare and Super Rare,
+# without Uber Rare (4) and Legend Rare (5). The names of all six codes: wiki unit page
+# titles (one unit per code) and battlecatsinfo's code order agree; cross-checked*
+# (D-64).
 TYPICAL_RARITY_CODES = (0, 1, 2, 3)

@@ -80,7 +80,7 @@ Statuses of the facts and rules it uses (details and sources in [docs/ACCURACY.m
 |---|---|---|
 | verified-in-game | <!-- claim:accuracy-verified -->0<!-- /claim --> | Matches what a person saw in the game. |
 | cross-checked | <!-- claim:accuracy-cross-checked -->0<!-- /claim --> | Two independent sources agree. |
-| cross-checked\* | <!-- claim:accuracy-cross-checked-star -->1<!-- /claim --> | Two sources agree, but they have not been shown to be independent. |
+| cross-checked\* | <!-- claim:accuracy-cross-checked-star -->2<!-- /claim --> | Two sources agree, but they have not been shown to be independent. |
 | single-source | <!-- claim:accuracy-single-source -->26<!-- /claim --> | One source so far. |
 | unverified | <!-- claim:accuracy-unverified -->0<!-- /claim --> | No source; would ship disabled. |
 | modeled | <!-- claim:accuracy-modeled -->10<!-- /claim --> | A choice of the model (weights, wallet, treasures), not a game fact. |
