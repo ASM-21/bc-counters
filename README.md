@@ -20,7 +20,7 @@ Lineup 1 (score 9.205, close call: the next lineup is within the margin)
 ...
 ```
 
-With your own cats, use `--owned owned.json`. The file below is a SYNTHETIC two-line list used for testing (the Cat, forms 0 and 1, level 30 plus 5):
+`--typical` assumes a typical collection instead: every Normal, Special, Rare and Super Rare cat, no Uber or Legend Rare (an assumption, docs/DECISIONS.md D-63). With your own cats, use `--owned owned.json`. The file below is a SYNTHETIC two-line list used for testing (the Cat, forms 0 and 1, level 30 plus 5):
 
 ```console example
 $ python -m bc_counters stage RS-000-00 --owned tests/fixtures/owned/valid/SYNTHETIC_owned_two_forms.json --data site/data
@@ -72,7 +72,7 @@ Coverage of the stage's enemy traits: <!-- claim:example-coverage -->floating 67
 
 ## How accurate it is
 
-<!-- caveat:readme-heuristic -->The ranking is a heuristic: there is no ground truth for "the best lineup" without simulating the battle. No suggestion has been checked against the game, and on a first 20-stage benchmark of wiki-recommended cats its own-everything lineups share almost none of them (docs/BENCHMARKS.md), so the tool is in beta.
+<!-- caveat:readme-heuristic -->The ranking is a heuristic: there is no ground truth for "the best lineup" without simulating the battle. No suggestion has been checked against the game, and on a first 20-stage benchmark of wiki-recommended cats its lineups hold about one in ten of them with a typical collection, and almost none when every cat is owned (docs/BENCHMARKS.md), so the tool is in beta.
 
 Statuses of the facts and rules it uses (details and sources in [docs/ACCURACY.md](docs/ACCURACY.md)):
 
@@ -83,7 +83,7 @@ Statuses of the facts and rules it uses (details and sources in [docs/ACCURACY.m
 | cross-checked\* | <!-- claim:accuracy-cross-checked-star -->1<!-- /claim --> | Two sources agree, but they have not been shown to be independent. |
 | single-source | <!-- claim:accuracy-single-source -->26<!-- /claim --> | One source so far. |
 | unverified | <!-- claim:accuracy-unverified -->0<!-- /claim --> | No source; would ship disabled. |
-| modeled | <!-- claim:accuracy-modeled -->9<!-- /claim --> | A choice of the model (weights, wallet, treasures), not a game fact. |
+| modeled | <!-- claim:accuracy-modeled -->10<!-- /claim --> | A choice of the model (weights, wallet, treasures), not a game fact. |
 
 The data is bc-dataset's: about a year behind the live game.
 <!-- claim:region-table -->

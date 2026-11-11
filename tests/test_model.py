@@ -439,3 +439,28 @@ def test_cli_close_call_line_never_names_a_form_of_the_same_cat(capsys):
                  str(ROOT / "site" / "data")]) == 0
     out = capsys.readouterr().out
     assert "another form of this cat" not in out and "Close call" not in out
+
+
+def test_typical_collection_is_normal_to_super_rare(real):
+    """D-63: the typical collection is every own-everything form with rarity code 0 to 3."""
+    from bc_counters.contract import TYPICAL_RARITY_CODES
+    typical = service.typical_forms(real)
+    everything = service.all_forms(real)
+    assert typical and len(typical) < len(everything)
+    assert all(o in everything for o in typical)
+    for o in everything:
+        code = real.units[(o["unit_id"], o["form"])]["rarity_code"]
+        assert (o in typical) == (code in TYPICAL_RARITY_CODES)
+    assert TYPICAL_RARITY_CODES == (0, 1, 2, 3)
+
+
+def test_cli_typical_mode(capsys):
+    from bc_counters.cli import main
+    assert main(["stage", "EX-029-01", "--typical", "--dataset", str(FIXTURE), "--json"]) == 0
+    out = json.loads(capsys.readouterr().out)
+    b = service.from_dataset(FIXTURE)
+    for lu in out["lineups"]:
+        for s in lu["slots"]:
+            assert b.units[(s["unit_id"], s["form"])]["rarity_code"] <= 3
+    msgs = json.loads((ROOT / "site" / "data" / "messages.json").read_text())
+    assert msgs["typical_rarity_codes"] == [0, 1, 2, 3]

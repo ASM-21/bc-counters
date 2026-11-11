@@ -32,6 +32,9 @@ Breaking changes to outputs or schemas happen only in major versions.
 
 ### Added
 
+- Typical collection (D-63): every Normal to Super Rare cat, as a benchmark
+  mode, `bc-counters stage --typical` and a site option; 20-stage benchmark: 9 of
+  91 recommended cats in lineup 1 (1 of 91 when every cat is owned).
 - Seven wiki golden cases (G0001 to G0007) and a 20-stage benchmark with a
   second, percentile view (D-60); close-call margin review (D-61).
 

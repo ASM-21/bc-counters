@@ -36,7 +36,11 @@ SCHEMA = ROOT / "schemas" / "benchmark.schema.json"
 SETTINGS = {"wallet_level": 5, "default_level_tier": "lv30"}
 
 
-def run(doc: dict, data_dir: Path) -> list[tuple[dict, benchmark.Overlap]]:
+MODES = {"own-everything": service.all_forms, "typical": service.typical_forms}
+
+
+def run(doc: dict, data_dir: Path, mode: str = "own-everything"
+        ) -> list[tuple[dict, benchmark.Overlap]]:
     values, _, _ = weights.load()
     bundles: dict[str, service.Bundle] = {}
     out = []
@@ -45,7 +49,7 @@ def run(doc: dict, data_dir: Path) -> list[tuple[dict, benchmark.Overlap]]:
         if region not in bundles:
             bundles[region] = service.from_site_data(data_dir, region)
         b = bundles[region]
-        result = service.rank_stage(b, entry["stage_id"], service.all_forms(b), SETTINGS,
+        result = service.rank_stage(b, entry["stage_id"], MODES[mode](b), SETTINGS,
                                     values)
         ranked = [(s["unit_id"], s["form"]) for s in
                   (result["lineups"][0]["slots"] if result["lineups"] else [])]
@@ -54,10 +58,12 @@ def run(doc: dict, data_dir: Path) -> list[tuple[dict, benchmark.Overlap]]:
     return out
 
 
-def unit_percentiles(doc: dict, data_dir: Path) -> tuple[list[float], int]:
-    """Second view (D-60): for each recommended unit the tool can score, its rank among the
-    stage's scored units (best form each, own-everything, default tier), as a percent of
-    the number of units (1 is best). Returns (percents, recommended units not scored)."""
+def unit_percentiles(doc: dict, data_dir: Path, mode: str = "own-everything"
+                     ) -> tuple[list[float], int]:
+    """Second view (D-60): for each recommended unit the tool can score in the mode's owned
+    set, its rank among the stage's scored units (best form each, default tier), as a
+    percent of the number of units (1 is best). Returns (percents, recommended units not
+    scored or not in the owned set)."""
     from bc_counters import model
 
     values, _, _ = weights.load()
@@ -71,7 +77,7 @@ def unit_percentiles(doc: dict, data_dir: Path) -> tuple[list[float], int]:
         b = bundles[region]
         stage = b.stages[entry["stage_id"]]
         shares = model.threat_shares(stage, b.enemies, values)
-        cands, *_ = model._candidates(stage, b.enemies, shares, b.units, service.all_forms(b),
+        cands, *_ = model._candidates(stage, b.enemies, shares, b.units, MODES[mode](b),
                                       SETTINGS, values, [])
         best: dict[int, float] = {}
         for c in cands:
@@ -107,23 +113,26 @@ def main(argv: list[str] | None = None) -> int:
         print("benchmark: 0 stage(s) listed; nothing to compare (filling it is a human task, "
               "docs/HUMAN_VERIFICATION.md)")
         return 0
-    try:
-        results = run(doc, args.data)
-    except BcCountersError as exc:
-        print(f"benchmark: {exc}", file=sys.stderr)
-        return 2
-    for entry, r in results:
-        if args.verbose:
-            print(f"{entry['region']} {entry['stage_id']}: {r.matched} of {r.recommended} "
-                  f"recommended unit(s) in the top {doc['top_k']}")
-    total = benchmark.overall(r for _, r in results)
-    print(f"benchmark: {len(results)} stage(s): {total.matched} of {total.recommended} "
-          f"recommended unit(s) in the top {doc['top_k']} ({round(100 * total.share)}%)")
-    pcts, not_scored = unit_percentiles(doc, args.data)
-    if pcts:
-        import statistics
-        print(f"benchmark: scored recommended units: {len(pcts)}, median rank in the top "
-              f"{round(statistics.median(pcts))}% of scored units; {not_scored} not scored")
+    import statistics
+    for mode in MODES:
+        try:
+            results = run(doc, args.data, mode)
+        except BcCountersError as exc:
+            print(f"benchmark: {exc}", file=sys.stderr)
+            return 2
+        for entry, r in results:
+            if args.verbose:
+                print(f"{mode} {entry['region']} {entry['stage_id']}: {r.matched} of "
+                      f"{r.recommended} recommended unit(s) in the top {doc['top_k']}")
+        total = benchmark.overall(r for _, r in results)
+        print(f"benchmark {mode}: {len(results)} stage(s): {total.matched} of "
+              f"{total.recommended} recommended unit(s) in the top {doc['top_k']} "
+              f"({round(100 * total.share)}%)")
+        pcts, not_in = unit_percentiles(doc, args.data, mode)
+        if pcts:
+            print(f"benchmark {mode}: recommended units in the owned set and scored: "
+                  f"{len(pcts)}, median rank in the top {round(statistics.median(pcts))}% "
+                  f"of scored units; {not_in} not scored or not in the set")
     return 0
 
 

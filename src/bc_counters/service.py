@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from bc_counters import model
+from bc_counters.contract import TYPICAL_RARITY_CODES
 from bc_counters.errors import InputError, explain
 
 
@@ -81,6 +82,14 @@ def all_forms(bundle: Bundle) -> list[dict[str, Any]]:
     return [{"unit_id": u, "form": f} for (u, f) in sorted(bundle.units)
             if bundle.units[(u, f)]["deployable"]
             and bundle.units[(u, f)]["unit_name"] is not None]
+
+
+def typical_forms(bundle: Bundle) -> list[dict[str, Any]]:
+    """The "typical collection" owned list (D-63): every form all_forms gives whose unit
+    has a rarity code in TYPICAL_RARITY_CODES (Normal to Super Rare; no Uber or Legend
+    Rare). An assumption about what players own, not a fact."""
+    return [o for o in all_forms(bundle)
+            if bundle.units[(o["unit_id"], o["form"])]["rarity_code"] in TYPICAL_RARITY_CODES]
 
 
 def apply_level_overrides(bundle: Bundle, owned: list[dict[str, Any]],

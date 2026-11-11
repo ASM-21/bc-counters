@@ -827,6 +827,9 @@ def messages_schema() -> dict[str, Any]:
                          {"enum": TRAITS, "type": "string"}),
          "unmodeled_traits": array("Traits whose counters are not modeled.", [["witch"]],
                                    {"enum": TRAITS, "type": "string"}),
+         "typical_rarity_codes": array("Rarity codes of the typical collection (D-63; an "
+                                       "assumption).", [[0, 1, 2, 3]],
+                                       {"minimum": 0, "type": "integer"}),
          "unmodeled_block_pct": field("integer", "No ranking when this percent or more of the "
                                       "threat is enemies with an unmodeled trait "
                                       "(docs/DECISIONS.md D-51; modeled).", [50], "pct", minimum=0,

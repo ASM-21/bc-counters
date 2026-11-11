@@ -253,6 +253,7 @@ site/data/messages.json: the contract constants and texts the browser model read
 | `schema_version` | string | yes | no | none | Version of this file's schema, SemVer. The schema's default is the current version. | `"0.4.0"` |
 | `tool_version` | string | yes | no | none | bc-counters version. | `"0.1.0"` |
 | `traits` | array | yes | no | none | Trait names in model order. | `["red"]` |
+| `typical_rarity_codes` | array | yes | no | none | Rarity codes of the typical collection (D-63; an assumption). | `[0, 1, 2, 3]` |
 | `unmodeled_block_pct` | integer | yes | no | pct | No ranking when this percent or more of the threat is enemies with an unmodeled trait (docs/DECISIONS.md D-51; modeled). | `50` |
 | `unmodeled_traits` | array | yes | no | none | Traits whose counters are not modeled. | `["witch"]` |
 | `warning_messages` | object | yes | no | none | Warning code to message. | `{"timed_stage": "..."}` |

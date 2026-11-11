@@ -117,6 +117,8 @@ def _stage(args: argparse.Namespace) -> int:
               else service.from_site_data(args.data, args.region))
     if args.all:
         owned_list = service.all_forms(bundle)
+    elif args.typical:
+        owned_list = service.typical_forms(bundle)
     elif args.owned:
         o = owned.load(args.owned)
         if o.region != bundle.region:
@@ -128,7 +130,8 @@ def _stage(args: argparse.Namespace) -> int:
                        "plus_level": f.plus_level} for f in o.forms]
     else:
         raise InputError(explain("no owned cats given", "the ranking picks from your cats",
-                                 "add --owned owned.json, or --all to assume you own "
+                                 "add --owned owned.json, --typical for a typical "
+                                 "collection, or --all to assume you own "
                                  "everything"))
     owned_list = service.apply_level_overrides(bundle, owned_list, _levels(args.level))
     values, _, _ = weights.load(args.weights)
@@ -171,6 +174,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("stage_id", help="stage ID, for example RS-000-00")
     p.add_argument("--owned", help="owned.json exported by bc-checklist")
     p.add_argument("--all", action="store_true", help="assume you own every form")
+    p.add_argument("--typical", action="store_true",
+                   help="assume a typical collection: every Normal, Special, Rare and Super "
+                        "Rare form, no Uber or Legend Rare (an assumption, "
+                        "docs/DECISIONS.md D-63)")
     p.add_argument("--dataset", help="bc-dataset release zip or folder (profiles computed "
                    "with bc-calc)")
     p.add_argument("--data", help="site data folder with built profiles, such as site/data")

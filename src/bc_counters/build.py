@@ -28,6 +28,7 @@ from bc_counters.contract import (
     RELEASE_LABEL,
     SCHEMA_VERSION,
     TRAITS,
+    TYPICAL_RARITY_CODES,
     UNMODELED_BLOCK_PCT,
     UNMODELED_TRAITS,
     WARNING_MESSAGES,
@@ -145,7 +146,8 @@ def messages() -> dict[str, Any]:
             "frames_per_second": FRAMES_PER_SECOND, "lineup_rows": LINEUP_ROWS.value,
             "lineup_slots_per_row": LINEUP_SLOTS_PER_ROW.value, "traits": list(TRAITS),
             "unmodeled_traits": list(UNMODELED_TRAITS),
-            "unmodeled_block_pct": UNMODELED_BLOCK_PCT}
+            "unmodeled_block_pct": UNMODELED_BLOCK_PCT,
+            "typical_rarity_codes": list(TYPICAL_RARITY_CODES)}
 
 
 def build(paths: list[Any], dumps: Callable[[Any], str],

@@ -151,13 +151,26 @@ def late_filler_stages(region: str = "en") -> str:
 
 
 @functools.cache
-def benchmark_result() -> tuple:
+def benchmark_result(mode: str = "own-everything") -> tuple:
     from tools import benchmark as tool
     doc = load_yaml((ROOT / "benchmarks" / "known_stages.yml").read_text(encoding="utf-8"))
     from bc_counters.benchmark import overall
-    total = overall(r for _, r in tool.run(doc, DATA))
-    pcts, not_scored = tool.unit_percentiles(doc, DATA)
+    total = overall(r for _, r in tool.run(doc, DATA, mode))
+    pcts, not_scored = tool.unit_percentiles(doc, DATA, mode)
     return total, pcts, not_scored
+
+
+@functools.cache
+def typical_pool() -> tuple[int, float]:
+    """(scored units in the typical collection, chance baseline: expected recommended units
+    among 10 random distinct units of that pool, summed over the benchmark stages)."""
+    doc = load_yaml((ROOT / "benchmarks" / "known_stages.yml").read_text(encoding="utf-8"))
+    b = bundle()
+    pool = {o["unit_id"] for o in service.typical_forms(b)
+            if b.units[(o["unit_id"], o["form"])]["scored"]}
+    expected = sum(sum(1 for r in e["recommended"] if r["unit_id"] in pool) * 10 / len(pool)
+                   for e in doc["stages"])
+    return len(pool), expected
 
 
 def summon_count() -> str:
@@ -225,6 +238,14 @@ CLAIMS = {
     "benchmark-not-scored": lambda: str(benchmark_result()[2]),
     "benchmark-median-percentile": lambda: str(round(__import__("statistics").median(
         benchmark_result()[1]))),
+    "benchmark-typical-matched": lambda: str(benchmark_result("typical")[0].matched),
+    "benchmark-typical-share-pct": lambda: str(round(100 * benchmark_result("typical")[0].share)),
+    "benchmark-typical-scored": lambda: str(len(benchmark_result("typical")[1])),
+    "benchmark-typical-not-in": lambda: str(benchmark_result("typical")[2]),
+    "benchmark-typical-median-percentile": lambda: str(round(__import__("statistics").median(
+        benchmark_result("typical")[1]))),
+    "typical-pool-units": lambda: str(typical_pool()[0]),
+    "typical-chance-baseline": lambda: f"{typical_pool()[1]:.1f}",
     "golden-schema-json": lambda: json.dumps(sorted(load_yaml(
         (ROOT / "schemas" / "golden_case.schema.json").read_text())["properties"]["fact"][
         "enum"])),

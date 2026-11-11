@@ -226,8 +226,11 @@ async function go() {
     if (!stage) throw new Error(`stage ${state.stageId} is not in the ${region} data`);
     const mode = document.querySelector("input[name=mode]:checked").value;
     let owned;
-    if (mode === "all") {
-      owned = units.units.filter((u) => u.deployable && u.unit_name !== null).map((u) => ({ unit_id: u.unit_id, form: u.form }));
+    if (mode === "all" || mode === "typical") {
+      // typical: rarity codes in messages.json typical_rarity_codes (D-63), same as the CLI
+      const typical = state.messages.typical_rarity_codes;
+      owned = units.units.filter((u) => u.deployable && u.unit_name !== null
+        && (mode === "all" || typical.includes(u.rarity_code))).map((u) => ({ unit_id: u.unit_id, form: u.form }));
     } else {
       const parsed = parseQuick($("quick").value);
       if (parsed.problems.length) {
@@ -273,7 +276,7 @@ async function start() {
   if (h.t && tiers.includes(h.t)) $("tier").value = h.t;
   if (h.wl) $("wallet").value = h.wl;
   $("walletout").textContent = $("wallet").value;
-  if (h.m === "all") document.querySelector("input[name=mode][value=all]").checked = true;
+  if (h.m === "all" || h.m === "typical") document.querySelector(`input[name=mode][value=${h.m}]`).checked = true;
   if (h.q) $("quick").value = h.q.split(",").join("\n");
   for (const w of weightsDoc.weights) {
     if (h[`w.${w.id}`] !== undefined) {

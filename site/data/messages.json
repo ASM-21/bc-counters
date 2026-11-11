@@ -42,6 +42,12 @@
     "behemoth",
     "sage"
   ],
+  "typical_rarity_codes": [
+    0,
+    1,
+    2,
+    3
+  ],
   "unmodeled_block_pct": 50,
   "unmodeled_traits": [
     "witch",

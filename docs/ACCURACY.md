@@ -55,6 +55,7 @@ The README counts these rows.
 | Level tiers 1 to 50 | modeled | modeled | D-30 |
 | Late filler left out (first spawn at 15 minutes or later, not a boss) | modeled | modeled | D-59; matches five wiki stage pages (golden cases G0001 to G0005) |
 | No ranking at 50% or more unmodeled-trait threat | modeled | modeled | docs/DECISIONS.md D-51 (audit finding A-5) |
+| Typical collection (Normal to Super Rare; benchmark and an owned-set mode) | modeled | modeled | an assumption about what players own, D-63 |
 | Close-call margin (near-ties) | modeled | modeled | config/weights.yml `close_call_pct` (A-6), D-53 |
 <!-- /status-table -->
 
@@ -68,7 +69,7 @@ None ships. Two open guesses are handled by leaving things out, not by using the
 
 <!-- caveat:demand-inferred -->Demand for this tool is inferred from how players of tower-defense games ask "what beats this stage"; no request thread was retrieved (spec section 2, OQ-12). There is no ground truth for the best lineup without simulating the battle.
 
-<!-- caveat:benchmark-unfilled -->The benchmark (benchmarks/known_stages.yml) lists <!-- claim:benchmark-stage-count -->20<!-- /claim --> stages, read from wiki revisions on 2026-11-09 by a script (the cats linked in each page's Strategy section), not chosen by a person. With every form owned, lineup 1 holds <!-- claim:benchmark-matched -->1<!-- /claim --> of the <!-- claim:benchmark-recommended -->91<!-- /claim --> recommended units (<!-- claim:benchmark-share-pct -->1<!-- /claim -->%): the wiki recommends cheap, common cats a new player owns, while the own-everything ranking picks the strongest units in the data. Of the recommended units the tool can score, the median sits in the top <!-- claim:benchmark-median-percentile -->22<!-- /claim -->% of scored units. So the benchmark does not support any claim that the defaults pick what players pick; it has not been reviewed by a person, and releases stay v0.x and labeled beta (docs/BENCHMARKS.md, docs/DECISIONS.md D-60).
+<!-- caveat:benchmark-unfilled -->The benchmark (benchmarks/known_stages.yml) lists <!-- claim:benchmark-stage-count -->20<!-- /claim --> stages, read from wiki revisions on 2026-11-09 by a script (the cats linked in each page's Strategy section), not chosen by a person. With every form owned, lineup 1 holds <!-- claim:benchmark-matched -->1<!-- /claim --> of the <!-- claim:benchmark-recommended -->91<!-- /claim --> recommended units (<!-- claim:benchmark-share-pct -->1<!-- /claim -->%): the wiki recommends cheap, common cats a new player owns, while the own-everything ranking picks the strongest units in the data. Of the recommended units the tool can score, the median sits in the top <!-- claim:benchmark-median-percentile -->22<!-- /claim -->% of scored units. With a typical collection instead (Normal to Super Rare, an assumption, D-63), lineup 1 holds <!-- claim:benchmark-typical-matched -->9<!-- /claim --> of 91 (<!-- claim:benchmark-typical-share-pct -->10<!-- /claim -->%), above a chance level of about <!-- claim:typical-chance-baseline -->2.5<!-- /claim -->. So the scoring leans the same way as the pages, but the benchmark does not show that the lineups are good; it has not been reviewed by a person, and releases stay v0.x and labeled beta (docs/BENCHMARKS.md, docs/DECISIONS.md D-60).
 
 ## Known limits
 

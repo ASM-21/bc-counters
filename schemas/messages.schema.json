@@ -134,6 +134,23 @@
       "type": "array",
       "x-unit": null
     },
+    "typical_rarity_codes": {
+      "description": "Rarity codes of the typical collection (D-63; an assumption).",
+      "examples": [
+        [
+          0,
+          1,
+          2,
+          3
+        ]
+      ],
+      "items": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "type": "array",
+      "x-unit": null
+    },
     "unmodeled_block_pct": {
       "description": "No ranking when this percent or more of the threat is enemies with an unmodeled trait (docs/DECISIONS.md D-51; modeled).",
       "examples": [
@@ -218,6 +235,7 @@
     "lineup_slots_per_row",
     "traits",
     "unmodeled_traits",
+    "typical_rarity_codes",
     "unmodeled_block_pct"
   ],
   "title": "Model messages and constants",
