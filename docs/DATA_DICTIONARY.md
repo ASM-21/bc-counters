@@ -59,7 +59,7 @@ site/data/<region>/enemies.json: base data of every enemy. basis: source.
 | `$defs.inputs.bc_dataset.dataset_repo` | string | yes | no | none | bc-dataset's repository. | `"https://github.com/ASM-21/bc-dataset"` |
 | `$defs.inputs.bc_dataset.dataset_tag` | string or null | yes | yes | none | bc-dataset release tag, or null for an unpublished snapshot. | `null` |
 | `$defs.inputs.bc_dataset.game_version` | string | yes | no | none | Game version of the data, as bc-dataset writes it (suite contract); compare as integer tuples. | `"14.7.0"` |
-| `$defs.inputs.bc_dataset.origin` | string | yes | no | none | File or folder name the tables were read from. | `"bc-dataset-en-14.7.0-subset"` |
+| `$defs.inputs.bc_dataset.origin` | string | yes | no | none | File or folder name the tables were read from. | `"bc-dataset-en-15.6.1-subset"` |
 | `$defs.inputs.bc_dataset.partial` | boolean | yes | no | none | True when at least one table holds only some of the release's rows (a fixture subset). Results from partial inputs say so. | `true` |
 | `$defs.inputs.bc_dataset.region` | string | yes | no | none | Region code (suite contract): en, jp, kr or tw. | `"en"` |
 | `$defs.inputs.bc_dataset.retrieved_utc` | string | yes | no | none | When bc-dataset fetched the upstream data, ISO 8601 UTC. | `"2026-10-31T17:49:37Z"` |
@@ -213,7 +213,7 @@ What `bc-counters stage --json` prints and the site shows: up to three ranked li
 | `$defs.inputs.bc_dataset.dataset_repo` | string | yes | no | none | bc-dataset's repository. | `"https://github.com/ASM-21/bc-dataset"` |
 | `$defs.inputs.bc_dataset.dataset_tag` | string or null | yes | yes | none | bc-dataset release tag, or null for an unpublished snapshot. | `null` |
 | `$defs.inputs.bc_dataset.game_version` | string | yes | no | none | Game version of the data, as bc-dataset writes it (suite contract); compare as integer tuples. | `"14.7.0"` |
-| `$defs.inputs.bc_dataset.origin` | string | yes | no | none | File or folder name the tables were read from. | `"bc-dataset-en-14.7.0-subset"` |
+| `$defs.inputs.bc_dataset.origin` | string | yes | no | none | File or folder name the tables were read from. | `"bc-dataset-en-15.6.1-subset"` |
 | `$defs.inputs.bc_dataset.partial` | boolean | yes | no | none | True when at least one table holds only some of the release's rows (a fixture subset). Results from partial inputs say so. | `true` |
 | `$defs.inputs.bc_dataset.region` | string | yes | no | none | Region code (suite contract): en, jp, kr or tw. | `"en"` |
 | `$defs.inputs.bc_dataset.retrieved_utc` | string | yes | no | none | When bc-dataset fetched the upstream data, ISO 8601 UTC. | `"2026-10-31T17:49:37Z"` |
@@ -298,7 +298,7 @@ site/data/PROVENANCE.json: what built the site's data files, from which inputs, 
 | `$defs.inputs.bc_dataset.dataset_repo` | string | yes | no | none | bc-dataset's repository. | `"https://github.com/ASM-21/bc-dataset"` |
 | `$defs.inputs.bc_dataset.dataset_tag` | string or null | yes | yes | none | bc-dataset release tag, or null for an unpublished snapshot. | `null` |
 | `$defs.inputs.bc_dataset.game_version` | string | yes | no | none | Game version of the data, as bc-dataset writes it (suite contract); compare as integer tuples. | `"14.7.0"` |
-| `$defs.inputs.bc_dataset.origin` | string | yes | no | none | File or folder name the tables were read from. | `"bc-dataset-en-14.7.0-subset"` |
+| `$defs.inputs.bc_dataset.origin` | string | yes | no | none | File or folder name the tables were read from. | `"bc-dataset-en-15.6.1-subset"` |
 | `$defs.inputs.bc_dataset.partial` | boolean | yes | no | none | True when at least one table holds only some of the release's rows (a fixture subset). Results from partial inputs say so. | `true` |
 | `$defs.inputs.bc_dataset.region` | string | yes | no | none | Region code (suite contract): en, jp, kr or tw. | `"en"` |
 | `$defs.inputs.bc_dataset.retrieved_utc` | string | yes | no | none | When bc-dataset fetched the upstream data, ISO 8601 UTC. | `"2026-10-31T17:49:37Z"` |
@@ -336,7 +336,7 @@ site/data/<region>/stages/<FAMILY>.json: what each stage throws at the player, f
 | `$defs.inputs.bc_dataset.dataset_repo` | string | yes | no | none | bc-dataset's repository. | `"https://github.com/ASM-21/bc-dataset"` |
 | `$defs.inputs.bc_dataset.dataset_tag` | string or null | yes | yes | none | bc-dataset release tag, or null for an unpublished snapshot. | `null` |
 | `$defs.inputs.bc_dataset.game_version` | string | yes | no | none | Game version of the data, as bc-dataset writes it (suite contract); compare as integer tuples. | `"14.7.0"` |
-| `$defs.inputs.bc_dataset.origin` | string | yes | no | none | File or folder name the tables were read from. | `"bc-dataset-en-14.7.0-subset"` |
+| `$defs.inputs.bc_dataset.origin` | string | yes | no | none | File or folder name the tables were read from. | `"bc-dataset-en-15.6.1-subset"` |
 | `$defs.inputs.bc_dataset.partial` | boolean | yes | no | none | True when at least one table holds only some of the release's rows (a fixture subset). Results from partial inputs say so. | `true` |
 | `$defs.inputs.bc_dataset.region` | string | yes | no | none | Region code (suite contract): en, jp, kr or tw. | `"en"` |
 | `$defs.inputs.bc_dataset.retrieved_utc` | string | yes | no | none | When bc-dataset fetched the upstream data, ISO 8601 UTC. | `"2026-10-31T17:49:37Z"` |
@@ -425,7 +425,7 @@ site/data/<region>/stage_index.json: the stage search list.
 | `$defs.inputs.bc_dataset.dataset_repo` | string | yes | no | none | bc-dataset's repository. | `"https://github.com/ASM-21/bc-dataset"` |
 | `$defs.inputs.bc_dataset.dataset_tag` | string or null | yes | yes | none | bc-dataset release tag, or null for an unpublished snapshot. | `null` |
 | `$defs.inputs.bc_dataset.game_version` | string | yes | no | none | Game version of the data, as bc-dataset writes it (suite contract); compare as integer tuples. | `"14.7.0"` |
-| `$defs.inputs.bc_dataset.origin` | string | yes | no | none | File or folder name the tables were read from. | `"bc-dataset-en-14.7.0-subset"` |
+| `$defs.inputs.bc_dataset.origin` | string | yes | no | none | File or folder name the tables were read from. | `"bc-dataset-en-15.6.1-subset"` |
 | `$defs.inputs.bc_dataset.partial` | boolean | yes | no | none | True when at least one table holds only some of the release's rows (a fixture subset). Results from partial inputs say so. | `true` |
 | `$defs.inputs.bc_dataset.region` | string | yes | no | none | Region code (suite contract): en, jp, kr or tw. | `"en"` |
 | `$defs.inputs.bc_dataset.retrieved_utc` | string | yes | no | none | When bc-dataset fetched the upstream data, ISO 8601 UTC. | `"2026-10-31T17:49:37Z"` |
@@ -446,6 +446,7 @@ config/summon_units.yml: units another cat summons in battle, written by tools/s
 | `regions` | object | yes | no | none | Region code to its list. | `{}` |
 | `schema_version` | string | yes | no | none | Version of this file's schema, SemVer. The schema's default is the current version. | `"0.4.0"` |
 | `$defs.entry.battlecatsinfo_commit` | string | yes | no | none | battlecatsinfo commit read. | `"4baf8c1b00000000000000000000000000000000"` |
+| `$defs.entry.battlecatsinfo_only` | array | yes | no | none | Units with no file in bcdata_folder (newer than it) that battlecatsinfo marks as summoned and whose every form costs 0 in the bc-dataset release of game_version (single-source; their summoners are UNKNOWN; docs/DECISIONS.md D-66). | `[838]` |
 | `$defs.entry.bcdata_commit` | string | yes | no | none | BCData commit read. | `"ce139aac00000000000000000000000000000000"` |
 | `$defs.entry.bcdata_folder` | string | yes | no | none | BCData version folder. | `"14.7.0en"` |
 | `$defs.entry.bcu_rule_only` | array | yes | no | none | The ones battlecatsinfo is silent about (single-source). | `[825]` |
@@ -511,7 +512,7 @@ site/data/<region>/units.json: what each form offers, from bc-dataset and bc-cal
 | `$defs.inputs.bc_dataset.dataset_repo` | string | yes | no | none | bc-dataset's repository. | `"https://github.com/ASM-21/bc-dataset"` |
 | `$defs.inputs.bc_dataset.dataset_tag` | string or null | yes | yes | none | bc-dataset release tag, or null for an unpublished snapshot. | `null` |
 | `$defs.inputs.bc_dataset.game_version` | string | yes | no | none | Game version of the data, as bc-dataset writes it (suite contract); compare as integer tuples. | `"14.7.0"` |
-| `$defs.inputs.bc_dataset.origin` | string | yes | no | none | File or folder name the tables were read from. | `"bc-dataset-en-14.7.0-subset"` |
+| `$defs.inputs.bc_dataset.origin` | string | yes | no | none | File or folder name the tables were read from. | `"bc-dataset-en-15.6.1-subset"` |
 | `$defs.inputs.bc_dataset.partial` | boolean | yes | no | none | True when at least one table holds only some of the release's rows (a fixture subset). Results from partial inputs say so. | `true` |
 | `$defs.inputs.bc_dataset.region` | string | yes | no | none | Region code (suite contract): en, jp, kr or tw. | `"en"` |
 | `$defs.inputs.bc_dataset.retrieved_utc` | string | yes | no | none | When bc-dataset fetched the upstream data, ISO 8601 UTC. | `"2026-10-31T17:49:37Z"` |

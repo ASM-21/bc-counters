@@ -15,8 +15,8 @@ Which rows are kept (SELECTION below, with the reason for each):
 The release zips are dev-only and never committed (docs/DECISIONS.md D-7).
 
 Examples:
-  python tools/cut_dataset_fixture.py --zip /path/bc-dataset-en-14.7.0.zip
-  python tools/cut_dataset_fixture.py --zip /path/bc-dataset-en-14.7.0.zip --check
+  python tools/cut_dataset_fixture.py --zip /path/bc-dataset-en-15.6.1.zip
+  python tools/cut_dataset_fixture.py --zip /path/bc-dataset-en-15.6.1.zip --check
 
 Exit codes: 0 ok, 1 the committed fixture differs (with --check), 2 bad input.
 """
@@ -36,10 +36,10 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from bc_counters.contract import SCHEMA_VERSION  # noqa: E402
+from bc_counters.contract import DATA_CREDIT, SCHEMA_VERSION  # noqa: E402
 from tools.stable_json import dumps  # noqa: E402
 
-DEFAULT_OUT = ROOT / "fixtures" / "bc-dataset-en-14.7.0-subset"
+DEFAULT_OUT = ROOT / "fixtures" / "bc-dataset-en-15.6.1-subset"
 INPUT_PROVENANCE = ROOT / "docs" / "inputs" / "bc-dataset" / "PROVENANCE.json"
 
 # Stage IDs and why each one is in the fixture (counts from docs/RECON.md 1a scans).
@@ -215,6 +215,7 @@ def cut(zip_path: Path) -> tuple[dict[str, bytes], dict]:
             "_versions table when the fixture is cut.",
             "Game data is the property of PONOS; facts only, no assets "
             "(CLAUDE.md section 3).",
+            f"Data credit: {DATA_CREDIT}.",
         ],
     }
     return {f"csv/{t}.csv": d for t, d in out.items()}, provenance
@@ -224,8 +225,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Cut the small real bc-dataset fixture from a dev-only release zip.",
         epilog="Examples:\n"
-               "  python tools/cut_dataset_fixture.py --zip /path/bc-dataset-en-14.7.0.zip\n"
-               "  python tools/cut_dataset_fixture.py --zip /path/bc-dataset-en-14.7.0.zip "
+               "  python tools/cut_dataset_fixture.py --zip /path/bc-dataset-en-15.6.1.zip\n"
+               "  python tools/cut_dataset_fixture.py --zip /path/bc-dataset-en-15.6.1.zip "
                "--check",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )

@@ -18,7 +18,7 @@ is never skipped quietly.
 
 Examples:
   python tools/golden.py
-  python tools/golden.py --dataset fixtures/bc-dataset-en-14.7.0-subset --verbose
+  python tools/golden.py --dataset fixtures/bc-dataset-en-15.6.1-subset --verbose
 
 Exit codes: 0 no case failed, 1 a case failed, 2 a case file is not valid.
 """
@@ -47,7 +47,7 @@ from tools.validate_schemas import load_yaml  # noqa: E402
 
 GOLDEN_DIR = ROOT / "tests" / "golden"
 SCHEMA = ROOT / "schemas" / "golden_case.schema.json"
-DEFAULT_DATASET = ROOT / "fixtures" / "bc-dataset-en-14.7.0-subset"
+DEFAULT_DATASET = ROOT / "fixtures" / "bc-dataset-en-15.6.1-subset"
 SYNTHETIC_PREFIX = "SYNTHETIC_"
 
 
@@ -131,7 +131,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Check the golden cases in tests/golden/.",
         epilog="Examples:\n  python tools/golden.py\n"
-               "  python tools/golden.py --dataset fixtures/bc-dataset-en-14.7.0-subset "
+               "  python tools/golden.py --dataset fixtures/bc-dataset-en-15.6.1-subset "
                "--verbose",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )

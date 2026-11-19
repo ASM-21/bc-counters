@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -61,7 +62,7 @@ def test_lineup_size_is_two_rows_of_five_and_labeled():
     assert slot  # $defs exist; slot bounds are checked below through validation
 
 
-FIXTURE = ROOT / "fixtures" / "bc-dataset-en-14.7.0-subset"
+FIXTURE = ROOT / "fixtures" / "bc-dataset-en-15.6.1-subset"
 SETTINGS = {"wallet_level": 5, "default_level_tier": "lv30"}
 
 
@@ -140,3 +141,20 @@ def test_player_facing_text_points_to_decisions_not_to_who_decided():
         texts[name] = (root / name).read_text(encoding="utf-8")
     hits = [name for name, text in texts.items() if pattern.search(text)]
     assert hits == []
+
+
+def test_data_credit_is_where_the_data_is_shown_or_shipped(capsys):
+    """D-67: BCData's maintainer asked for this credit wherever the data goes."""
+    from bc_counters.contract import DATA_CREDIT
+    assert DATA_CREDIT.startswith("game data sourced from BCData (https://git.battlecatsmodding")
+    for rel in ("README.md", "NOTICE", "site/index.html"):
+        text = (ROOT / rel).read_text(encoding="utf-8")
+        plain = re.sub(r"<[^>]+>", "", text)  # the site links the two URLs
+        assert DATA_CREDIT in plain, rel
+    site = json.loads((ROOT / "site/data/PROVENANCE.json").read_text(encoding="utf-8"))
+    fixture = json.loads((FIXTURE / "PROVENANCE.json").read_text(encoding="utf-8"))
+    for notes in (site["notes"], fixture["notes"]):
+        assert f"Data credit: {DATA_CREDIT}." in notes
+    from bc_counters.cli import main as cli_main
+    assert cli_main(["stage", "RS-000-00", "--all", "--dataset", str(FIXTURE)]) == 0
+    assert capsys.readouterr().out.rstrip().endswith(f"Data credit: {DATA_CREDIT}.")

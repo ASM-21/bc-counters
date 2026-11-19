@@ -7,8 +7,8 @@ PROVENANCE.json and weights.json are indented. Files under site/data/ that a
 build no longer makes are removed (--check reports them).
 
 Examples:
-  python tools/build_site_data.py --dataset fixtures/bc-dataset-en-14.7.0-subset
-  python tools/build_site_data.py --dataset fixtures/bc-dataset-en-14.7.0-subset --check
+  python tools/build_site_data.py --dataset fixtures/bc-dataset-en-15.6.1-subset
+  python tools/build_site_data.py --dataset fixtures/bc-dataset-en-15.6.1-subset --check
 
 Exit codes: 0 ok, 1 site/data differs from a fresh build (with --check),
 3 an input is missing or damaged.
@@ -30,7 +30,7 @@ from bc_counters.errors import BcCountersError  # noqa: E402
 from tools.stable_json import dumps, dumps_line, write_text_if_changed  # noqa: E402
 
 DEFAULT_OUT = ROOT / "site" / "data"
-DEFAULT_DATASET = ROOT / "fixtures" / "bc-dataset-en-14.7.0-subset"
+DEFAULT_DATASET = ROOT / "fixtures" / "bc-dataset-en-15.6.1-subset"
 
 
 INPUTS = ROOT / "docs" / "inputs" / "bc-dataset" / "PROVENANCE.json"
@@ -56,9 +56,9 @@ def main(argv: list[str] | None = None) -> int:
         description="Build site/data/ from bc-dataset inputs.",
         epilog="Examples:\n"
                "  python tools/build_site_data.py --dataset "
-               "fixtures/bc-dataset-en-14.7.0-subset\n"
+               "fixtures/bc-dataset-en-15.6.1-subset\n"
                "  python tools/build_site_data.py --dataset "
-               "fixtures/bc-dataset-en-14.7.0-subset --check",
+               "fixtures/bc-dataset-en-15.6.1-subset --check",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument("--dataset", type=Path, action="append",

@@ -1,20 +1,21 @@
 {
   "cut_by": "tools/cut_dataset_fixture.py",
-  "dataset_commit": "b584f08f476cf88cb5b26d501b28ba4980432a63",
+  "dataset_commit": "f48d1eb15a9b31b4af2dedf1e703b78dd962b180",
   "dataset_published": false,
   "dataset_repo": "https://github.com/ASM-21/bc-dataset",
-  "game_version": "14.7.0",
+  "game_version": "15.6.1",
   "kind": "bc-dataset-subset",
   "notes": [
     "Real data, a small subset of an unpublished, dev-only bc-dataset release zip (docs/DECISIONS.md D-7). Not synthetic.",
     "The full zip is not committed. Its tables are hash-checked against its own _versions table when the fixture is cut.",
-    "Game data is the property of PONOS; facts only, no assets (CLAUDE.md section 3)."
+    "Game data is the property of PONOS; facts only, no assets (CLAUDE.md section 3).",
+    "Data credit: game data sourced from BCData (https://git.battlecatsmodding.org/fieryhenry/BCData) which is hosted by fieryhenry (https://codeberg.org/fieryhenry)."
   ],
   "region": "en",
   "release_zip": {
-    "bytes": 43174189,
-    "name": "bc-dataset-en-14.7.0.zip",
-    "sha256": "c732e3d476f3a068e4d3528185a82113b5ee5dadd1bb4a98605cda4f45d644cc"
+    "bytes": 47114478,
+    "name": "bc-dataset-en-15.6.1.zip",
+    "sha256": "a6381d9708fe148616b3896231fb56d1cb60f94b3558a102f5153f6bb33e4c82"
   },
   "schema_version": "0.4.0",
   "selection": {
@@ -72,121 +73,121 @@
     "_columns": {
       "copied": "whole",
       "release_rows": 200,
-      "release_sha256": "408717d5d84a885eb84617f18e5968d7445943416fe97922c093782b59624bdc",
+      "release_sha256": "5e1ac3625f41fcd31f24af83a0e71114320f9be3cc9dd78253845984ab9968b9",
       "rows": 200,
-      "sha256": "408717d5d84a885eb84617f18e5968d7445943416fe97922c093782b59624bdc"
+      "sha256": "5e1ac3625f41fcd31f24af83a0e71114320f9be3cc9dd78253845984ab9968b9"
     },
     "_versions": {
       "copied": "whole",
       "release_rows": 16,
-      "release_sha256": "dbe1b97a76d7c458b7ce1900badc50eb4cbe34667422327774f4ba79b93b2cb8",
+      "release_sha256": "4ffc221be030bf280fee203e8abaeb5505f9c0784a8a080d95779e140de4b5ba",
       "rows": 16,
-      "sha256": "dbe1b97a76d7c458b7ce1900badc50eb4cbe34667422327774f4ba79b93b2cb8"
+      "sha256": "4ffc221be030bf280fee203e8abaeb5505f9c0784a8a080d95779e140de4b5ba"
     },
     "enemies": {
       "copied": "subset",
-      "release_rows": 750,
-      "release_sha256": "0906634fe1ee644484352e7449d0ae71b78ea321e3b112787dfed5c48d907335",
+      "release_rows": 788,
+      "release_sha256": "5d5f4a61ef87bcf8b3192880c5f0d032c27db83e1b29d9e03c220c2539cb8cf5",
       "rows": 70,
-      "sha256": "4d4b85b7049a7a7a2e833d8eb8ca3b5abca6bae7f441496340f36ef287bf77ef"
+      "sha256": "ff604689dd564ae7f5f0663e6c778a8ae5bfcbc257cca78a67db918bba7b0cf5"
     },
     "enemy_abilities": {
       "copied": "subset",
-      "release_rows": 945,
-      "release_sha256": "284a6c19ef2c3fd14f5afb3d78d1272a110c3f10f584b281c678a4eb490debb1",
+      "release_rows": 1014,
+      "release_sha256": "6e4bd81710fe62032fb1fd19731eaff20a6d912d9c0e5546d6131e88069c2283",
       "rows": 53,
-      "sha256": "1ecec109cc930d4224f33f5dbc6965ca81fac8da265ef67dbc3c98493acb6754"
+      "sha256": "b241c7314010cff2f28e1214ab7225cde57d7b8cdd9c2c09de49e9caec621953"
     },
     "enemy_stats": {
       "copied": "subset",
-      "release_rows": 750,
-      "release_sha256": "795942c90616f5095c8cdd6dc830ab7412a12f81e5887ad5aba18fe1002df21f",
+      "release_rows": 788,
+      "release_sha256": "9837bf68eea6a02691fcfd1192e646f1458add11da7ce030e575721d8e3a82de",
       "rows": 70,
-      "sha256": "bb1ae3a36aebfaabb41e40c2764c9809e076efc9a19dc7042ad050f190e7cac8"
+      "sha256": "644a596edd53825eff1e1dd2a41d39f69d3f2f1bde5bc4ba4dc1e1f8533f7fd4"
     },
     "names": {
       "copied": "subset",
-      "release_rows": 6932,
-      "release_sha256": "5ae516b98fd7c58180ebc9de9d26b0adbe3f579bb68fabe64a8c113e414ba40d",
+      "release_rows": 7462,
+      "release_sha256": "f8a0132dd36a90a4a9d465cc76006cf1572cd0dbdbf801cbef62ec047d3d9265",
       "rows": 151,
-      "sha256": "fab3b8ab270ed6642e16bc4c2eb873ac7fbf919e72453f784aea6e316f8f6864"
+      "sha256": "cbb46f56e8958bcd39c755cd002fb9631764bf69145bfd6912ebcf414b1c9882"
     },
     "stage_families": {
       "copied": "whole",
       "release_rows": 18,
-      "release_sha256": "4d2e0acdc14b79f374d49e83dc601eda010e7b15c1c29e9fc925576e78c75462",
+      "release_sha256": "80d7add2b669081d1bf3761e5d3e211b798c05b951537a3bd086acf19da51acf",
       "rows": 18,
-      "sha256": "4d2e0acdc14b79f374d49e83dc601eda010e7b15c1c29e9fc925576e78c75462"
+      "sha256": "80d7add2b669081d1bf3761e5d3e211b798c05b951537a3bd086acf19da51acf"
     },
     "stage_maps": {
       "copied": "subset",
-      "release_rows": 1032,
-      "release_sha256": "1f111879bc89c10540387591497922e0640e6ffd027540c21c9e9028c53ca59a",
+      "release_rows": 1135,
+      "release_sha256": "101b380a88cc6a27d00fb516e0a750ba46dddee37b10458fbd0b8b283436aa58",
       "rows": 14,
-      "sha256": "57cf3d498498a7be33521b9f3c9678cc44b44ab7d83ba29fa0342d41fac0b040"
+      "sha256": "86d81d82c1bf62c88e36faff9bfb0ad314b5af9326f22938b9ec2f323896bfcb"
     },
     "stage_restrictions": {
       "copied": "subset",
-      "release_rows": 1410,
-      "release_sha256": "d3fbb3b8343361cf29d879ef9f39e36ea2eb9909f00d8d79644fcaa303ca8fc1",
+      "release_rows": 1417,
+      "release_sha256": "595c2777e060a1ea9924ad989136d5392c0143a6d43a53b1c255312566110046",
       "rows": 14,
-      "sha256": "872d11b580877bd818d62cf6d67769e458ac4887623ab5d2416a80e8567fa3a5"
+      "sha256": "9077df1b27ab1884554bc7f21426d09188722ad74c7848efd583ff5017d5de17"
     },
     "stage_spawns": {
       "copied": "subset",
-      "release_rows": 49043,
-      "release_sha256": "77ab25bce98e76933b3550081a97b9e041952348d02b3bc30caf2d083f906602",
+      "release_rows": 54013,
+      "release_sha256": "6cce870d8b65df7ab50fc502edd200881c47c3d21f58a19ff46f547bba9d21e7",
       "rows": 265,
-      "sha256": "5fd4ecf06d0a3f1fa0e362a9e8d7c85e4507a7ea6eef0cc423ef71c65957a93d"
+      "sha256": "c9ee6f6815db7ad879f7de2e357bbaa6b86500ed735a14ae9de1c050d45c32e6"
     },
     "stages": {
       "copied": "subset",
-      "release_rows": 5025,
-      "release_sha256": "5d723ac241ea3b98ba2536a37d3ca54f1472418f2a4da021f15c9455f12743ae",
+      "release_rows": 5473,
+      "release_sha256": "c4f8bdb65627db393b31ca05ae17e95e62759aa6c696e3b7c4c8062d00c28981",
       "rows": 18,
-      "sha256": "5c74ff1bc25434b6223f8c78ee204d655a2e9afe01ceadff06cfe57274b712fa"
+      "sha256": "6ab9e43ecfc0a075ebd689ae15977ebcedd7d72c8cd909cf01850f061670dcd8"
     },
     "unit_form_abilities": {
       "copied": "subset",
-      "release_rows": 3884,
-      "release_sha256": "bb9655b33de7a5b4c584f677f39c3ecd2b29acef022fe71d71593858a3a67d40",
+      "release_rows": 4221,
+      "release_sha256": "1358c4123c35a22a778af6d16bb5a30f6e106899824c5665ef428db572b116b1",
       "rows": 67,
-      "sha256": "f2388515bf703b847bc37180138212fb58d675e30413574e1c6b31fe53d78b41"
+      "sha256": "87b477949ecb1d7117c5e6caa7b2212f14c6660e20ff5f71fc3a291b8e18e5b4"
     },
     "unit_form_stats": {
       "copied": "subset",
-      "release_rows": 2062,
-      "release_sha256": "dc58d9cc01f1133000d7b7488b46b20d8a4e89304ab6f163560800aaa50a2855",
+      "release_rows": 2155,
+      "release_sha256": "1d324524eae4b1f5bfb5ade5838debcd5abd49ce912535a4cb9ca4227b852843",
       "rows": 70,
-      "sha256": "48cb3478b6965b9123d070b76cecf1e9869c92a9478fcbacd29a5104a5b6e79d"
+      "sha256": "e16559d08e59b31df219038c5ff01bd5e9e4e56c8cdee6804fe2c13da5777975"
     },
     "unit_forms": {
       "copied": "subset",
-      "release_rows": 2062,
-      "release_sha256": "f5c801cc8a3faeb86d09bc2c31550699878f36f781f8460ca4a8f7ec6712528b",
+      "release_rows": 2155,
+      "release_sha256": "50af37a987d3b5fd160e2b5125dc6e48278db4eaa19f114c6d4ffcac902ffd08",
       "rows": 70,
-      "sha256": "af09e06cd4c1a5ba78f3fac8d5cb9bcab7925014bb3e41d32f0602fcd97d4ded"
+      "sha256": "25012435da058a3bbdf8b3516142ea5457bc8901edb48c872aef3051d5c2596d"
     },
     "unit_group_members": {
       "copied": "subset",
-      "release_rows": 32,
-      "release_sha256": "60dab2e509b2f7b6cdd87784165c48fcb12c93387c61563fce28782fb604e2b9",
+      "release_rows": 33,
+      "release_sha256": "bc7209ad112096ef70d29946f43f0333b6e2012ea91e3f89f41813a38c46cd3c",
       "rows": 2,
-      "sha256": "e5f0a2fc2327f34cb9824c80ea4bfb00786263d623a89a0eb77606b5aeda311a"
+      "sha256": "2a79220ed58de8dbdf69d6a4beb4406f2a8085d9acaaa5f8cdb3fc872f09b8df"
     },
     "unit_groups": {
       "copied": "subset",
       "release_rows": 9,
-      "release_sha256": "69019287869fdd3e1894e47c6d05e4740a0af00dcd821fdeed5e117844792a5e",
+      "release_sha256": "8f645b37f975f1dd8f68e7967a26600d12bc2644e5bd935caf635dc2915d48bf",
       "rows": 1,
-      "sha256": "af2dbdb6d42ebf524e073319cb5d50c7f6ce57675da0ccaa6fe6b5e1d32604d6"
+      "sha256": "0415c2dbcb047f8e54b65902a876e3dc11d8a423411cd01558593341b7723580"
     },
     "units": {
       "copied": "subset",
-      "release_rows": 830,
-      "release_sha256": "09324ca0f68870264583714748a44d41aa9bc92311a8d60c69b2c2520e779ddb",
+      "release_rows": 874,
+      "release_sha256": "9ba8e22d1fa1995c61e4cf97783c243257e1fbb1afc78f5d7a6f614fd52fa3db",
       "rows": 25,
-      "sha256": "29c37b872c6bdb9b9386138f52ac3ef01e1f91b2c570256b01e4cc2dd156969d"
+      "sha256": "4f6a8fabbe5fb328bb9e59132eeecbd26b7294ee4d009fd77c9b67f67452f1df"
     }
   }
 }

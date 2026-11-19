@@ -13,7 +13,9 @@ bc_counters.profiles; nothing here computes a game number.
 from __future__ import annotations
 
 import hashlib
+import json
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
 from bc_calc.dataset import Dataset
@@ -21,6 +23,7 @@ from bc_calc.dataset import Dataset
 from bc_counters import __version__, profiles
 from bc_counters.contract import (
     BLOCKING_WARNINGS,
+    DATA_CREDIT,
     DISCLAIMER,
     FRAMES_PER_SECOND,
     LINEUP_ROWS,
@@ -38,6 +41,18 @@ from bc_counters.stage_data import StageData
 
 GENERATED_BY = {"tool": "bc-counters", "version": __version__}
 BC_CALC = {"version": "0.1.0", "tag": "v0.1.0"}
+VENDORED_BC_CALC = Path(__file__).resolve().parents[2] / "vendor" / "bc-calc" / "PROVENANCE.json"
+
+
+def bc_calc_note() -> str | None:
+    """Where the bc-calc numbers come from while bc-calc is vendored (D-24, D-65)."""
+    if not VENDORED_BC_CALC.is_file():
+        return None
+    prov = json.loads(VENDORED_BC_CALC.read_text(encoding="utf-8"))
+    return (f"bc-calc {BC_CALC['version']} is the vendored wheel vendor/bc-calc/{prov['file']} "
+            f"(sha256 {prov['sha256'][:12]}...), built from bc-calc's local tag {prov['tag']} at "
+            f"{prov['source_commit'][:7]}; it was not rebuilt with this data. It is rebuilt from "
+            "bc-calc's final tag at launch (docs/LAUNCH_CHECKLIST.md; docs/DECISIONS.md D-65).")
 
 
 def inputs(data: StageData) -> dict[str, Any]:
@@ -180,6 +195,10 @@ def build(paths: list[Any], dumps: Callable[[Any], str],
     if any(d.provenance.get("dataset_tag") is None for d, _ in datasets):  # unpublished
         notes.append("bc-dataset has no published release yet; the inputs are an unpublished "
                      "snapshot (docs/DECISIONS.md D-7).")
+    calc_note = bc_calc_note()
+    if calc_note:
+        notes.append(calc_note)
+    notes.append(f"Data credit: {DATA_CREDIT}.")
     provenance = {
         "schema_version": SCHEMA_VERSION, "generated_by": dict(GENERATED_BY),
         "regions": {d.region: inputs(d) for d, _ in datasets},

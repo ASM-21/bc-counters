@@ -18,7 +18,7 @@ from bc_counters.contract import lineup_slots  # noqa: E402
 from bc_counters.stage_data import StageData  # noqa: E402
 from tools.validate_schemas import load_yaml  # noqa: E402
 
-FIXTURE = ROOT / "fixtures" / "bc-dataset-en-14.7.0-subset"
+FIXTURE = ROOT / "fixtures" / "bc-dataset-en-15.6.1-subset"
 
 
 def _fixture() -> StageData:

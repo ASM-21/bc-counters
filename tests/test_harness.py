@@ -16,7 +16,7 @@ from tools.stable_json import dumps
 from tools.validate_schemas import load_yaml
 
 ROOT = Path(__file__).resolve().parent.parent
-FIXTURE = ROOT / "fixtures" / "bc-dataset-en-14.7.0-subset"
+FIXTURE = ROOT / "fixtures" / "bc-dataset-en-15.6.1-subset"
 DATA = StageData.open(FIXTURE)
 
 
@@ -26,6 +26,13 @@ def test_real_golden_cases_pass():
     """Every case in tests/golden/ must pass (none is allowed to fail)."""
     outcomes = golden.run(golden.GOLDEN_DIR, [DATA])
     assert [o for o in outcomes if o.verdict == "fail"] == []
+
+
+def test_real_golden_cases_are_checked_not_skipped():
+    """When the inputs move to a new game version, the cases must be re-pinned on purpose
+    (D-68): a case left at the old version would be skipped, not checked."""
+    outcomes = golden.run(golden.GOLDEN_DIR, [DATA])
+    assert [o.case_id for o in outcomes if o.verdict == "skipped"] == []
 
 
 def test_runner_verdicts_on_synthetic_cases():
@@ -149,7 +156,7 @@ def test_help_has_two_examples_and_exit_codes(args):
 def test_check_inputs_on_fixture(capsys):
     assert cli_main(["check-inputs", str(FIXTURE)]) == 0
     text = capsys.readouterr().out
-    assert text.startswith("ok: bc-dataset en 14.7.0") and "a partial subset" in text
+    assert text.startswith("ok: bc-dataset en 15.6.1") and "a partial subset" in text
 
 
 def test_errors_are_plain_with_exit_3():
@@ -173,7 +180,7 @@ def test_benchmark_runner_on_a_synthetic_entry(tmp_path):
     top = service.rank_stage(b, "EX-029-01", service.all_forms(b), bench_tool.SETTINGS,
                              values)["lineups"][0]["slots"][0]["unit_id"]
     entry = {"schema_version": "0.4.0", "top_k": 10, "stages": [{
-        "stage_id": "EX-029-01", "region": "en", "game_version": "14.7.0",
+        "stage_id": "EX-029-01", "region": "en", "game_version": "15.6.1",
         "wiki_url": "https://battlecats.miraheze.org/w/index.php?title=SYNTHETIC&oldid=1",
         "recommended": [{"unit_id": top}, {"unit_id": 9999, "form": 0}],
         "checked_by": "SYNTHETIC", "checked_on": "2000-01-01"}]}

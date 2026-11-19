@@ -1,0 +1,152 @@
+region,game_version,lang,entity_type,unit_id,form,enemy_id,stage_id,name
+en,15.6.1,en,enemy,,,0,,Doge
+en,15.6.1,en,enemy,,,1,,Snache
+en,15.6.1,en,enemy,,,2,,Those Guys
+en,15.6.1,en,enemy,,,3,,Hippoe
+en,15.6.1,en,enemy,,,8,,Sir Seal
+en,15.6.1,en,enemy,,,12,,Teacher Bear
+en,15.6.1,en,enemy,,,14,,B.B.Bunny
+en,15.6.1,en,enemy,,,17,,Shy Boy
+en,15.6.1,en,enemy,,,21,,Ms. Sign
+en,15.6.1,en,enemy,,,22,,Mooth
+en,15.6.1,en,enemy,,,23,,Dark Emperor Nyandam
+en,15.6.1,en,enemy,,,36,,Duche
+en,15.6.1,en,enemy,,,38,,Bore
+en,15.6.1,en,enemy,,,40,,Rain D.
+en,15.6.1,en,enemy,,,42,,Celeboodle
+en,15.6.1,en,enemy,,,44,,Dober P.D
+en,15.6.1,en,enemy,,,46,,Doge Dark
+en,15.6.1,en,enemy,,,48,,St. Pigge the 2nd
+en,15.6.1,en,enemy,,,51,,Gory Dark
+en,15.6.1,en,enemy,,,88,,Celesse
+en,15.6.1,en,enemy,,,90,,Olga
+en,15.6.1,en,enemy,,,91,,Norn
+en,15.6.1,en,enemy,,,92,,Yoichi
+en,15.6.1,en,enemy,,,93,,Serum
+en,15.6.1,en,enemy,,,94,,Fuu
+en,15.6.1,en,enemy,,,101,,Lord Enma
+en,15.6.1,en,enemy,,,102,,Dashing Face
+en,15.6.1,en,enemy,,,103,,Ghost Doge
+en,15.6.1,en,enemy,,,104,,Ghost Snache
+en,15.6.1,en,enemy,,,105,,Ghost Baa Baa
+en,15.6.1,en,enemy,,,106,,Fireworks Guys (High-Yield)
+en,15.6.1,en,enemy,,,107,,Fireworks Guys (Low-Yield)
+en,15.6.1,en,enemy,,,114,,Gabriel
+en,15.6.1,en,enemy,,,115,,Angelic Gory
+en,15.6.1,en,enemy,,,118,,Ginger Snache
+en,15.6.1,en,enemy,,,123,,Pigeon de Sable
+en,15.6.1,en,enemy,,,125,,Angelic Sleipnir
+en,15.6.1,en,enemy,,,146,,Trolly Blogger
+en,15.6.1,en,enemy,,,160,,Chickful A
+en,15.6.1,en,enemy,,,168,,Kroxo
+en,15.6.1,en,enemy,,,172,,LeMurr
+en,15.6.1,en,enemy,,,173,,Helmut Krabbe
+en,15.6.1,en,enemy,,,175,,Ursamajor
+en,15.6.1,en,enemy,,,184,,Mistress Celeboodle
+en,15.6.1,en,enemy,,,185,,Professor A.
+en,15.6.1,en,enemy,,,286,,Zomboe
+en,15.6.1,en,enemy,,,292,,Zroco
+en,15.6.1,en,enemy,,,322,,Li'l Mohawk Cat
+en,15.6.1,en,enemy,,,348,,Orthos
+en,15.6.1,en,enemy,,,349,,Michelia
+en,15.6.1,en,enemy,,,350,,Todomeki
+en,15.6.1,en,enemy,,,361,,Star Peng
+en,15.6.1,en,enemy,,,362,,General GreGory
+en,15.6.1,en,enemy,,,363,,Le'Solar
+en,15.6.1,en,enemy,,,364,,Project A
+en,15.6.1,en,enemy,,,366,,Spacefish Jones
+en,15.6.1,en,enemy,,,406,,Relic Bun-Bun
+en,15.6.1,en,enemy,,,412,,Sir Rel
+en,15.6.1,en,enemy,,,423,,Lowkey
+en,15.6.1,en,enemy,,,429,,Nutcracker Witch
+en,15.6.1,en,enemy,,,496,,Urs & Fenrir
+en,15.6.1,en,enemy,,,497,,Croconator
+en,15.6.1,en,enemy,,,552,,Aku Doge
+en,15.6.1,en,enemy,,,553,,Sinner Snache
+en,15.6.1,en,enemy,,,603,,Wild Doge
+en,15.6.1,en,enemy,,,608,,Li'l Doge
+en,15.6.1,en,enemy,,,615,,Great Angel Chibinel
+en,15.6.1,en,stage,,,,EX-029-01,4th Round: Dusk (Veteran)
+en,15.6.1,en,stage,,,,EX-031-00,2nd Round: Dawn (Expert)
+en,15.6.1,en,stage,,,,EX-036-01,3rd Round: Dusk (Deadly)
+en,15.6.1,en,stage,,,,EX-051-00,Sudden Call From Your Crush
+en,15.6.1,en,stage,,,,L-000-00,Underground B1F
+en,15.6.1,en,stage,,,,L-000-18,Underground B19F
+en,15.6.1,en,stage,,,,L-000-22,Underground B23F
+en,15.6.1,en,stage,,,,RA-021-00,Houseguests Lv.1
+en,15.6.1,en,stage,,,,RC-081-01,The Nutcracker Witch (Merciless)
+en,15.6.1,en,stage,,,,RC-086-01,On Holy Wings
+en,15.6.1,en,stage,,,,RC-086-02,Blade Ritual
+en,15.6.1,en,stage,,,,RN-000-00,Earthshaker
+en,15.6.1,en,stage,,,,RNA-020-05,Lifesaving Shovel
+en,15.6.1,en,stage,,,,RNA-046-05,Neverending Footsteps
+en,15.6.1,en,stage,,,,RR-000-00,Crimson Trial
+en,15.6.1,en,stage,,,,RS-000-00,Rich Cat (Easy)
+en,15.6.1,en,stage,,,,RS-130-00,Tiny Meows (Deadly)
+en,15.6.1,en,unit_form,0,0,,,Cat
+en,15.6.1,en,unit_form,0,1,,,Macho Cat
+en,15.6.1,en,unit_form,0,2,,,Mohawk Cat
+en,15.6.1,en,unit_form,1,0,,,Tank Cat
+en,15.6.1,en,unit_form,1,1,,,Wall Cat
+en,15.6.1,en,unit_form,1,2,,,Eraser Cat
+en,15.6.1,en,unit_form,2,0,,,Axe Cat
+en,15.6.1,en,unit_form,2,1,,,Brave Cat
+en,15.6.1,en,unit_form,2,2,,,Dark Cat
+en,15.6.1,en,unit_form,3,0,,,Gross Cat
+en,15.6.1,en,unit_form,3,1,,,Sexy Legs Cat
+en,15.6.1,en,unit_form,3,2,,,Macho Leg Cat
+en,15.6.1,en,unit_form,4,0,,,Cow Cat
+en,15.6.1,en,unit_form,4,1,,,Giraffe Cat
+en,15.6.1,en,unit_form,4,2,,,Lion Cat
+en,15.6.1,en,unit_form,5,0,,,Bird Cat
+en,15.6.1,en,unit_form,5,1,,,UFO Cat
+en,15.6.1,en,unit_form,5,2,,,The Flying Cat
+en,15.6.1,en,unit_form,6,0,,,Fish Cat
+en,15.6.1,en,unit_form,6,1,,,Whale Cat
+en,15.6.1,en,unit_form,6,2,,,Island Cat
+en,15.6.1,en,unit_form,7,0,,,Lizard Cat
+en,15.6.1,en,unit_form,7,1,,,Dragon Cat
+en,15.6.1,en,unit_form,7,2,,,King Dragon Cat
+en,15.6.1,en,unit_form,8,0,,,Titan Cat
+en,15.6.1,en,unit_form,8,1,,,Mythical Titan Cat
+en,15.6.1,en,unit_form,8,2,,,Jamiera Cat
+en,15.6.1,en,unit_form,9,0,,,Actress Cat
+en,15.6.1,en,unit_form,9,1,,,Mother Cat
+en,15.6.1,en,unit_form,9,2,,,Beefcake Cat
+en,15.6.1,en,unit_form,10,0,,,Kung Fu Cat
+en,15.6.1,en,unit_form,10,1,,,Drunken Master Cat
+en,15.6.1,en,unit_form,10,2,,,Dancer Cat
+en,15.6.1,en,unit_form,11,0,,,Mr.
+en,15.6.1,en,unit_form,11,1,,,Super Mr.
+en,15.6.1,en,unit_form,11,2,,,Hyper Mr.
+en,15.6.1,en,unit_form,16,0,,,Moneko
+en,15.6.1,en,unit_form,16,1,,,Miss Moneko
+en,15.6.1,en,unit_form,16,2,,,Superstar Moneko
+en,15.6.1,en,unit_form,19,0,,,Zombie Cat
+en,15.6.1,en,unit_form,19,1,,,Devil Cat
+en,15.6.1,en,unit_form,19,2,,,Skelecat
+en,15.6.1,en,unit_form,20,0,,,Samurai Cat
+en,15.6.1,en,unit_form,20,1,,,Knight Cat
+en,15.6.1,en,unit_form,20,2,,,Pastry Cat
+en,15.6.1,en,unit_form,22,0,,,Boogie Cat
+en,15.6.1,en,unit_form,22,1,,,Samba Cat
+en,15.6.1,en,unit_form,22,2,,,Gato Amigo
+en,15.6.1,en,unit_form,23,0,,,Skirt Cat
+en,15.6.1,en,unit_form,23,1,,,Tights Cat
+en,15.6.1,en,unit_form,23,2,,,Loincloth Cat
+en,15.6.1,en,unit_form,24,0,,,Valkyrie Cat
+en,15.6.1,en,unit_form,24,1,,,True Valkyrie Cat
+en,15.6.1,en,unit_form,24,2,,,Holy Valkyrie Cat
+en,15.6.1,en,unit_form,59,0,,,Baby Cat
+en,15.6.1,en,unit_form,59,1,,,Baby Cats
+en,15.6.1,en,unit_form,59,2,,,Cats in the Cradle
+en,15.6.1,en,unit_form,59,3,,,Cats in the Stroller
+en,15.6.1,en,unit_form,138,0,,,Princess Kaguya
+en,15.6.1,en,unit_form,138,1,,,The Death Moon
+en,15.6.1,en,unit_form,138,2,,,The Chaos Moon
+en,15.6.1,en,unit_form,138,3,,,Ultra Kaguya
+en,15.6.1,en,unit_form,289,0,,,Homura Akemi
+en,15.6.1,en,unit_form,289,1,,,Homura & Cat
+en,15.6.1,en,unit_form,289,2,,,Devil Homura
+en,15.6.1,en,unit_form,824,0,,,Sorceress Sidmi
+en,15.6.1,en,unit_form,824,1,,,Flame Mage Sidmi

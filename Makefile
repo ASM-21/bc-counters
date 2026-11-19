@@ -71,6 +71,6 @@ ship-check:
 golden:
 	$(PY) tools/golden.py --verbose
 
-BC_DATASET ?= fixtures/bc-dataset-en-14.7.0-subset
+BC_DATASET ?= fixtures/bc-dataset-en-15.6.1-subset
 site-data:
 	$(PY) tools/build_site_data.py --dataset $(BC_DATASET)

@@ -1,0 +1,15 @@
+region,game_version,stage_id,rule_index,star_level,applies_to_whole_map,rarity_mask,deploy_limit,first_row_only,cost_min,cost_max,unit_group_id
+en,15.6.1,RA-021-00,0,1,true,,10,false,,,
+en,15.6.1,RC-081-01,0,,true,,,false,,,2
+en,15.6.1,RC-086-01,1,1,false,,,true,,,
+en,15.6.1,RC-086-01,4,2,false,,,true,,,
+en,15.6.1,RC-086-01,7,3,false,,,true,,,
+en,15.6.1,RC-086-01,10,4,false,,10,true,,,
+en,15.6.1,RC-086-02,2,1,false,,,false,,3000,
+en,15.6.1,RC-086-02,5,2,false,,,false,,3000,
+en,15.6.1,RC-086-02,8,3,false,,,false,,3000,
+en,15.6.1,RC-086-02,11,4,false,,10,false,,3000,
+en,15.6.1,RN-000-00,0,4,true,6,,false,,,
+en,15.6.1,RNA-020-05,0,4,true,6,,false,,,
+en,15.6.1,RNA-046-05,0,4,true,6,,false,,,
+en,15.6.1,RS-130-00,0,1,true,6,,false,,,

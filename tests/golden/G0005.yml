@@ -3,11 +3,11 @@ id: G0005
 fact: stage_enemy_ids
 kind: wiki
 region: en
-game_version: "14.7.0"
+game_version: "15.6.1"
 key:
   stage_id: RNA-046-05
 expected: [8, 42, 146, 406, 412, 423, 603, 608, 615]
 evidence: "https://battlecats.miraheze.org/w/index.php?title=Neverending_Footsteps&oldid=254148"
 observed_by: maintainer
 observed_on: "2026-11-09"
-notes: "Nine enemies with the same magnifications as the data. Read by the suite orchestrator through Andrew's browser (read-only); enemy names mapped to enemy_ids through bc-dataset's en 14.7.0 names table (wiki enemy number = enemy_id + 2). The wiki describes the current game, not 14.7.0. Capture: bc-suite captures/2026-11-09-wiki-checks.md."
+notes: "Nine enemies with the same magnifications as the data. Read by the suite orchestrator through Andrew's browser (read-only); enemy names mapped to enemy_ids through bc-dataset's en 14.7.0 names table (wiki enemy number = enemy_id + 2). The wiki describes the current game, not 14.7.0. Capture: bc-suite captures/2026-11-09-wiki-checks.md. Re-pinned on 2026-11-19 from en 14.7.0 to en 15.6.1, the live data the tool now uses (docs/DECISIONS.md D-68): the page revision is unchanged; it describes the game as of its date, which is closer to 15.6.1 than to 14.7.0."

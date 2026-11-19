@@ -4,7 +4,7 @@ id: G9001
 fact: lineup_slots
 kind: in-game
 region: en
-game_version: "14.7.0"
+game_version: "15.6.1"
 key: {}
 expected: 10
 evidence: SYNTHETIC test of the runner, not evidence

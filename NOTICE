@@ -6,6 +6,8 @@ the LICENSE file.
 
 Unofficial fan project. Not affiliated with or endorsed by PONOS Corp. The Battle Cats, its names and its game data are the property of PONOS.
 
+Data credit, in the words BCData's maintainer asked for: game data sourced from BCData (https://git.battlecatsmodding.org/fieryhenry/BCData) which is hosted by fieryhenry (https://codeberg.org/fieryhenry).
+
 Source of the LICENSE text
 --------------------------
 
@@ -27,7 +29,9 @@ Third-party components
 bc-calc 0.1.0 (this suite, Apache-2.0, Copyright 2026 Andrew Morrissey) is
 included as vendor/bc-calc/bc_calc-0.1.0-py3-none-any.whl, a wheel built from
 its local tag v0.1.0 (commit fb48e7f, rebuilt 2026-11-05 after the tag moved); its
-LICENSE and NOTICE are inside the wheel.
+LICENSE and NOTICE are inside the wheel. It was not rebuilt when the bc-dataset
+inputs moved to the live data (2026-11-19): it is rebuilt from bc-calc's final
+tag at launch (docs/DECISIONS.md D-65).
 PyYAML is a runtime dependency, installed from PyPI at the version in uv.lock.
 
 Python packages used by tools/ (Pillow, jsonschema, PyYAML and their
@@ -42,8 +46,9 @@ status ("unverified" is a valid status).
 
 | Source | What this repo uses | Pinned commit or version | Licence | Licence status |
 |---|---|---|---|---|
-| bc-dataset (suite sibling, https://github.com/ASM-21/bc-dataset) | A small subset of its en 14.7.0 tables, copied byte for byte into fixtures/bc-dataset-en-14.7.0-subset/; site/data/ is built from its four dev-only release zips (en, kr and tw 14.7.0, jp 15.0.0), which are not committed | commit b584f08f476cf88cb5b26d501b28ba4980432a63 (dev-only release zips, not published) | Apache-2.0 | suite rule (CLAUDE.md section 1) |
-| BCData by fieryhenry (GitHub copy, https://github.com/fieryhenry/BCData) | The raw game files bc-dataset read; tools/summon_units.py also reads index 110 of DataLocal/unitNNN.csv (read only) to derive config/summon_units.yml, which holds only unit IDs | ce139aac2d644ecca895e90fc1151f8f1729ae74 | none found | unverified (no licence file found by bc-dataset or in this repo's Stage 1) |
+| bc-dataset (suite sibling, https://github.com/ASM-21/bc-dataset) | A small subset of its en 15.6.1 tables, copied byte for byte into fixtures/bc-dataset-en-15.6.1-subset/; site/data/ is built from its four dev-only release zips (en, kr and tw 15.6.1, jp 15.7.2), which are not committed | commit f48d1eb15a9b31b4af2dedf1e703b78dd962b180 (dev-only release zips, not published) | Apache-2.0 | suite rule (CLAUDE.md section 1) |
+| BCData by fieryhenry (Forgejo, https://git.battlecatsmodding.org/fieryhenry/BCData) | The raw game files bc-dataset read for the current inputs (through bc-dataset only; this repo does not read it) | 8644713249966c10a880e056c2f3e58fe21cd4a3 | none; the maintainer sets no licence or terms of his own and asks only for the credit above (bc-dataset D-57) | maintainer's statement, through bc-dataset |
+| BCData by fieryhenry (GitHub copy, https://github.com/fieryhenry/BCData) | tools/summon_units.py reads index 110 of DataLocal/unitNNN.csv (read only) in the 14.7.0 and 15.0.0 folders to derive config/summon_units.yml, which holds only unit IDs (D-40, D-66); the earlier bc-dataset inputs were built from it | ce139aac2d644ecca895e90fc1151f8f1729ae74 | none found | unverified (no licence file found by bc-dataset or in this repo's Stage 1) |
 | bc-checklist (suite sibling, https://github.com/ASM-21/bc-checklist) | schemas/owned.schema.json, copied byte for byte | commit 740a2469086475281e3e04965e71dfbc49eed87c | Apache-2.0 | suite rule |
 | Battle Cats Ultimate (BCU_java_util_common) | Read for understanding only (lineup size, restriction fields); no code copied | 8920447e73bea56289a2da5a2a9294e24ff08c67 | none found | unverified |
 | battlecatsinfo (中文網; battlecatsinfo/battlecatsinfo.github.io) | Read for understanding (restriction display, enemy columns); data/cat.tsv obtain column used as a consistency check for config/summon_units.yml, not as a second source, because its formulas were referenced from Battle Cats Ultimate early on (https://github.com/battlecatsinfo/battlecatsinfo.github.io/issues/50); no code copied | 4baf8c1b468230a14f9350d646f60d888e3fe75d | MIT | single-source (its LICENSE file, read in Stage 1) |

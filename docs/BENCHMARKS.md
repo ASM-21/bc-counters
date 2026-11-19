@@ -18,17 +18,17 @@ The benchmark ranks each stage twice, with two assumed collections; the ranking 
 
 | Mode | Recommended units in lineup 1 (top 10) | Recommended units scored in the mode | Median rank of those among scored units |
 |---|---|---|---|
-| own-everything | <!-- claim:benchmark-matched -->1<!-- /claim --> of <!-- claim:benchmark-recommended -->91<!-- /claim --> (<!-- claim:benchmark-share-pct -->1<!-- /claim -->%) | <!-- claim:benchmark-scored-recommended -->75<!-- /claim --> (<!-- claim:benchmark-not-scored -->16<!-- /claim --> not scored) | top <!-- claim:benchmark-median-percentile -->22<!-- /claim -->% |
-| typical | <!-- claim:benchmark-typical-matched -->9<!-- /claim --> of 91 (<!-- claim:benchmark-typical-share-pct -->10<!-- /claim -->%) | <!-- claim:benchmark-typical-scored -->72<!-- /claim --> (<!-- claim:benchmark-typical-not-in -->19<!-- /claim --> not scored or Uber and Legend Rare) | top <!-- claim:benchmark-typical-median-percentile -->13<!-- /claim -->% |
+| own-everything | <!-- claim:benchmark-matched -->1<!-- /claim --> of <!-- claim:benchmark-recommended -->91<!-- /claim --> (<!-- claim:benchmark-share-pct -->1<!-- /claim -->%) | <!-- claim:benchmark-scored-recommended -->75<!-- /claim --> (<!-- claim:benchmark-not-scored -->16<!-- /claim --> not scored) | top <!-- claim:benchmark-median-percentile -->23<!-- /claim -->% |
+| typical | <!-- claim:benchmark-typical-matched -->8<!-- /claim --> of 91 (<!-- claim:benchmark-typical-share-pct -->9<!-- /claim -->%) | <!-- claim:benchmark-typical-scored -->72<!-- /claim --> (<!-- claim:benchmark-typical-not-in -->19<!-- /claim --> not scored or Uber and Legend Rare) | top <!-- claim:benchmark-typical-median-percentile -->13<!-- /claim -->% |
 
-What the typical number shows: with a collection like the one the pages assume, lineup 1 holds about one recommended cat in ten, against about <!-- claim:typical-chance-baseline -->2.5<!-- /claim --> of 91 expected if 10 of the <!-- claim:typical-pool-units -->283<!-- /claim --> scored typical units were picked at random; and recommended cats sit high in the tool's scores (median in the top tenth to sixth). So the scoring leans the same way as the pages, more than chance.
+What the typical number shows: with a collection like the one the pages assume, lineup 1 holds about one recommended cat in ten, against about <!-- claim:typical-chance-baseline -->2.4<!-- /claim --> of 91 expected if 10 of the <!-- claim:typical-pool-units -->295<!-- /claim --> scored typical units were picked at random; and recommended cats sit high in the tool's scores (median in the top tenth to sixth). So the scoring leans the same way as the pages, more than chance.
 
 What it does not show: that the lineups are good. Most recommended cats are still not picked; the wiki lists are links read by a script, not a person's choice of the best team; one 10-cat lineup is compared with lists of 1 to 11 cats; 20 stages is a small sample; and the typical collection is an assumption. The own-everything mode answers a different question (what the strongest units are), so its low overlap is expected.
 
 ```console example timeout=180
 $ python tools/benchmark.py
 benchmark own-everything: 20 stage(s): 1 of 91 recommended unit(s) in the top 10 (1%)
-benchmark own-everything: recommended units in the owned set and scored: 75, median rank in the top 22% of scored units; 16 not scored or not in the set
-benchmark typical: 20 stage(s): 9 of 91 recommended unit(s) in the top 10 (10%)
+benchmark own-everything: recommended units in the owned set and scored: 75, median rank in the top 23% of scored units; 16 not scored or not in the set
+benchmark typical: 20 stage(s): 8 of 91 recommended unit(s) in the top 10 (9%)
 benchmark typical: recommended units in the owned set and scored: 72, median rank in the top 13% of scored units; 19 not scored or not in the set
 ```

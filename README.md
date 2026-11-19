@@ -12,7 +12,7 @@ From a clone, with Python 3.12 or later and [uv](https://docs.astral.sh/uv/) (`u
 
 ```console example
 $ python -m bc_counters stage RS-000-00 --all --data site/data --region en
-RS-000-00 Rich Cat (Easy): en 14.7.0
+RS-000-00 Rich Cat (Easy): en 15.6.1
 Suggestions, not guarantees. This does not simulate the battle. Status: heuristic, basis: modeled, beta.
 
 Lineup 1 (score 9.205, close call: the next lineup is within the margin)
@@ -24,7 +24,7 @@ Lineup 1 (score 9.205, close call: the next lineup is within the margin)
 
 ```console example
 $ python -m bc_counters stage RS-000-00 --owned tests/fixtures/owned/valid/SYNTHETIC_owned_two_forms.json --data site/data
-RS-000-00 Rich Cat (Easy): en 14.7.0
+RS-000-00 Rich Cat (Easy): en 15.6.1
 Suggestions, not guarantees. This does not simulate the battle. Status: heuristic, basis: modeled, beta.
 
 Lineup 1 (score 0.292)
@@ -35,7 +35,7 @@ Lineup 1 (score 0.292)
 
 ## Example output
 
-For <!-- claim:example-stage -->Rich Cat (Easy) (RS-000-00)<!-- /claim --> on <!-- claim:example-data -->en 14.7.0<!-- /claim -->, assuming every form is owned, at level 30 and the default weights, lineup 1 scores <!-- claim:example-score -->9.20<!-- /claim -->:
+For <!-- claim:example-stage -->Rich Cat (Easy) (RS-000-00)<!-- /claim --> on <!-- claim:example-data -->en 15.6.1<!-- /claim -->, assuming every form is owned, at level 30 and the default weights, lineup 1 scores <!-- claim:example-score -->9.20<!-- /claim -->:
 <!-- claim:example-lineup -->
 | Row | Slot | Cat | unit/form | Roles |
 |---|---|---|---|---|
@@ -60,7 +60,7 @@ The reasons shown for slot 1, <!-- claim:example-first-cat -->Dawnbringer Izanag
 - Stored cost 3000, recharge 133.3 s.
 - At least 7.3 s between attacks (a modeled lower bound).
 <!-- /claim -->
-Coverage of the stage's enemy traits: <!-- claim:example-coverage -->floating 67% (covered by Dawnbringer Izanagi, Ken); traitless 33% (covered by Diabolic Gao)<!-- /claim -->. In this mode <!-- claim:example-not-scored -->806<!-- /claim --> forms are listed as not scored, because bc-calc gives no number for an ability they have. Every result also lists its weak points, the closest single swaps, and what the model does not model. Near-ties are marked as close calls: here <!-- claim:example-close-call-lineups -->1<!-- /claim --> of the three lineups score within <!-- claim:close-call-default -->2.0<!-- /claim --> percent of the next one, and <!-- claim:example-close-call-slot-pct -->23<!-- /claim --> percent of slots had another cat within that margin (another form of the same cat never counts, because a lineup holds one form per cat; docs/DECISIONS.md D-57), so read the order below the first slots as a list of good options, not a strict ranking.
+Coverage of the stage's enemy traits: <!-- claim:example-coverage -->floating 67% (covered by Dawnbringer Izanagi, Ken); traitless 33% (covered by Diabolic Gao)<!-- /claim -->. In this mode <!-- claim:example-not-scored -->865<!-- /claim --> forms are listed as not scored, because bc-calc gives no number for an ability they have. Every result also lists its weak points, the closest single swaps, and what the model does not model. Near-ties are marked as close calls: here <!-- claim:example-close-call-lineups -->1<!-- /claim --> of the three lineups score within <!-- claim:close-call-default -->2.0<!-- /claim --> percent of the next one, and <!-- claim:example-close-call-slot-pct -->23<!-- /claim --> percent of slots had another cat within that margin (another form of the same cat never counts, because a lineup holds one form per cat; docs/DECISIONS.md D-57), so read the order below the first slots as a list of good options, not a strict ranking.
 
 ## What it is not
 
@@ -89,10 +89,10 @@ The data is bc-dataset's: about a year behind the live game.
 <!-- claim:region-table -->
 | Region | Game version | Stages | Ranked | Forms | Scored |
 |---|---|---|---|---|---|
-| en | 14.7.0 | 5025 | 2661 | 2062 | 1201 |
-| jp | 15.0.0 | 5102 | 2714 | 2080 | 1228 |
-| kr | 14.7.0 | 5025 | 2661 | 2063 | 1201 |
-| tw | 14.7.0 | 5025 | 2661 | 2062 | 1201 |
+| en | 15.6.1 | 5473 | 2901 | 2155 | 1230 |
+| jp | 15.7.2 | 5506 | 2911 | 2153 | 1227 |
+| kr | 15.6.1 | 5473 | 2901 | 2157 | 1232 |
+| tw | 15.6.1 | 5473 | 2901 | 2154 | 1229 |
 <!-- /claim -->
 ## Install and usage
 
@@ -107,7 +107,7 @@ Commands, each with `--help` and examples: `bc-counters stage` (rank lineups; `-
 
 ```console example
 $ python -m bc_counters stage RR-000-00 --all --data site/data
-RR-000-00 Crimson Trial: en 14.7.0
+RR-000-00 Crimson Trial: en 15.6.1
 Suggestions, not guarantees. This does not simulate the battle. Status: heuristic, basis: modeled, beta.
 warning: An enemy has no name in this region's name file.
 warning: This stage has a time limit; its triggers count damage, not percent. It is not ranked.
@@ -124,11 +124,11 @@ Every field of every file, with units: [docs/DATA_DICTIONARY.md](docs/DATA_DICTI
 
 **Why does my strongest uber say "not scored"?** It has an ability bc-calc does not model yet (for example waves, surges or a killer ability), and bc-calc gives no number rather than one that leaves it out. The result lists those cats with the ability names so you can judge them yourself.
 
-**Why is there no ranking for this stage?** It has an alien or starred enemy, a time limit, more than one crown, or a cost limit, or <!-- claim:unmodeled-block-pct -->50<!-- /claim --> percent or more of its threat is witch, eva, colossus, behemoth or sage enemies, whose counters are not scored (<!-- claim:blocked-unmodeled-en -->211<!-- /claim --> en stages). The model cannot represent those honestly, so it shows the warning instead.
+**Why is there no ranking for this stage?** It has an alien or starred enemy, a time limit, more than one crown, or a cost limit, or <!-- claim:unmodeled-block-pct -->50<!-- /claim --> percent or more of its threat is witch, eva, colossus, behemoth or sage enemies, whose counters are not scored (<!-- claim:blocked-unmodeled-en -->207<!-- /claim --> en stages). The model cannot represent those honestly, so it shows the warning instead.
 
 **What is a close call?** Two lineups, or two different cats for one slot, whose scores are within a small margin (the `close_call_pct` weight, 2 percent for now; it will be reviewed once the wiki benchmark exists). The order between them says little; pick by what you know about the stage.
 
-**What does "restrictions and crowns not checked" mean?** bc-dataset links <!-- claim:site-linked-family-count -->9<!-- /claim --> of its <!-- claim:site-family-count -->18<!-- /claim --> stage groups to the game's map numbers; for the others the stage's lineup rules and crowns are unknown, so check the stage yourself.
+**What does "restrictions and crowns not checked" mean?** bc-dataset links <!-- claim:site-linked-family-count -->10<!-- /claim --> of its <!-- claim:site-family-count -->18<!-- /claim --> stage groups to the game's map numbers; for the others the stage's lineup rules and crowns are unknown, so check the stage yourself.
 
 **Is this DPS?** No. No source has the attack animation length, so the score uses damage per attack, and the time between attacks is shown only as a lower bound.
 
@@ -142,7 +142,7 @@ Use the "Report a wrong value" issue form with the game version, region, what th
 
 ## Credits, license and non-affiliation
 
-Built on bc-dataset and bc-calc (this suite), which read [BCData](https://github.com/fieryhenry/BCData) by fieryhenry (game files), [Battle Cats Ultimate](https://github.com/battlecatsultimate/BCU_java_util_common) (read for understanding; no licence found, no code copied) and [battlecatsinfo](https://github.com/battlecatsinfo/battlecatsinfo.github.io) (中文網, MIT; used as a consistency check, not a second source, because its formulas were referenced from Battle Cats Ultimate). Links point to [The Battle Cats Wiki](https://battlecats.miraheze.org/) (CC BY-SA 4.0); no wiki text is copied. A tool with a similar job is the Party Planner in [Battle Cats CompaNyan](https://github.com/Ishidad/Battle-Cats-CompaNyan).
+Built on bc-dataset and bc-calc (this suite). Data credit: game data sourced from BCData (https://git.battlecatsmodding.org/fieryhenry/BCData) which is hosted by fieryhenry (https://codeberg.org/fieryhenry). bc-dataset reads the game files from there; the suite also reads [Battle Cats Ultimate](https://github.com/battlecatsultimate/BCU_java_util_common) (read for understanding; no licence found, no code copied) and [battlecatsinfo](https://github.com/battlecatsinfo/battlecatsinfo.github.io) (中文網, MIT; used as a consistency check, not a second source, because its formulas were referenced from Battle Cats Ultimate). Links point to [The Battle Cats Wiki](https://battlecats.miraheze.org/) (CC BY-SA 4.0); no wiki text is copied. A tool with a similar job is the Party Planner in [Battle Cats CompaNyan](https://github.com/Ishidad/Battle-Cats-CompaNyan).
 
 Code and docs are under the Apache License 2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE)). Takedown requests: [docs/TAKEDOWN.md](docs/TAKEDOWN.md).
 

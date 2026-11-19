@@ -3,10 +3,10 @@ id: G0006
 fact: lineup_slots
 kind: wiki
 region: en
-game_version: "14.7.0"
+game_version: "15.6.1"
 key: {}
 expected: 10
 evidence: "https://battlecats.miraheze.org/w/index.php?title=Underground_Labyrinth&oldid=510178"
 observed_by: maintainer
 observed_on: "2026-11-09"
-notes: "The page says the player must equip 10 units before attempting any stage of the Underground Labyrinth. A wiki check; the in-game lineup screen (docs/HUMAN_VERIFICATION.md step 1) stays the authority. Capture: bc-suite captures/2026-11-09-wiki-checks.md."
+notes: "The page says the player must equip 10 units before attempting any stage of the Underground Labyrinth. A wiki check; the in-game lineup screen (docs/HUMAN_VERIFICATION.md step 1) stays the authority. Capture: bc-suite captures/2026-11-09-wiki-checks.md. Re-pinned on 2026-11-19 from en 14.7.0 to en 15.6.1, the live data the tool now uses (docs/DECISIONS.md D-68): the page revision is unchanged; it describes the game as of its date, which is closer to 15.6.1 than to 14.7.0."

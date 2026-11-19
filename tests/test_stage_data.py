@@ -12,7 +12,7 @@ from bc_counters.stage_data import StageData
 from tests.synthetic import write_release
 
 ROOT = Path(__file__).resolve().parent.parent
-FIXTURE = ROOT / "fixtures" / "bc-dataset-en-14.7.0-subset"
+FIXTURE = ROOT / "fixtures" / "bc-dataset-en-15.6.1-subset"
 
 
 def small_release(folder: Path, **over) -> Path:
@@ -29,7 +29,7 @@ def small_release(folder: Path, **over) -> Path:
 def test_real_fixture_loads_as_partial():
     data = StageData.open(FIXTURE)
     assert data.partial
-    assert (data.region, data.game_version) == ("en", "14.7.0")
+    assert (data.region, data.game_version) == ("en", "15.6.1")
     assert "RS-000-00" in data.stage_ids()
     assert data.stage_name("RS-000-00") == "Rich Cat (Easy)"
     assert data.stage_name("RC-004-00") is None  # no name in the en name file
@@ -37,7 +37,7 @@ def test_real_fixture_loads_as_partial():
     assert data.unit_name(0, 0) == "Cat"
     block = data.inputs_block()
     assert block["partial"] is True
-    assert block["dataset_commit"] == "b584f08f476cf88cb5b26d501b28ba4980432a63"
+    assert block["dataset_commit"] == "f48d1eb15a9b31b4af2dedf1e703b78dd962b180"
 
 
 def test_every_spawned_enemy_is_known():
@@ -185,5 +185,6 @@ def test_full_release_zip_and_fixture_cut():
 
     data = StageData.open(ZIP)
     assert not data.partial
-    assert len(data.stage_ids()) == 5025 and data.spawn_line_count == 49043  # docs/RECON.md 1a
+    # en 15.6.1 at bc-dataset f48d1eb (en 14.7.0 had 5025 and 49043, docs/RECON.md 1a)
+    assert len(data.stage_ids()) == 5473 and data.spawn_line_count == 54013
     assert cut_dataset_fixture.main(["--zip", ZIP, "--check"]) == 0

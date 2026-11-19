@@ -18,9 +18,20 @@ The list is the BCU rule's IDs. It is written only when battlecatsinfo does not
 contradict it (calling another unit summoned, or giving another obtain text);
 units battlecatsinfo is silent about are recorded as bcu_rule_only.
 
+With --data (a bc-dataset release of a newer game version than the BCData
+folder; docs/DECISIONS.md D-66), the list is written for the release's version:
+the BCU rule's IDs from the older folder are carried over, and units the older
+folder has no file for are listed when battlecatsinfo marks them and every form
+of theirs costs 0 in the release (battlecatsinfo_only; their summoners are
+UNKNOWN). A unit with no file in the older folder that only one of the two
+readings marks stops the tool.
+
 Examples:
   python tools/summon_units.py --bcdata ../BCData --commit ce139aac --folder 14.7.0en \\
       --bcinfo ../battlecatsinfo --bcinfo-commit 4baf8c1b --region en
+  python tools/summon_units.py --bcdata ../BCData --commit ce139aac --folder 14.7.0en \\
+      --bcinfo ../battlecatsinfo --bcinfo-commit 4baf8c1b --region en \\
+      --data ../bc-dataset-en-15.6.1.zip
   python tools/summon_units.py --help
 
 Exit codes: 0 written, 1 the readings disagree, 2 bad input.
@@ -29,8 +40,11 @@ Exit codes: 0 written, 1 the readings disagree, 2 bad input.
 from __future__ import annotations
 
 import argparse
+import csv
+import io
 import subprocess
 import sys
+import zipfile
 from pathlib import Path
 
 import yaml
@@ -79,6 +93,38 @@ def bcinfo_reading(repo: Path, commit: str) -> dict[int, str]:
     return {k: line.split("\t")[column] for k, line in enumerate(lines[1:])}
 
 
+def release_costs(path: Path) -> tuple[str, str, dict[int, list[int]]]:
+    """Region, game version and unit ID -> stored costs of its forms, from a release."""
+    path = Path(path)
+    if path.is_file():
+        with zipfile.ZipFile(path) as zf:
+            text = zf.read("csv/unit_form_stats.csv").decode("utf-8")
+    else:
+        text = (path / "csv" / "unit_form_stats.csv").read_text(encoding="utf-8")
+    costs: dict[int, list[int]] = {}
+    seen: set[tuple[str, str]] = set()
+    for row in csv.DictReader(io.StringIO(text, newline="")):
+        seen.add((row["region"], row["game_version"]))
+        costs.setdefault(int(row["unit_id"]), []).append(int(row["cost_eoc1_raw"]))
+    if len(seen) != 1:
+        raise ValueError(f"{path}: expected one region and version, found {sorted(seen)}")
+    region, version = seen.pop()
+    return region, version, costs
+
+
+def newer_units(said: set[int], costs: dict[int, list[int]], unit_files: int
+                ) -> tuple[list[int], list[int]]:
+    """Units with no file in the older folder: (listed, contradicted).
+
+    Listed: battlecatsinfo marks the unit and every form costs 0 in the release.
+    Contradicted: only one of the two says so.
+    """
+    newer = {u for u in costs if u >= unit_files}
+    cost0 = {u for u in newer if all(c == 0 for c in costs[u])}
+    marked = {u for u in said if u in newer}
+    return sorted(cost0 & marked), sorted(cost0 ^ marked)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Derive summon-only unit IDs from BCU's rule on BCData and battlecatsinfo.",
@@ -90,13 +136,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--bcinfo", type=Path, required=True, help="clone of battlecatsinfo")
     parser.add_argument("--bcinfo-commit", required=True, help="battlecatsinfo commit")
     parser.add_argument("--region", required=True, choices=["en", "jp", "kr", "tw"])
+    parser.add_argument("--data", type=Path, help="bc-dataset release (zip or folder) of a "
+                        "newer game version to write the list for (D-66)")
     args = parser.parse_args(argv)
     try:
         commit = git(args.bcdata, "rev-parse", args.commit).decode().strip()
         info_commit = git(args.bcinfo, "rev-parse", args.bcinfo_commit).decode().strip()
         bcu, unit_files = bcu_reading(args.bcdata, commit, args.folder)
         info = bcinfo_reading(args.bcinfo, info_commit)
-    except (subprocess.CalledProcessError, ValueError, IndexError) as exc:
+        release = release_costs(args.data) if args.data else None
+    except (subprocess.CalledProcessError, ValueError, IndexError, OSError, KeyError,
+            zipfile.BadZipFile) as exc:
         print(f"summon_units: cannot read the sources: {exc}", file=sys.stderr)
         return 2
     # battlecatsinfo describes a newer game version: compare only units this region has.
@@ -105,30 +155,47 @@ def main(argv: list[str] | None = None) -> int:
     said = {u for u, text in info.items() if text == SUMMON_TEXT and u < unit_files}
     contradict = sorted((said - set(bcu))
                         | {u for u in bcu if info.get(u, "") not in ("", SUMMON_TEXT)})
+    version = args.folder.rstrip("enjpkrtw")
+    info_only: list[int] = []
+    if release is not None:
+        region, version, costs = release
+        if region != args.region:
+            print(f"summon_units: --data is region {region}, not {args.region}",
+                  file=sys.stderr)
+            return 2
+        all_said = {u for u, text in info.items() if text == SUMMON_TEXT}
+        info_only, disagree = newer_units(all_said, costs, unit_files)
+        contradict = sorted(set(contradict) | set(disagree))
     if contradict:
         print(f"summon_units: readings disagree on unit(s) {contradict}", file=sys.stderr)
         return 1
     doc = yaml.safe_load(OUT.read_text(encoding="utf-8")) if OUT.is_file() else None
     doc = doc or {"schema_version": SCHEMA_VERSION, "regions": {}}
     doc["schema_version"] = SCHEMA_VERSION  # the writer's schema, also for an existing file
-    version = args.folder.rstrip("enjpkrtw")
+    summoned = dict(bcu)
+    summoned.update({u: [] for u in info_only})  # summoners UNKNOWN (D-66)
     doc["regions"][args.region] = {
         "game_version": version,
         "bcdata_commit": commit, "bcdata_folder": args.folder,
         "battlecatsinfo_commit": info_commit,
-        "unit_ids": sorted(bcu),
+        "unit_ids": sorted(summoned),
         "both_readings": sorted(u for u in bcu if u in said),
         "bcu_rule_only": sorted(u for u in bcu if u not in said),
-        "summoned_by": {str(k): v for k, v in sorted(bcu.items())},
+        "battlecatsinfo_only": info_only,
+        "summoned_by": {str(k): v for k, v in sorted(summoned.items())},
     }
     header = ("# Summon-only units: unit IDs another cat summons in battle, which a player\n"
               "# does not deploy from the lineup. Written by tools/summon_units.py from two\n"
               "# readings that must agree (BCU's index 110 rule on BCData's unit files, and\n"
-              "# battlecatsinfo's cat.tsv); docs/DECISIONS.md D-40. Do not edit by hand.\n")
+              "# battlecatsinfo's cat.tsv); docs/DECISIONS.md D-40. When game_version is\n"
+              "# newer than bcdata_folder, the BCU reading is carried over from that folder\n"
+              "# and battlecatsinfo_only lists newer units battlecatsinfo marks that cost 0\n"
+              "# in that version's bc-dataset release (D-66). Do not edit by hand.\n")
     OUT.write_text(header + yaml.safe_dump(doc, sort_keys=True, allow_unicode=True),
                    encoding="utf-8")
-    print(f"summon_units: {args.region} {version}: {len(bcu)} summon-only unit(s), "
+    print(f"summon_units: {args.region} {version}: {len(summoned)} summon-only unit(s), "
           f"{len(said & set(bcu))} agreeing with battlecatsinfo (a consistency check), "
+          f"{len(info_only)} from battlecatsinfo and the release's costs (D-66), "
           "none contradicted")
     return 0
 

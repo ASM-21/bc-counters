@@ -16,6 +16,10 @@ OWNED_SUPPORTED_MAJOR = 1
 DATASET_SUPPORTED_MAJOR = 1
 
 DISCLAIMER = "Suggestions, not guarantees. This does not simulate the battle."
+# The credit BCData's maintainer asked for, shown wherever the game data is shown or
+# shipped (bc-dataset inputs, PROVENANCE.json notes; docs/DECISIONS.md D-67).
+DATA_CREDIT = ("game data sourced from BCData (https://git.battlecatsmodding.org/fieryhenry/"
+               "BCData) which is hosted by fieryhenry (https://codeberg.org/fieryhenry)")
 RELEASE_LABEL = "beta"
 RESULT_BASIS = "modeled"
 RESULT_STATUS = "heuristic"

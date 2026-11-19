@@ -3,11 +3,11 @@ id: G0004
 fact: stage_enemy_ids
 kind: wiki
 region: en
-game_version: "14.7.0"
+game_version: "15.6.1"
 key:
   stage_id: RR-000-00
 expected: [14, 38, 44, 48, 114, 115, 125, 160, 185, 283]
 evidence: "https://battlecats.miraheze.org/w/index.php?title=Arena_of_Honor/Crimson_Trial&oldid=271565"
 observed_by: maintainer
 observed_on: "2026-11-09"
-notes: "Nine battleground enemies, plus the Dummy enemy base (enemy_id 283), which the tool reports as a spawn line (is_enemy_base) and so includes; the page names it as the enemy base. Read by the suite orchestrator through Andrew's browser (read-only); enemy names mapped to enemy_ids through bc-dataset's en 14.7.0 names table (wiki enemy number = enemy_id + 2). The wiki describes the current game, not 14.7.0. Capture: bc-suite captures/2026-11-09-wiki-checks.md."
+notes: "Nine battleground enemies, plus the Dummy enemy base (enemy_id 283), which the tool reports as a spawn line (is_enemy_base) and so includes; the page names it as the enemy base. Read by the suite orchestrator through Andrew's browser (read-only); enemy names mapped to enemy_ids through bc-dataset's en 14.7.0 names table (wiki enemy number = enemy_id + 2). The wiki describes the current game, not 14.7.0. Capture: bc-suite captures/2026-11-09-wiki-checks.md. Re-pinned on 2026-11-19 from en 14.7.0 to en 15.6.1, the live data the tool now uses (docs/DECISIONS.md D-68): the page revision is unchanged; it describes the game as of its date, which is closer to 15.6.1 than to 14.7.0."

@@ -160,7 +160,7 @@ def inputs_def() -> dict[str, Any]:
                                    "ISO 8601 UTC.", ["2026-10-31T17:49:37Z"],
                                    pattern=UTC_PATTERN),
             "origin": field("string", "File or folder name the tables were read from.",
-                            ["bc-dataset-en-14.7.0-subset"]),
+                            ["bc-dataset-en-15.6.1-subset"]),
             "partial": field("boolean", "True when at least one table holds only some of the "
                              "release's rows (a fixture subset). Results from partial inputs "
                              "say so.", [True]),
@@ -853,6 +853,11 @@ def summon_units_schema() -> dict[str, Any]:
                  "bcu_rule_only": array("The ones battlecatsinfo is silent about "
                                         "(single-source).", [[825]],
                                         {"minimum": 0, "type": "integer"}),
+                 "battlecatsinfo_only": array(
+                     "Units with no file in bcdata_folder (newer than it) that battlecatsinfo "
+                     "marks as summoned and whose every form costs 0 in the bc-dataset release "
+                     "of game_version (single-source; their summoners are UNKNOWN; "
+                     "docs/DECISIONS.md D-66).", [[838]], {"minimum": 0, "type": "integer"}),
                  "summoned_by": field("object", "Summoned unit ID to [unit_id, form] summoners.",
                                       [{"825": [[824, 0]]}],
                                       additionalProperties={"type": "array"})})

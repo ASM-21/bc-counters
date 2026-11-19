@@ -3,11 +3,11 @@ id: G0001
 fact: stage_enemy_ids
 kind: wiki
 region: en
-game_version: "14.7.0"
+game_version: "15.6.1"
 key:
   stage_id: RS-000-00
 expected: [0, 1, 2, 3, 22]
 evidence: "https://battlecats.miraheze.org/w/index.php?title=Rich_Cat_(Easy)&oldid=433156"
 observed_by: maintainer
 observed_on: "2026-11-09"
-notes: "Doge, Snache, Those Guys, Hippoe; boss Mooth. The wiki leaves out the late Ms. Sign line (enemy 21, first spawn at 27000 frames), as the tool does (D-59). Read by the suite orchestrator through Andrew's browser (read-only); enemy names mapped to enemy_ids through bc-dataset's en 14.7.0 names table (wiki enemy number = enemy_id + 2). The wiki describes the current game, not 14.7.0. Capture: bc-suite captures/2026-11-09-wiki-checks.md."
+notes: "Doge, Snache, Those Guys, Hippoe; boss Mooth. The wiki leaves out the late Ms. Sign line (enemy 21, first spawn at 27000 frames), as the tool does (D-59). Read by the suite orchestrator through Andrew's browser (read-only); enemy names mapped to enemy_ids through bc-dataset's en 14.7.0 names table (wiki enemy number = enemy_id + 2). The wiki describes the current game, not 14.7.0. Capture: bc-suite captures/2026-11-09-wiki-checks.md. Re-pinned on 2026-11-19 from en 14.7.0 to en 15.6.1, the live data the tool now uses (docs/DECISIONS.md D-68): the page revision is unchanged; it describes the game as of its date, which is closer to 15.6.1 than to 14.7.0."

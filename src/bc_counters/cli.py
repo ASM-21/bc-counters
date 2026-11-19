@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 from bc_counters import __version__, owned, service, weights
-from bc_counters.contract import DISCLAIMER
+from bc_counters.contract import DATA_CREDIT, DISCLAIMER
 from bc_counters.errors import (
     BcCountersError,  # noqa: F811
     InputError,
@@ -106,6 +106,7 @@ def print_result(r: dict) -> None:
     print("\nNot modeled:")
     for line in r["not_modeled"]:
         print(f"  - {line}")
+    print(f"\nData credit: {DATA_CREDIT}.")
 
 
 def _stage(args: argparse.Namespace) -> int:
@@ -151,8 +152,8 @@ def build_parser() -> argparse.ArgumentParser:
                     "simulator. " + WARNING,
         epilog="examples:\n"
                "  bc-counters stage EX-029-01 --all --dataset "
-               "fixtures/bc-dataset-en-14.7.0-subset\n"
-               "  bc-counters check-inputs fixtures/bc-dataset-en-14.7.0-subset\n"
+               "fixtures/bc-dataset-en-15.6.1-subset\n"
+               "  bc-counters check-inputs fixtures/bc-dataset-en-15.6.1-subset\n"
                "  bc-counters check-owned tests/fixtures/owned/valid/SYNTHETIC_owned_two_forms"
                ".json\n\n" + EXIT_CODES,
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -166,7 +167,7 @@ def build_parser() -> argparse.ArgumentParser:
                     "sent anywhere.",
         epilog="examples:\n"
                "  bc-counters stage EX-029-01 --all --dataset "
-               "fixtures/bc-dataset-en-14.7.0-subset\n"
+               "fixtures/bc-dataset-en-15.6.1-subset\n"
                "  bc-counters stage RS-000-00 --owned owned.json --data site/data --region en\n"
                "  bc-counters stage RS-000-00 --all --data site/data --region en --level "
                "8=40 --wallet 3 --json\n\n" + EXIT_CODES,
@@ -200,8 +201,8 @@ def build_parser() -> argparse.ArgumentParser:
         description="Read bc-dataset's stage, spawn, enemy and name tables from a release "
                     "zip or folder, check every hash, and print what they hold.",
         epilog="examples:\n"
-               "  bc-counters check-inputs fixtures/bc-dataset-en-14.7.0-subset\n"
-               "  bc-counters check-inputs bc-dataset-en-14.7.0.zip\n\n" + EXIT_CODES,
+               "  bc-counters check-inputs fixtures/bc-dataset-en-15.6.1-subset\n"
+               "  bc-counters check-inputs bc-dataset-en-15.6.1.zip\n\n" + EXIT_CODES,
         formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("dataset", help="bc-dataset release zip, extracted folder or fixture folder")
     p.set_defaults(func=_check_inputs)

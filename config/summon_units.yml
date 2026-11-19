@@ -1,10 +1,19 @@
 # Summon-only units: unit IDs another cat summons in battle, which a player
 # does not deploy from the lineup. Written by tools/summon_units.py from two
 # readings that must agree (BCU's index 110 rule on BCData's unit files, and
-# battlecatsinfo's cat.tsv); docs/DECISIONS.md D-40. Do not edit by hand.
+# battlecatsinfo's cat.tsv); docs/DECISIONS.md D-40. When game_version is
+# newer than bcdata_folder, the BCU reading is carried over from that folder
+# and battlecatsinfo_only lists newer units battlecatsinfo marks that cost 0
+# in that version's bc-dataset release (D-66). Do not edit by hand.
 regions:
   en:
     battlecatsinfo_commit: 4baf8c1b468230a14f9350d646f60d888e3fe75d
+    battlecatsinfo_only:
+    - 838
+    - 839
+    - 855
+    - 860
+    - 875
     bcdata_commit: ce139aac2d644ecca895e90fc1151f8f1729ae74
     bcdata_folder: 14.7.0en
     bcu_rule_only:
@@ -26,7 +35,7 @@ regions:
     - 816
     - 818
     - 821
-    game_version: 14.7.0
+    game_version: 15.6.1
     summoned_by:
       '729':
       - - 728
@@ -137,6 +146,11 @@ regions:
         - 1
       - - 824
         - 2
+      '838': []
+      '839': []
+      '855': []
+      '860': []
+      '875': []
     unit_ids:
     - 729
     - 732
@@ -155,8 +169,20 @@ regions:
     - 818
     - 821
     - 825
+    - 838
+    - 839
+    - 855
+    - 860
+    - 875
   jp:
     battlecatsinfo_commit: 4baf8c1b468230a14f9350d646f60d888e3fe75d
+    battlecatsinfo_only:
+    - 838
+    - 839
+    - 855
+    - 860
+    - 875
+    - 876
     bcdata_commit: ce139aac2d644ecca895e90fc1151f8f1729ae74
     bcdata_folder: 15.0.0jp
     bcu_rule_only:
@@ -178,7 +204,7 @@ regions:
     - 816
     - 818
     - 821
-    game_version: 15.0.0
+    game_version: 15.7.2
     summoned_by:
       '729':
       - - 728
@@ -289,6 +315,12 @@ regions:
         - 1
       - - 824
         - 2
+      '838': []
+      '839': []
+      '855': []
+      '860': []
+      '875': []
+      '876': []
     unit_ids:
     - 729
     - 732
@@ -307,8 +339,20 @@ regions:
     - 818
     - 821
     - 825
+    - 838
+    - 839
+    - 855
+    - 860
+    - 875
+    - 876
   kr:
     battlecatsinfo_commit: 4baf8c1b468230a14f9350d646f60d888e3fe75d
+    battlecatsinfo_only:
+    - 838
+    - 839
+    - 855
+    - 860
+    - 875
     bcdata_commit: ce139aac2d644ecca895e90fc1151f8f1729ae74
     bcdata_folder: 14.7.0kr
     bcu_rule_only:
@@ -330,7 +374,7 @@ regions:
     - 816
     - 818
     - 821
-    game_version: 14.7.0
+    game_version: 15.6.1
     summoned_by:
       '729':
       - - 728
@@ -441,6 +485,11 @@ regions:
         - 1
       - - 824
         - 2
+      '838': []
+      '839': []
+      '855': []
+      '860': []
+      '875': []
     unit_ids:
     - 729
     - 732
@@ -459,8 +508,19 @@ regions:
     - 818
     - 821
     - 825
+    - 838
+    - 839
+    - 855
+    - 860
+    - 875
   tw:
     battlecatsinfo_commit: 4baf8c1b468230a14f9350d646f60d888e3fe75d
+    battlecatsinfo_only:
+    - 838
+    - 839
+    - 855
+    - 860
+    - 875
     bcdata_commit: ce139aac2d644ecca895e90fc1151f8f1729ae74
     bcdata_folder: 14.7.0tw
     bcu_rule_only:
@@ -482,7 +542,7 @@ regions:
     - 816
     - 818
     - 821
-    game_version: 14.7.0
+    game_version: 15.6.1
     summoned_by:
       '729':
       - - 728
@@ -593,6 +653,11 @@ regions:
         - 1
       - - 824
         - 2
+      '838': []
+      '839': []
+      '855': []
+      '860': []
+      '875': []
     unit_ids:
     - 729
     - 732
@@ -611,4 +676,9 @@ regions:
     - 818
     - 821
     - 825
+    - 838
+    - 839
+    - 855
+    - 860
+    - 875
 schema_version: 0.4.0

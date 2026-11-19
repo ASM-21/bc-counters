@@ -4,7 +4,7 @@ id: G9004
 fact: lineup_rows
 kind: in-game
 region: en
-game_version: "14.7.0"
+game_version: "15.6.1"
 key: {}
 expected: 3
 evidence: SYNTHETIC test of the runner, not evidence; fails on purpose

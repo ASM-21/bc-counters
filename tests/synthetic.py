@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
-REAL_FIXTURE = ROOT / "fixtures" / "bc-dataset-en-14.7.0-subset" / "csv"
+REAL_FIXTURE = ROOT / "fixtures" / "bc-dataset-en-15.6.1-subset" / "csv"
 SYNTHETIC_VERSION = "0.0.0"
 TABLES = ("stages", "stage_spawns", "enemies", "enemy_stats", "names", "units",
           "unit_forms", "unit_form_stats", "unit_form_abilities", "enemy_abilities",

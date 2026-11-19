@@ -18,6 +18,20 @@
           "type": "string",
           "x-unit": null
         },
+        "battlecatsinfo_only": {
+          "description": "Units with no file in bcdata_folder (newer than it) that battlecatsinfo marks as summoned and whose every form costs 0 in the bc-dataset release of game_version (single-source; their summoners are UNKNOWN; docs/DECISIONS.md D-66).",
+          "examples": [
+            [
+              838
+            ]
+          ],
+          "items": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "type": "array",
+          "x-unit": null
+        },
         "bcdata_commit": {
           "description": "BCData commit read.",
           "examples": [
@@ -113,6 +127,7 @@
         "unit_ids",
         "both_readings",
         "bcu_rule_only",
+        "battlecatsinfo_only",
         "summoned_by"
       ],
       "type": "object",

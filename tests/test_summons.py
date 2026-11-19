@@ -1,6 +1,6 @@
 """Summon-only units are never suggested (orchestrator spot check of d8d2291; D-40, D-41).
 
-Uses the real rows of units 732, 824 and 825 from bc-dataset en 14.7.0 (fixture):
+Uses the real rows of units 732, 824 and 825 from bc-dataset en 15.6.1 (fixture):
 unit 732 form 0 has cost 0, recharge 0 and no name; unit 824 summons unit 825.
 """
 
@@ -12,7 +12,7 @@ from bc_counters import service, summons, weights
 from bc_counters.errors import DatasetError
 
 ROOT = Path(__file__).resolve().parent.parent
-FIXTURE = ROOT / "fixtures" / "bc-dataset-en-14.7.0-subset"
+FIXTURE = ROOT / "fixtures" / "bc-dataset-en-15.6.1-subset"
 SETTINGS = {"wallet_level": 5, "default_level_tier": "lv30"}
 
 
@@ -53,9 +53,9 @@ def test_a_listed_summon_is_left_out_with_a_warning(bundle):
 
 def test_gate_fails_closed_when_the_list_does_not_fit():
     with pytest.raises(DatasetError, match="does not fit"):
-        summons.for_data("en", "14.7.0", {(0, 0): 50, (5000, 0): 0})
+        summons.for_data("en", "15.6.1", {(0, 0): 50, (5000, 0): 0})
     with pytest.raises(DatasetError, match="does not fit"):
-        summons.for_data("en", "14.7.0", {(732, 0): 75})
+        summons.for_data("en", "15.6.1", {(732, 0): 75})
     with pytest.raises(DatasetError, match="does not fit"):
         summons.for_data("en", "99.0.0", {(732, 0): 0})
     listed, entry = summons.for_data("en", "99.0.0", {(0, 0): 50})
@@ -65,5 +65,24 @@ def test_gate_fails_closed_when_the_list_does_not_fit():
 def test_list_is_consistent():
     doc = summons.load()
     for region, entry in doc["regions"].items():
-        assert sorted(entry["both_readings"] + entry["bcu_rule_only"]) == entry["unit_ids"]
+        assert sorted(entry["both_readings"] + entry["bcu_rule_only"]
+                      + entry["battlecatsinfo_only"]) == entry["unit_ids"]
         assert sorted(int(k) for k in entry["summoned_by"]) == entry["unit_ids"], region
+
+
+def test_newer_units_need_both_readings():
+    """D-66: a unit newer than the BCData folder is listed only when battlecatsinfo marks it
+    and every form costs 0 in the release; one reading alone stops the tool."""
+    from tools.summon_units import newer_units
+    said = {5, 10, 11, 13}
+    costs = {4: [0], 5: [0], 10: [0, 0], 11: [0, 50], 12: [0], 14: [75]}
+    listed, disagree = newer_units(said, costs, unit_files=10)
+    assert listed == [10]
+    assert disagree == [11, 12]  # 11: marked but costs 50; 12: cost 0 but not marked
+
+
+def test_newer_summons_are_listed_without_summoners():
+    doc = summons.load()
+    for region, entry in doc["regions"].items():
+        for unit in entry["battlecatsinfo_only"]:
+            assert entry["summoned_by"][str(unit)] == [], region

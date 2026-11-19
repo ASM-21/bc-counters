@@ -231,7 +231,7 @@ class StageData:
                 f"dataset path {path} does not exist",
                 "bc-counters reads bc-dataset's tables from a release zip or a folder",
                 "pass the path of a bc-dataset release zip or folder, for example "
-                "fixtures/bc-dataset-en-14.7.0-subset"))
+                "fixtures/bc-dataset-en-15.6.1-subset"))
         provenance: dict[str, Any] | None = None
         if path.is_file():
             if not zipfile.is_zipfile(path):

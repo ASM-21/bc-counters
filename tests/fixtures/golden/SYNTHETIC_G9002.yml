@@ -4,7 +4,7 @@ id: G9002
 fact: stage_enemy_ids
 kind: wiki
 region: en
-game_version: "14.7.0"
+game_version: "15.6.1"
 key:
   stage_id: RS-000-00
 expected: [0, 1, 2, 3, 22]

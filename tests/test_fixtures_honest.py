@@ -8,7 +8,7 @@ from bc_counters.stage_data import StageData
 from tests.synthetic import write_release
 
 ROOT = Path(__file__).resolve().parent.parent
-FIXTURE = ROOT / "fixtures" / "bc-dataset-en-14.7.0-subset"
+FIXTURE = ROOT / "fixtures" / "bc-dataset-en-15.6.1-subset"
 
 
 def test_real_fixture_files_match_their_provenance():
@@ -30,7 +30,7 @@ def test_real_fixture_dataset_commit_matches_inputs():
     prov = json.loads((FIXTURE / "PROVENANCE.json").read_text(encoding="utf-8"))
     inputs = json.loads((ROOT / "docs/inputs/bc-dataset/PROVENANCE.json").read_text())
     assert prov["dataset_commit"] == inputs["source_commit"]
-    dev_zip = inputs["release_assets_dev_only"]["en-14.7.0"]
+    dev_zip = inputs["release_assets_dev_only"]["en-15.6.1"]
     assert prov["release_zip"]["sha256"] == dev_zip["sha256"]
     assert sorted(prov["selection"]["stage_ids"]) == StageData.open(FIXTURE).stage_ids()
 

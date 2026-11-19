@@ -16,7 +16,7 @@ from bc_counters.errors import InputError
 from tests.synthetic import random_owned, write_release
 
 ROOT = Path(__file__).resolve().parent.parent
-FIXTURE = ROOT / "fixtures" / "bc-dataset-en-14.7.0-subset"
+FIXTURE = ROOT / "fixtures" / "bc-dataset-en-15.6.1-subset"
 SETTINGS = {"wallet_level": 5, "default_level_tier": "lv30"}
 W, _, _ = weights.load()
 STAGE = "SYN-000-00"

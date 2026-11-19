@@ -140,7 +140,7 @@
             "origin": {
               "description": "File or folder name the tables were read from.",
               "examples": [
-                "bc-dataset-en-14.7.0-subset"
+                "bc-dataset-en-15.6.1-subset"
               ],
               "type": "string",
               "x-unit": null
