@@ -1,4 +1,4 @@
-schema_version: 1.1.0
+schema_version: 1.3.0
 sources:
   bcu:
     name: Battle Cats Ultimate, BCU_java_util_common
@@ -25,12 +25,32 @@ sources:
     commit: ce139aac2d644ecca895e90fc1151f8f1729ae74
     licence: none found
     kind: S1 (raw data layout)
+  bcdata_forgejo:
+    name: BCData (fieryhenry), Forgejo
+    repo: https://git.battlecatsmodding.org/fieryhenry/BCData
+    commit: 8644713249966c10a880e056c2f3e58fe21cd4a3
+    licence: none; the maintainer sets no licence or terms of his own and asks for credit (D-57)
+    kind: S1 (raw data layout; header rows read through the survey of 2026-11-11, D-63)
+  bcsfe:
+    name: BCSFE-Python (fieryhenry's save editor), its game data readers
+    repo: https://github.com/fieryhenry/BCSFE-Python
+    commit: 85fb94cbf00c6a74dbef58932610fb94ec8f7495
+    licence: GPL-3.0 (LICENSE); read only, nothing copied
+    kind: S2 (read for one file layout, nyankoPictureBookData.csv; not counted toward
+      cross-checked, D-60)
   registry:
     name: this registry
     repo: https://github.com/ASM-21/bc-dataset
     commit: null
     licence: Apache-2.0
     kind: derived
+  wiki_sample:
+    name: The Battle Cats Wiki (Miraheze), sampled values compared by hand
+    repo: https://battlecats.miraheze.org/
+    commit: null
+    licence: CC BY-SA 4.0 (the wiki's siteinfo, read 2026-10-23); only values and revision links are
+      recorded, no text copied
+    kind: S3 (one page revision link per sheet row in registry/checks/wiki_sample_*.csv)
 verification_rule:
   # One recorded rule (Andrew, 2026-10-23; audit finding M3). An entry may be labelled
   # cross-checked only when its sources include at least two of the ids listed under
@@ -41,10 +61,13 @@ verification_rule:
   # referenced from the Battle Cats Ulimate project", so its agreement with BCU is two
   # readings of one origin (CLAUDE.md A3), and under Andrew's rule of 2026-10-31 (D-41) such
   # entries drop to single-source. Its value-by-value comparison stays, listed under
-  # consistency_checks: it still catches reading errors, but it raises no label. To change
-  # the rule, edit these lists; tests/test_registry.py recomputes every label from them.
+  # consistency_checks: it still catches reading errors, but it raises no label. The wiki
+  # sample counts (wiki_sample, D-54): a column whose recorded sample passes its rule cites it,
+  # and, since the wiki's independence from BCU is not shown, it is cross-checked* (D-41). To
+  # change the rule, edit these lists; tests/test_registry.py recomputes every label from them.
   independent_sources:
   - bcu
+  - wiki_sample
   min_independent_sources: 2
   consistency_checks:
   - battlecatsinfo_xcheck
@@ -74,11 +97,16 @@ columns:
   - source: battlecatsinfo_xcheck
     path: registry/checks/battlecatsinfo_crosscheck.yml
     showed: see the per-column agreement in that file
+  - source: wiki_sample
+    path: registry/checks/wiki_sample_units.csv
+    showed: 20 of 20 sampled unit forms (10 units, 2 forms each) match the wiki page revisions listed
+      in the sheet
   status: single-source
-  verification: single-source
-  independence_unproven: false
-  notes: Registry status stays single-source until the wiki sample check in docs/HUMAN_VERIFICATION.md
-    is recorded in registry/checks/.
+  verification: cross-checked
+  independence_unproven: true
+  notes: 'The wiki sample is recorded (registry/checks/wiki_sample_units.csv, 2026-11-06). Status stays
+    single-source: confirmed needs two independent sources, and the wiki''s independence from BCU is not
+    shown (D-54).'
 - table: unit_form_stats
   name: knockbacks
   raw_file: DataLocal/unitNNN.csv
@@ -98,11 +126,16 @@ columns:
   - source: battlecatsinfo_xcheck
     path: registry/checks/battlecatsinfo_crosscheck.yml
     showed: see the per-column agreement in that file
+  - source: wiki_sample
+    path: registry/checks/wiki_sample_units.csv
+    showed: 20 of 20 sampled unit forms (10 units, 2 forms each) match the wiki page revisions listed
+      in the sheet
   status: single-source
-  verification: single-source
-  independence_unproven: false
-  notes: Registry status stays single-source until the wiki sample check in docs/HUMAN_VERIFICATION.md
-    is recorded in registry/checks/.
+  verification: cross-checked
+  independence_unproven: true
+  notes: 'The wiki sample is recorded (registry/checks/wiki_sample_units.csv, 2026-11-06). Status stays
+    single-source: confirmed needs two independent sources, and the wiki''s independence from BCU is not
+    shown (D-54).'
 - table: unit_form_stats
   name: speed
   raw_file: DataLocal/unitNNN.csv
@@ -122,11 +155,16 @@ columns:
   - source: battlecatsinfo_xcheck
     path: registry/checks/battlecatsinfo_crosscheck.yml
     showed: see the per-column agreement in that file
+  - source: wiki_sample
+    path: registry/checks/wiki_sample_units.csv
+    showed: 20 of 20 sampled unit forms (10 units, 2 forms each) match the wiki page revisions listed
+      in the sheet
   status: single-source
-  verification: single-source
-  independence_unproven: false
-  notes: nyanko describes it as engine distance units per frame. Registry status stays single-source until
-    the wiki sample check in docs/HUMAN_VERIFICATION.md is recorded in registry/checks/.
+  verification: cross-checked
+  independence_unproven: true
+  notes: 'nyanko describes it as engine distance units per frame. The wiki sample is recorded (registry/checks/wiki_sample_units.csv,
+    2026-11-06). Status stays single-source: confirmed needs two independent sources, and the wiki''s independence
+    from BCU is not shown (D-54).'
 - table: unit_form_stats
   name: attack_1_damage
   raw_file: DataLocal/unitNNN.csv
@@ -146,11 +184,16 @@ columns:
   - source: battlecatsinfo_xcheck
     path: registry/checks/battlecatsinfo_crosscheck.yml
     showed: see the per-column agreement in that file
+  - source: wiki_sample
+    path: registry/checks/wiki_sample_units.csv
+    showed: 20 of 20 sampled unit forms (10 units, 2 forms each) match the wiki page revisions listed
+      in the sheet
   status: single-source
-  verification: single-source
-  independence_unproven: false
-  notes: Registry status stays single-source until the wiki sample check in docs/HUMAN_VERIFICATION.md
-    is recorded in registry/checks/.
+  verification: cross-checked
+  independence_unproven: true
+  notes: 'The wiki sample is recorded (registry/checks/wiki_sample_units.csv, 2026-11-06). Status stays
+    single-source: confirmed needs two independent sources, and the wiki''s independence from BCU is not
+    shown (D-54).'
 - table: unit_form_stats
   name: time_between_attacks_frames
   raw_file: DataLocal/unitNNN.csv
@@ -158,8 +201,9 @@ columns:
   transform: x2
   dtype: integer
   unit: frames
-  meaning: 'Raw index 4 times 2: the wait in frames that both sources read as the gap between attack sequences
-    (BCU calls it tba). It is not the full attack cycle.'
+  meaning: Raw index 4 times 2, in frames, as BCU counts it (BCU calls it tba). The wiki's Attack Timings
+    page (revision 289931) gives the game's attack cooldown as this value minus 1, and 0 stays 0; the wiki's
+    "Attack CD" shows that number. It is not the full attack cycle.
   higher_is_better: 'false'
   sources:
   - source: bcu
@@ -171,11 +215,16 @@ columns:
   - source: battlecatsinfo_xcheck
     path: registry/checks/battlecatsinfo_crosscheck.yml
     showed: see the per-column agreement in that file
+  - source: wiki_sample
+    path: registry/checks/wiki_sample_units.csv
+    showed: 20 of 20 sampled unit forms (10 units, 2 forms each) match the wiki page revisions listed
+      in the sheet
   status: single-source
-  verification: single-source
-  independence_unproven: false
-  notes: BCU doubles it in DefaultData.getTBA(); nyanko declares the column Double. Registry status stays
-    single-source until the wiki sample check in docs/HUMAN_VERIFICATION.md is recorded in registry/checks/.
+  verification: cross-checked
+  independence_unproven: true
+  notes: 'BCU doubles it in DefaultData.getTBA(); nyanko declares the column Double. The wiki sample is
+    recorded (registry/checks/wiki_sample_units.csv, 2026-11-06). Status stays single-source: confirmed
+    needs two independent sources, and the wiki''s independence from BCU is not shown (D-54).'
 - table: unit_form_stats
   name: range
   raw_file: DataLocal/unitNNN.csv
@@ -195,11 +244,16 @@ columns:
   - source: battlecatsinfo_xcheck
     path: registry/checks/battlecatsinfo_crosscheck.yml
     showed: see the per-column agreement in that file
+  - source: wiki_sample
+    path: registry/checks/wiki_sample_units.csv
+    showed: 20 of 20 sampled unit forms (10 units, 2 forms each) match the wiki page revisions listed
+      in the sheet
   status: single-source
-  verification: single-source
-  independence_unproven: false
-  notes: Registry status stays single-source until the wiki sample check in docs/HUMAN_VERIFICATION.md
-    is recorded in registry/checks/.
+  verification: cross-checked
+  independence_unproven: true
+  notes: 'The wiki sample is recorded (registry/checks/wiki_sample_units.csv, 2026-11-06). Status stays
+    single-source: confirmed needs two independent sources, and the wiki''s independence from BCU is not
+    shown (D-54).'
 - table: unit_form_stats
   name: cost_eoc1_raw
   raw_file: DataLocal/unitNNN.csv
@@ -220,11 +274,16 @@ columns:
   - source: battlecatsinfo_xcheck
     path: registry/checks/battlecatsinfo_crosscheck.yml
     showed: see the per-column agreement in that file
+  - source: wiki_sample
+    path: registry/checks/wiki_sample_units.csv
+    showed: 20 of 20 sampled unit forms (10 units, 2 forms each) match the wiki page revisions listed
+      in the sheet
   status: single-source
-  verification: single-source
-  independence_unproven: false
-  notes: BCU multiplies it by (1 + chapter * 0.5) in Form.getDefaultPrice. Registry status stays single-source
-    until the wiki sample check in docs/HUMAN_VERIFICATION.md is recorded in registry/checks/.
+  verification: cross-checked
+  independence_unproven: true
+  notes: 'BCU multiplies it by (1 + chapter * 0.5) in Form.getDefaultPrice. The wiki sample is recorded
+    (registry/checks/wiki_sample_units.csv, 2026-11-06). Status stays single-source: confirmed needs two
+    independent sources, and the wiki''s independence from BCU is not shown (D-54).'
 - table: unit_form_stats
   name: recharge_frames
   raw_file: DataLocal/unitNNN.csv
@@ -244,11 +303,16 @@ columns:
   - source: battlecatsinfo_xcheck
     path: registry/checks/battlecatsinfo_crosscheck.yml
     showed: see the per-column agreement in that file
+  - source: wiki_sample
+    path: registry/checks/wiki_sample_units.csv
+    showed: 20 of 20 sampled unit forms (10 units, 2 forms each) match the wiki page revisions listed
+      in the sheet
   status: single-source
-  verification: single-source
-  independence_unproven: false
-  notes: Registry status stays single-source until the wiki sample check in docs/HUMAN_VERIFICATION.md
-    is recorded in registry/checks/.
+  verification: cross-checked
+  independence_unproven: true
+  notes: 'The wiki sample is recorded (registry/checks/wiki_sample_units.csv, 2026-11-06). Status stays
+    single-source: confirmed needs two independent sources, and the wiki''s independence from BCU is not
+    shown (D-54).'
 - table: unit_form_stats
   name: area_attack
   raw_file: DataLocal/unitNNN.csv
@@ -290,11 +354,16 @@ columns:
   - source: battlecatsinfo_xcheck
     path: registry/checks/battlecatsinfo_crosscheck.yml
     showed: see the per-column agreement in that file
+  - source: wiki_sample
+    path: registry/checks/wiki_sample_units.csv
+    showed: 20 of 20 sampled unit forms (10 units, 2 forms each) match the wiki page revisions listed
+      in the sheet
   status: single-source
-  verification: single-source
-  independence_unproven: false
-  notes: Registry status stays single-source until the wiki sample check in docs/HUMAN_VERIFICATION.md
-    is recorded in registry/checks/.
+  verification: cross-checked
+  independence_unproven: true
+  notes: 'The wiki sample is recorded (registry/checks/wiki_sample_units.csv, 2026-11-06). Status stays
+    single-source: confirmed needs two independent sources, and the wiki''s independence from BCU is not
+    shown (D-54).'
 - table: unit_form_stats
   name: long_distance_start
   raw_file: DataLocal/unitNNN.csv
@@ -697,11 +766,15 @@ columns:
   - source: battlecatsinfo_xcheck
     path: registry/checks/battlecatsinfo_crosscheck.yml
     showed: see the per-column agreement in that file
+  - source: wiki_sample
+    path: registry/checks/wiki_sample_enemies.csv
+    showed: 10 of 10 sampled enemies match the wiki page revisions listed in the sheet
   status: single-source
-  verification: single-source
-  independence_unproven: false
-  notes: Registry status stays single-source until the wiki sample check in docs/HUMAN_VERIFICATION.md
-    is recorded in registry/checks/.
+  verification: cross-checked
+  independence_unproven: true
+  notes: 'The wiki sample is recorded (registry/checks/wiki_sample_enemies.csv, 2026-11-06). Status stays
+    single-source: confirmed needs two independent sources, and the wiki''s independence from BCU is not
+    shown (D-54).'
 - table: enemy_stats
   name: knockbacks
   raw_file: DataLocal/t_unit.csv
@@ -721,11 +794,15 @@ columns:
   - source: battlecatsinfo_xcheck
     path: registry/checks/battlecatsinfo_crosscheck.yml
     showed: see the per-column agreement in that file
+  - source: wiki_sample
+    path: registry/checks/wiki_sample_enemies.csv
+    showed: 10 of 10 sampled enemies match the wiki page revisions listed in the sheet
   status: single-source
-  verification: single-source
-  independence_unproven: false
-  notes: Registry status stays single-source until the wiki sample check in docs/HUMAN_VERIFICATION.md
-    is recorded in registry/checks/.
+  verification: cross-checked
+  independence_unproven: true
+  notes: 'The wiki sample is recorded (registry/checks/wiki_sample_enemies.csv, 2026-11-06). Status stays
+    single-source: confirmed needs two independent sources, and the wiki''s independence from BCU is not
+    shown (D-54).'
 - table: enemy_stats
   name: speed
   raw_file: DataLocal/t_unit.csv
@@ -745,11 +822,15 @@ columns:
   - source: battlecatsinfo_xcheck
     path: registry/checks/battlecatsinfo_crosscheck.yml
     showed: see the per-column agreement in that file
+  - source: wiki_sample
+    path: registry/checks/wiki_sample_enemies.csv
+    showed: 10 of 10 sampled enemies match the wiki page revisions listed in the sheet
   status: single-source
-  verification: single-source
-  independence_unproven: false
-  notes: Registry status stays single-source until the wiki sample check in docs/HUMAN_VERIFICATION.md
-    is recorded in registry/checks/.
+  verification: cross-checked
+  independence_unproven: true
+  notes: 'The wiki sample is recorded (registry/checks/wiki_sample_enemies.csv, 2026-11-06). Status stays
+    single-source: confirmed needs two independent sources, and the wiki''s independence from BCU is not
+    shown (D-54).'
 - table: enemy_stats
   name: attack_1_damage
   raw_file: DataLocal/t_unit.csv
@@ -769,11 +850,15 @@ columns:
   - source: battlecatsinfo_xcheck
     path: registry/checks/battlecatsinfo_crosscheck.yml
     showed: see the per-column agreement in that file
+  - source: wiki_sample
+    path: registry/checks/wiki_sample_enemies.csv
+    showed: 10 of 10 sampled enemies match the wiki page revisions listed in the sheet
   status: single-source
-  verification: single-source
-  independence_unproven: false
-  notes: Registry status stays single-source until the wiki sample check in docs/HUMAN_VERIFICATION.md
-    is recorded in registry/checks/.
+  verification: cross-checked
+  independence_unproven: true
+  notes: 'The wiki sample is recorded (registry/checks/wiki_sample_enemies.csv, 2026-11-06). Status stays
+    single-source: confirmed needs two independent sources, and the wiki''s independence from BCU is not
+    shown (D-54).'
 - table: enemy_stats
   name: time_between_attacks_frames
   raw_file: DataLocal/t_unit.csv
@@ -781,8 +866,9 @@ columns:
   transform: x2
   dtype: integer
   unit: frames
-  meaning: 'Raw index 4 times 2: the wait in frames that both sources read as the gap between attack sequences.
-    It is not the full attack cycle.'
+  meaning: Raw index 4 times 2, in frames, as BCU counts it (BCU calls it tba). The wiki's Attack Timings
+    page (revision 289931) gives the game's attack cooldown as this value minus 1, and 0 stays 0; the wiki's
+    "Attack CD" shows that number. It is not the full attack cycle.
   higher_is_better: neutral
   sources:
   - source: bcu
@@ -818,11 +904,15 @@ columns:
   - source: battlecatsinfo_xcheck
     path: registry/checks/battlecatsinfo_crosscheck.yml
     showed: see the per-column agreement in that file
+  - source: wiki_sample
+    path: registry/checks/wiki_sample_enemies.csv
+    showed: 10 of 10 sampled enemies match the wiki page revisions listed in the sheet
   status: single-source
-  verification: single-source
-  independence_unproven: false
-  notes: Registry status stays single-source until the wiki sample check in docs/HUMAN_VERIFICATION.md
-    is recorded in registry/checks/.
+  verification: cross-checked
+  independence_unproven: true
+  notes: 'The wiki sample is recorded (registry/checks/wiki_sample_enemies.csv, 2026-11-06). Status stays
+    single-source: confirmed needs two independent sources, and the wiki''s independence from BCU is not
+    shown (D-54).'
 - table: enemy_stats
   name: money_drop_raw
   raw_file: DataLocal/t_unit.csv
@@ -843,11 +933,15 @@ columns:
   - source: battlecatsinfo_xcheck
     path: registry/checks/battlecatsinfo_crosscheck.yml
     showed: see the per-column agreement in that file
+  - source: wiki_sample
+    path: registry/checks/wiki_sample_enemies.csv
+    showed: 10 of 10 sampled enemies match the wiki page revisions listed in the sheet
   status: single-source
-  verification: single-source
-  independence_unproven: false
-  notes: Registry status stays single-source until the wiki sample check in docs/HUMAN_VERIFICATION.md
-    is recorded in registry/checks/.
+  verification: cross-checked
+  independence_unproven: true
+  notes: 'The wiki sample is recorded (registry/checks/wiki_sample_enemies.csv, 2026-11-06). Status stays
+    single-source: confirmed needs two independent sources, and the wiki''s independence from BCU is not
+    shown (D-54).'
 - table: enemy_stats
   name: area_attack
   raw_file: DataLocal/t_unit.csv
@@ -888,11 +982,15 @@ columns:
   - source: battlecatsinfo_xcheck
     path: registry/checks/battlecatsinfo_crosscheck.yml
     showed: see the per-column agreement in that file
+  - source: wiki_sample
+    path: registry/checks/wiki_sample_enemies.csv
+    showed: 10 of 10 sampled enemies match the wiki page revisions listed in the sheet
   status: single-source
-  verification: single-source
-  independence_unproven: false
-  notes: Registry status stays single-source until the wiki sample check in docs/HUMAN_VERIFICATION.md
-    is recorded in registry/checks/.
+  verification: cross-checked
+  independence_unproven: true
+  notes: 'The wiki sample is recorded (registry/checks/wiki_sample_enemies.csv, 2026-11-06). Status stays
+    single-source: confirmed needs two independent sources, and the wiki''s independence from BCU is not
+    shown (D-54).'
 - table: enemy_stats
   name: long_distance_start
   raw_file: DataLocal/t_unit.csv
@@ -2588,10 +2686,19 @@ columns:
   transform: derived
   dtype: integer
   unit: none
-  meaning: Number of forms this dataset lists for the unit, by the rule in docs/ID_SCHEME.md (raw rows,
-    unitbuy evolution fields and regional names).
+  meaning: Number of forms this dataset lists for the unit, by the rule in docs/ID_SCHEME.md (cell 2 of
+    the unit's row in nyankoPictureBookData.csv; unitbuy evolution fields for a unit without a row).
   higher_is_better: neutral
   sources:
+  - source: bcsfe
+    path: https://github.com/fieryhenry/BCSFE-Python/blob/85fb94cbf00c6a74dbef58932610fb94ec8f7495/src/bcsfe/core/game/catbase/cat.py#L324
+    showed: data = gdg.download("DataLocal", "nyankoPictureBookData.csv")
+  - source: bcsfe
+    path: https://github.com/fieryhenry/BCSFE-Python/blob/85fb94cbf00c6a74dbef58932610fb94ec8f7495/src/bcsfe/core/game/catbase/cat.py#L334
+    showed: line[2].to_int(),
+  - source: bcsfe
+    path: https://github.com/fieryhenry/BCSFE-Python/blob/85fb94cbf00c6a74dbef58932610fb94ec8f7495/src/bcsfe/core/game/catbase/cat.py#L299
+    showed: 'total_forms: int,'
   - source: bcu
     path: https://github.com/battlecatsultimate/BCU_java_util_common/blob/8920447e73bea56289a2da5a2a9294e24ff08c67/pack/PackData.java#L241
     showed: tf = Integer.parseInt(strs[25]);
@@ -2604,17 +2711,16 @@ columns:
   - source: nyanko
     path: https://github.com/Battle-Cats-Complete/Battle-Cats-Complete/blob/9597acbc7e3ef8e277b691dc376a108a886b41c8/data/src/cat/unit/unitbuy.rs#L308
     showed: 'ultra_form_id                  : 24;'
-  - source: nyanko
-    path: https://github.com/Battle-Cats-Complete/Battle-Cats-Complete/blob/9597acbc7e3ef8e277b691dc376a108a886b41c8/data/src/cat/unit/unitexplanation.rs#L32
-    showed: /// An array of parsed display names, indexed by form. `None` if the form does not exist or
-      was deduplicated.
   - source: battlecatsinfo_xcheck
     path: registry/checks/battlecatsinfo_crosscheck.yml
     showed: form counts compared with catstat.tsv rows per id
   status: single-source
   verification: single-source
   independence_unproven: false
-  notes: A derived rule, not a raw column. Disagreements with battlecatsinfo are listed in registry/checks/battlecatsinfo_crosscheck.yml.
+  notes: A derived rule, not a raw column (D-60). BCU counts a unit's animation folders, which BCData
+    does not hold (Unit.java lines 127 to 132), so it gives no count here; it is cited for the unitbuy
+    fallback. The wiki evidence of 2026-11-09 is in registry/checks/wiki_form_counts.csv (tests/test_form_counts.py).
+    Disagreements with battlecatsinfo are in registry/checks/battlecatsinfo_crosscheck.yml.
 - table: unit_forms
   name: form_label
   raw_file: null
@@ -3132,11 +3238,16 @@ columns:
   - source: battlecatsinfo_xcheck
     path: registry/checks/battlecatsinfo_stage_crosscheck.yml
     showed: spawn_count agreement
+  - source: wiki_sample
+    path: registry/checks/wiki_sample_stages.csv
+    showed: 22 sampled spawn lines (5 stages) match the wiki page revisions listed in the sheet; 3 not
+      shown, 0 differ (rule D-55)
   status: single-source
-  verification: single-source
-  independence_unproven: false
-  notes: Registry status stays single-source until the wiki sample check in docs/HUMAN_VERIFICATION.md
-    is recorded in registry/checks/.
+  verification: cross-checked
+  independence_unproven: true
+  notes: 'The wiki sample is recorded (registry/checks/wiki_sample_stages.csv, 2026-11-06). Status stays
+    single-source: confirmed needs two independent sources, and the wiki''s independence from BCU is not
+    shown (D-54).'
 - table: stage_spawns
   name: first_spawn_frames
   raw_file: DataLocal/stage<family><map>_<stage>.csv, spawn lines
@@ -3145,7 +3256,8 @@ columns:
   dtype: integer
   unit: frames
   meaning: 'Time of the first spawn: raw value times 2, in frames (30 per second). See first_spawn_after_trigger
-    for when the count starts.'
+    for when the count starts. Many stages end with a Ms. Sign line first spawning at 27,000 frames (15
+    minutes), which the wiki leaves out unless it spawns as a boss.'
   higher_is_better: neutral
   sources:
   - source: bcu
@@ -3227,8 +3339,10 @@ columns:
   dtype: integer
   unit: none
   meaning: The line spawns only once the enemy base is at or below this percent of its hit points. In
-    timed stages (time_limit_min above 0) BCU reads it as damage dealt to the base instead. Set to 0 on
-    the enemy-base line. See docs/ID_SCHEME.md for the swap rule.
+    timed stages (time_limit_min above 0) BCU reads it as damage dealt to the base instead, and so does
+    the wiki where the enemy base is a dummy with unlimited hit points (for example RR-000-00, Crimson
+    Trial, where values run into the millions). Set to 0 on the enemy-base line. See docs/ID_SCHEME.md
+    for the swap rule.
   higher_is_better: neutral
   sources:
   - source: bcu
@@ -3252,11 +3366,16 @@ columns:
   - source: battlecatsinfo_xcheck
     path: registry/checks/battlecatsinfo_stage_crosscheck.yml
     showed: base_hp_trigger agreement
+  - source: wiki_sample
+    path: registry/checks/wiki_sample_stages.csv
+    showed: 22 sampled spawn lines (5 stages) match the wiki page revisions listed in the sheet; 3 not
+      shown, 0 differ (rule D-55)
   status: single-source
-  verification: single-source
-  independence_unproven: false
-  notes: Registry status stays single-source until the wiki sample check in docs/HUMAN_VERIFICATION.md
-    is recorded in registry/checks/.
+  verification: cross-checked
+  independence_unproven: true
+  notes: 'The wiki sample is recorded (registry/checks/wiki_sample_stages.csv, 2026-11-06). Status stays
+    single-source: confirmed needs two independent sources, and the wiki''s independence from BCU is not
+    shown (D-54).'
 - table: stage_spawns
   name: layer_front
   raw_file: DataLocal/stage<family><map>_<stage>.csv, spawn lines
@@ -3325,11 +3444,16 @@ columns:
   - source: battlecatsinfo_xcheck
     path: registry/checks/battlecatsinfo_stage_crosscheck.yml
     showed: boss_code agreement
+  - source: wiki_sample
+    path: registry/checks/wiki_sample_stages.csv
+    showed: 22 sampled spawn lines (5 stages) match the wiki page revisions listed in the sheet; 3 not
+      shown, 0 differ (rule D-55)
   status: single-source
-  verification: single-source
-  independence_unproven: false
-  notes: Registry status stays single-source until the wiki sample check in docs/HUMAN_VERIFICATION.md
-    is recorded in registry/checks/.
+  verification: cross-checked
+  independence_unproven: true
+  notes: 'The wiki sample is recorded (registry/checks/wiki_sample_stages.csv, 2026-11-06). Status stays
+    single-source: confirmed needs two independent sources, and the wiki''s independence from BCU is not
+    shown (D-54).'
 - table: stage_spawns
   name: magnification_hp_pct
   raw_file: DataLocal/stage<family><map>_<stage>.csv, spawn lines
@@ -3356,11 +3480,16 @@ columns:
   - source: battlecatsinfo_xcheck
     path: registry/checks/battlecatsinfo_stage_crosscheck.yml
     showed: magnification_hp_pct agreement
+  - source: wiki_sample
+    path: registry/checks/wiki_sample_stages.csv
+    showed: 21 sampled spawn lines (5 stages) match the wiki page revisions listed in the sheet; 4 not
+      shown, 0 differ (rule D-55)
   status: single-source
-  verification: single-source
-  independence_unproven: false
-  notes: Registry status stays single-source until the wiki sample check in docs/HUMAN_VERIFICATION.md
-    is recorded in registry/checks/.
+  verification: cross-checked
+  independence_unproven: true
+  notes: 'The wiki sample is recorded (registry/checks/wiki_sample_stages.csv, 2026-11-06). Status stays
+    single-source: confirmed needs two independent sources, and the wiki''s independence from BCU is not
+    shown (D-54).'
 - table: stage_spawns
   name: magnification_atk_pct
   raw_file: DataLocal/stage<family><map>_<stage>.csv, spawn lines
@@ -3681,6 +3810,12 @@ columns:
   higher_is_better: neutral
   sources:
   - source: bcu
+    path: https://github.com/battlecatsultimate/BCU_java_util_common/blob/8920447e73bea56289a2da5a2a9294e24ff08c67/util/stage/MapColc.java#L110
+    showed: int len = Integer.parseInt(strs[1]);
+  - source: bcdata_forgejo
+    path: https://git.battlecatsmodding.org/fieryhenry/BCData/src/commit/8644713249966c10a880e056c2f3e58fe21cd4a3/game_data/en/15.6.1/DataLocal/Map_option.csv#L1
+    showed: stageID,星解放,裏星解放,星1倍率,星2倍率,星3倍率,星4倍率,ゲリラset,報酬リセットType,1度きり表示,表示順,インターバル,挑戦フラグ,マップ難易度,クリア後非表示,XP2倍広告,生産額倍率,統率力フラグ,ステージ全表示設定,マップ名
+  - source: bcu
     path: https://github.com/battlecatsultimate/BCU_java_util_common/blob/c84cc611f623643dd58351291a0b856ef28a3ac7/util/stage/MapColc.java#L110
     showed: int len = Integer.parseInt(strs[1]);
   - source: bcu
@@ -3699,7 +3834,7 @@ columns:
   verification: single-source
   independence_unproven: false
   notes: battlecatsinfo leaves its stars field empty for a map with one star level at 100% and reads an
-    empty field as [1] (js/stage.js line 139). D-45.
+    empty field as [1] (js/stage.js line 139). D-45. raw_index is the cell in the 17-cell layout (game versions up to 15.0.x); the build reads the cell by its header name (星解放, 星k倍率), which is one cell later from 15.1 on, where 裏星解放 sits at cell 2 (D-63).
 - table: stage_maps
   name: star_1_magnification_pct
   raw_file: DataLocal/Map_option.csv
@@ -3713,6 +3848,12 @@ columns:
   higher_is_better: neutral
   sources:
   - source: bcu
+    path: https://github.com/battlecatsultimate/BCU_java_util_common/blob/8920447e73bea56289a2da5a2a9294e24ff08c67/util/stage/MapColc.java#L113
+    showed: sm.stars[i] = Integer.parseInt(strs[3 + i]);
+  - source: bcdata_forgejo
+    path: https://git.battlecatsmodding.org/fieryhenry/BCData/src/commit/8644713249966c10a880e056c2f3e58fe21cd4a3/game_data/en/15.6.1/DataLocal/Map_option.csv#L1
+    showed: stageID,星解放,裏星解放,星1倍率,星2倍率,星3倍率,星4倍率,ゲリラset,報酬リセットType,1度きり表示,表示順,インターバル,挑戦フラグ,マップ難易度,クリア後非表示,XP2倍広告,生産額倍率,統率力フラグ,ステージ全表示設定,マップ名
+  - source: bcu
     path: https://github.com/battlecatsultimate/BCU_java_util_common/blob/c84cc611f623643dd58351291a0b856ef28a3ac7/util/stage/MapColc.java#L113
     showed: sm.stars[i] = Integer.parseInt(strs[2 + i]);
   - source: bcu
@@ -3742,7 +3883,7 @@ columns:
   notes: BCU at 8920447e reads this list one cell later, for a newer file layout (BCU commit b0eeed9,
     2026-01-13); the files at ce139aac have the older layout, which BCU read at c84cc611 (D-45). The two
     sources differ on enemy-base lines and castle hit points (OQ-28), so only spawn lines are described
-    here.
+    here. raw_index is the cell in the 17-cell layout (game versions up to 15.0.x); the build reads the cell by its header name (星解放, 星k倍率), which is one cell later from 15.1 on, where 裏星解放 sits at cell 2 (D-63).
 - table: stage_maps
   name: star_2_magnification_pct
   raw_file: DataLocal/Map_option.csv
@@ -3756,6 +3897,12 @@ columns:
   higher_is_better: neutral
   sources:
   - source: bcu
+    path: https://github.com/battlecatsultimate/BCU_java_util_common/blob/8920447e73bea56289a2da5a2a9294e24ff08c67/util/stage/MapColc.java#L113
+    showed: sm.stars[i] = Integer.parseInt(strs[3 + i]);
+  - source: bcdata_forgejo
+    path: https://git.battlecatsmodding.org/fieryhenry/BCData/src/commit/8644713249966c10a880e056c2f3e58fe21cd4a3/game_data/en/15.6.1/DataLocal/Map_option.csv#L1
+    showed: stageID,星解放,裏星解放,星1倍率,星2倍率,星3倍率,星4倍率,ゲリラset,報酬リセットType,1度きり表示,表示順,インターバル,挑戦フラグ,マップ難易度,クリア後非表示,XP2倍広告,生産額倍率,統率力フラグ,ステージ全表示設定,マップ名
+  - source: bcu
     path: https://github.com/battlecatsultimate/BCU_java_util_common/blob/c84cc611f623643dd58351291a0b856ef28a3ac7/util/stage/MapColc.java#L113
     showed: sm.stars[i] = Integer.parseInt(strs[2 + i]);
   - source: bcu
@@ -3785,7 +3932,7 @@ columns:
   notes: BCU at 8920447e reads this list one cell later, for a newer file layout (BCU commit b0eeed9,
     2026-01-13); the files at ce139aac have the older layout, which BCU read at c84cc611 (D-45). The two
     sources differ on enemy-base lines and castle hit points (OQ-28), so only spawn lines are described
-    here.
+    here. raw_index is the cell in the 17-cell layout (game versions up to 15.0.x); the build reads the cell by its header name (星解放, 星k倍率), which is one cell later from 15.1 on, where 裏星解放 sits at cell 2 (D-63).
 - table: stage_maps
   name: star_3_magnification_pct
   raw_file: DataLocal/Map_option.csv
@@ -3799,6 +3946,12 @@ columns:
   higher_is_better: neutral
   sources:
   - source: bcu
+    path: https://github.com/battlecatsultimate/BCU_java_util_common/blob/8920447e73bea56289a2da5a2a9294e24ff08c67/util/stage/MapColc.java#L113
+    showed: sm.stars[i] = Integer.parseInt(strs[3 + i]);
+  - source: bcdata_forgejo
+    path: https://git.battlecatsmodding.org/fieryhenry/BCData/src/commit/8644713249966c10a880e056c2f3e58fe21cd4a3/game_data/en/15.6.1/DataLocal/Map_option.csv#L1
+    showed: stageID,星解放,裏星解放,星1倍率,星2倍率,星3倍率,星4倍率,ゲリラset,報酬リセットType,1度きり表示,表示順,インターバル,挑戦フラグ,マップ難易度,クリア後非表示,XP2倍広告,生産額倍率,統率力フラグ,ステージ全表示設定,マップ名
+  - source: bcu
     path: https://github.com/battlecatsultimate/BCU_java_util_common/blob/c84cc611f623643dd58351291a0b856ef28a3ac7/util/stage/MapColc.java#L113
     showed: sm.stars[i] = Integer.parseInt(strs[2 + i]);
   - source: bcu
@@ -3828,7 +3981,7 @@ columns:
   notes: BCU at 8920447e reads this list one cell later, for a newer file layout (BCU commit b0eeed9,
     2026-01-13); the files at ce139aac have the older layout, which BCU read at c84cc611 (D-45). The two
     sources differ on enemy-base lines and castle hit points (OQ-28), so only spawn lines are described
-    here.
+    here. raw_index is the cell in the 17-cell layout (game versions up to 15.0.x); the build reads the cell by its header name (星解放, 星k倍率), which is one cell later from 15.1 on, where 裏星解放 sits at cell 2 (D-63).
 - table: stage_maps
   name: star_4_magnification_pct
   raw_file: DataLocal/Map_option.csv
@@ -3842,6 +3995,12 @@ columns:
   higher_is_better: neutral
   sources:
   - source: bcu
+    path: https://github.com/battlecatsultimate/BCU_java_util_common/blob/8920447e73bea56289a2da5a2a9294e24ff08c67/util/stage/MapColc.java#L113
+    showed: sm.stars[i] = Integer.parseInt(strs[3 + i]);
+  - source: bcdata_forgejo
+    path: https://git.battlecatsmodding.org/fieryhenry/BCData/src/commit/8644713249966c10a880e056c2f3e58fe21cd4a3/game_data/en/15.6.1/DataLocal/Map_option.csv#L1
+    showed: stageID,星解放,裏星解放,星1倍率,星2倍率,星3倍率,星4倍率,ゲリラset,報酬リセットType,1度きり表示,表示順,インターバル,挑戦フラグ,マップ難易度,クリア後非表示,XP2倍広告,生産額倍率,統率力フラグ,ステージ全表示設定,マップ名
+  - source: bcu
     path: https://github.com/battlecatsultimate/BCU_java_util_common/blob/c84cc611f623643dd58351291a0b856ef28a3ac7/util/stage/MapColc.java#L113
     showed: sm.stars[i] = Integer.parseInt(strs[2 + i]);
   - source: bcu
@@ -3871,7 +4030,7 @@ columns:
   notes: BCU at 8920447e reads this list one cell later, for a newer file layout (BCU commit b0eeed9,
     2026-01-13); the files at ce139aac have the older layout, which BCU read at c84cc611 (D-45). The two
     sources differ on enemy-base lines and castle hit points (OQ-28), so only spawn lines are described
-    here.
+    here. raw_index is the cell in the 17-cell layout (game versions up to 15.0.x); the build reads the cell by its header name (星解放, 星k倍率), which is one cell later from 15.1 on, where 裏星解放 sits at cell 2 (D-63).
 - table: stage_restrictions
   name: region
   raw_file: null
@@ -4429,8 +4588,9 @@ columns:
   dtype: integer
   unit: none
   meaning: 'Which treasure-based strength multiplier the game applies to this enemy: 0 none of the starred
-    ones, 1 the starred-alien multiplier, 2 to 4 one of three further multipliers that BCU calls gods[0]
-    to gods[2]. Names for 2 to 4 are UNKNOWN.'
+    ones, 1 the Starred Alien multiplier (Anti-Starred Alien treasures), 2 to 4 one each for the three
+    Cat God bosses, tied to the Cats of the Cosmos chapter 1, 2 and 3 Mystery Mask treasures (BCU gods[0]
+    to gods[2]; names from the wiki, docs/ID_SCHEME.md).'
   higher_is_better: neutral
   sources:
   - source: bcu
@@ -7250,7 +7410,7 @@ not_published:
   - 60
   - 61
   - 62
-  reason: Not published in v1. Indices 20, 23, 24, 25 and 26 are read only to derive units.form_count
+  reason: Not published in v1. Indices 20, 23, 24, 25 and 26 are read only to derive units.form_count for a unit without a picture book row
     (docs/ID_SCHEME.md).
 - raw_file: DataLocal/stage<family><map>_<stage>.csv, line 1
   raw_indices:

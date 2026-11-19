@@ -8,13 +8,15 @@ Sources are cited in registry/columns.yml under each key column. "BCU" is Battle
 
 | Key | Type | Rule | Status |
 |---|---|---|---|
-| `region` | string | `en`, `jp`, `kr` or `tw`, from the BCData folder name (for example `14.7.0en`). | single-source (BCData layout) |
-| `game_version` | string | The version part of the folder name, as written, for example `14.7.0`. Compare as integer tuples. | single-source |
-| `unit_id` | integer | The number in the raw file name `unitNNN.csv` minus 1. The Cat, `unit001.csv`, is `unit_id` 0. | single-source (agrees with battlecatsinfo, a consistency check, D-53): BCU reads unit folder N as unit N and file `unit` + N + 1; battlecatsinfo's id 0 is the Cat (decision D-6) |
+| `region` | string | `en`, `jp`, `kr` or `tw`, from the BCData folder name (for example `15.6.1en`). | single-source (BCData layout) |
+| `game_version` | string | The version part of the folder name, as written, for example `15.6.1`. Compare as integer tuples. | single-source |
+| `unit_id` | integer | The number in the raw file name `unitNNN.csv` minus 1. The Cat, `unit001.csv`, is `unit_id` 0. | single-source (agrees with battlecatsinfo, a consistency check, D-53): BCU reads unit folder N as unit N and file `unit` + N + 1; battlecatsinfo's id 0 is the Cat (decision D-6). The wiki's Cat Release Order ([revision 514398](https://battlecats.miraheze.org/w/index.php?title=Cat_Release_Order&oldid=514398)) uses the same numbers: Cat 0, Axe Cat 2, and all ten units in the wiki sample (OQ-6 settled) |
 | `form` | integer | Row k of `unitNNN.csv` is form k: 0 normal, 1 evolved, 2 true, 3 ultra. | single-source: BCU (form i reads row i); nyanko says the same ("each row describes one form in ascending order beginning with the normal form") but does not count (D-29) |
-| `enemy_id` | integer | Row k of `t_unit.csv` after its 2 header lines. | single-source: BCU skips 2 lines; nyanko `HEADER_LINES = 2` agrees but does not count (D-29). The enemy value check against battlecatsinfo (100% on 750 enemies) uses this numbering. |
+| `enemy_id` | integer | Row k of `t_unit.csv` after its 2 header lines. | single-source: BCU skips 2 lines; nyanko `HEADER_LINES = 2` agrees but does not count (D-29). The enemy value check against battlecatsinfo (hit points equal on <!-- claim:xcheck-en-enemy_stats-hp -->788 of 788<!-- /claim --> EN enemies) uses this numbering. **Two wiki numberings:** the Enemy Release Order ([revision 514267](https://battlecats.miraheze.org/w/index.php?title=Enemy_Release_Order&oldid=514267)) lists IDs 0 and 1 as "Empty" and Doge as 2, so its number is `enemy_id` + 2, as for all ten enemies in the wiki sample (Crazed Cat is `enemy_id` 75, wiki 77). The version update pages list new enemies by `enemy_id` itself (corrected 2026-11-11: Deathshund is 744 on Version_14.7_Update, [revision 508997](https://battlecats.miraheze.org/w/index.php?title=Version_14.7_Update&oldid=508997), and 746 on the Enemy Release Order). Stage files use the same + 2 offset (rule 1 under Stages). |
 | `stage_id` | string | `<family>-<map>-<stage>` from the raw file name `stage<family><map>_<stage>.csv`, with the map as 3 digits and the stage as written in the file name (2 digits, or 3 for stage numbers above 99, such as `L-000-100` for `stageL000_100.csv`), for example `RS-000-00` for `stageRS000_00.csv`. See "Stages" below. | single-source (agrees with battlecatsinfo, a consistency check, D-53): BCU splits the file name into map and stage (MapColc.java lines 1388 to 1392); battlecatsinfo's stages with the same map and stage numbers hold the same enemy lists, family by family |
 | `line_index` | integer | Position of a spawn line in its stage file, from 0, in file order. | single-source (agrees with battlecatsinfo, a consistency check, D-53): BCU reads the lines in this order (and stores them reversed); battlecatsinfo lists them in file order |
+
+Two enemies with stats and no EN name in these files (14.7.0 and 15.6.1), `enemy_id` 595 and 601, are named on the wiki (Tiger Doge, and Secret Crush Base, an enemy base). This dataset does not copy names from the wiki, so they stay without a `names` row in EN; the names were seen during the wiki sample and are recorded here only so a reader can find them.
 
 IDs never change across versions or regions. A region that lacks an ID simply has no row for it. Regional differences are rows with a different `region` value, never different IDs.
 
@@ -44,15 +46,20 @@ Note for people coming from other tools: some tools number units from 1 (for exa
 
 ## Which forms are listed (`units.form_count`)
 
-Most raw unit files hold 3 rows whether or not the unit has a true form (Stage 1, OQ-5). Publishing every row would show forms that do not exist. Neither source gives a single field for the form count: BCU counts the unit's animation folders, which BCData does not include, and nyanko takes every row. So this dataset lists forms by a derived rule:
+Most raw unit files hold 3 rows whether or not the unit has a true form (Stage 1, OQ-5). Publishing every row would show forms that do not exist. BCU counts the unit's animation folders (Unit.java lines 127 to 132), which BCData does not include, and nyanko takes every row. So this dataset lists forms by a derived rule (D-60, 2026-11-11):
 
-1. Form 0 is listed when the file has a row. Form 1 is listed when it has a second row.
-2. Form 2 (true) is listed when the file has a third row and either unitbuy.csv shows true form evidence (index 23 is not 0, or index 25 or 20 is not -1; both BCU and nyanko read these as true form fields) or the region's name file has a real third name (name rules in the section "Names" below).
-3. Form 3 (ultra) is listed when form 2 is listed, the file has a fourth row, and either unitbuy.csv shows ultra form evidence (index 24 is not 0 or index 26 is not -1) or the region's name file has a real fourth name.
+1. The count is cell 2 of the unit's row in `DataLocal/nyankoPictureBookData.csv` (row k is `unit_id` k). BCSFE-Python, fieryhenry's save editor, reads that cell as the unit's `total_forms` (cat.py lines 299, 324 and 334 at 85fb94cb; read only, GPL-3.0). Forms 0 to count - 1 are listed, but never more forms than the stat file has rows: in en, kr and tw 15.1.0 to 15.3.0 some picture book rows count a form whose stats are not in the files yet, and such units are listed in the state summary as `forms_beyond_stat_file` (D-66). A count below 1 or above 4 stops the build.
+2. A unit with no row in that file (the file can be shorter than the unit list, as it is in en, kr and tw 14.7.x, 15.0.x and 15.6.x, where the last few unit files have no row; D-63) falls back to unitbuy.csv: form 2 when index 23 is not 0 or index 25 or 20 is not -1, form 3 when also index 24 is not 0 or index 26 is not -1 (BCU and nyanko read these as true and ultra form fields), and only as far as the file has rows.
 
-The rule agrees with battlecatsinfo's form counts on <!-- claim:xcheck-en-units-form_count -->810 of 830<!-- /claim --> EN units (registry/checks/battlecatsinfo_crosscheck.yml lists the rest). battlecatsinfo is built from a newer game version, so most disagreements look like forms added after 14.7.0, but that is not verified. Because the rule uses each region's own names, one unit can list a different number of forms in different regions; those cases are in registry/regional_differences.yml.
+Names are no longer evidence for a form. The earlier rule (D-18) also counted a real-looking third or fourth name, and that over-counted: the wiki says Coastal Explorer Kanna (en `unit_id` 714) and Baozi Cat (jp 202) have 2 forms, the files only hold an unused name and description for a third (registry/checks/wiki_form_counts.csv). The picture book count gives 2 for both, and agrees with the earlier rule everywhere else except units that only the names supported (kr 635 and 648, tw 77 and 622) and a few unnamed units outside the Cat Guide.
 
-<!-- caveat:form-count-rule -->`form_count` is derived by the rule above, not read from one raw field. A form that exists in the game but has no evidence in unitbuy.csv and no name in the region's file would be missing, and a placeholder row with a real-looking name would be listed. The form counts need the human check in docs/HUMAN_VERIFICATION.md.
+The rule agrees with battlecatsinfo's form counts on <!-- claim:xcheck-en-units-form_count -->867 of 874<!-- /claim --> EN <!-- claim:version-en -->15.6.1<!-- /claim --> units (registry/checks/battlecatsinfo_crosscheck.yml lists the rest). battlecatsinfo counts from JP 15.7.1, and every listed unit is a regional or version difference (D-67): Voli (401) has 3 forms in 15.6.1 and 4 in JP 15.7.2, as the wiki dates its Ultra Form to 15.7; units 472, 479, 567, 746 and 754 have a third form in battlecatsinfo's JP-based count but not in the EN picture book file. Heracrist (471) is the open case: the wiki dates its True Form to version 13.6, and the JP files gain it then (picture book count 2 at JP 13.5.0, 3 at 13.6.0), but the en, kr and tw files show no third form, in 14.7.0 or in 15.6.1, so it has 2 there and 3 in JP 15.7.2 (registry/checks/wiki_form_counts.csv, OQ-5). Because the count is read per region, one unit can list a different number of forms in different regions; those cases are in registry/regional_differences.yml.
+
+<!-- caveat:form-count-rule -->`form_count` is read from the picture book file, which a save editor reads as the number of forms; the meaning rests on that one reading and on the wiki cases in registry/checks/wiki_form_counts.csv, so it is single-source. It is per region and per game version: a form the game added later, or that a region gets later, is missing until the files have it.
+
+## Placeholder units (D-61)
+
+Some unit files only repeat the Cat's values. The wiki's Stealth Cat (`unit_id` 788, [revision 505198](https://battlecats.miraheze.org/w/index.php?title=Stealth_Cat_(Special_Cat)&oldid=505198)) is exclusive to the Korean version and has the stats kr holds, while en, tw and jp hold the Cat's values under that ID. Rule: a unit is a placeholder in a region, and has no row in any unit table there, when each of its listed forms gives the same published values (stat columns and abilities) as unit 0's form in the same position, and the region's name file gives it no name (D-61, refined in D-66 to compare listed forms, which also catches jp 15.7.2 unit 740). Its `unit_id` stays reserved; nothing is renumbered. On the 14.7.0 and 15.0.0 data this left out unit_id 155 in every region, 788 in en, tw and jp, and 497 to 500 and 741 to 745 in jp; the wiki agrees that none of them is a playable unit there (D-61). On the live data (EN, KR and TW <!-- claim:version-en -->15.6.1<!-- /claim -->, JP <!-- claim:version-jp -->15.7.2<!-- /claim -->) the same IDs are left out, plus 740 in jp (D-66). A decision for Andrew; the alternative is to publish them with a flag.
 
 ## Names
 
@@ -66,6 +73,16 @@ A unit form's name is the first field of its row in `Unit_Explanation<N>_<lang>.
 
 `units.rarity_code` is the raw code from unitbuy.csv index 13 (BCU and nyanko agree on the index). No source in reach gives English names for the codes. battlecatsinfo's `data/units_scheme.json` (MIT, commit 4baf8c1b, line 2) lists six labels in code order, in Traditional Chinese: 基本, EX, 稀有, 激稀有, 超激稀有, 傳説稀有 (codes 0 to 5). That mapping is single-source and is not used in any table. The English names are UNKNOWN here (OQ-16).
 
+## Star codes (`enemies.star_code`)
+
+| Code | Meaning | Sources |
+|---|---|---|
+| 0 | none of the treasure-based multipliers below | BCU (DataEnemy.java lines 245 and 246) |
+| 1 | Starred Aliens: the Anti-Starred Alien treasures set the multiplier | BCU uses its starred-enemy treasure for code 1 (Treasure.java line 459 at 8920447e); the wiki shows a starred alien's stats "with 1,500% Anti-Starred Alien Treasures" ([General GreGory, revision 514314](https://battlecats.miraheze.org/w/index.php?title=General_GreGory&oldid=514314)) |
+| 2, 3, 4 | The Cat God, Cat God and Final Boss Giga-God: the Cats of the Cosmos chapter 1, 2 and 3 Mystery Mask treasures | BCU uses one treasure each, gods[0] to gods[2] (Treasure.java line 461); the wiki names the bosses and the treasures ([The Cat God, 515148](https://battlecats.miraheze.org/w/index.php?title=The_Cat_God&oldid=515148), [Cat God, 515162](https://battlecats.miraheze.org/w/index.php?title=Cat_God&oldid=515162), [Final Boss Giga-God, 507459](https://battlecats.miraheze.org/w/index.php?title=Final_Boss_Giga-God&oldid=507459)) |
+
+The column holds the code only; the names above are the wiki's (D-65, OQ-30).
+
 ## Ability keys
 
 `unit_form_abilities.ability` takes one of the <!-- claim:ability-count -->47<!-- /claim --> keys in the `abilities` list of registry/columns.yml. Each key is a label chosen for this dataset, with the raw index, presence rule and sources next to it. Keys are stable: a key is never reused for a different meaning.
@@ -77,6 +94,8 @@ A unit form's name is the first field of its row in `Unit_Explanation<N>_<lang>.
 `stage_id` is built from the raw stage file name and nothing else, so it needs no numbering table and does not change between versions or regions. Example: `stageRS000_00.csv` is `RS-000-00`, `stageEX012_03.csv` is `EX-012-03`. The family code is kept as written (`RS`, `RNA`, `EX`, `G` and so on). Do not join it with another tool's numeric stage IDs: battlecatsinfo, for example, numbers its categories differently, so the same number means a different stage there.
 
 Published families (<!-- claim:stagecheck-family-count -->18<!-- /claim -->): EX, G, L, RA, RB, RC, RCA, RH, RM, RN, RNA, RND, RQ, RR, RS, RSR, RT, RV. Each one was paired with one battlecatsinfo stage category by comparing enemy lists stage by stage (`family_pairing` in registry/checks/battlecatsinfo_stage_crosscheck.yml). The family code is a file-name prefix. `stage_families` gives battlecatsinfo's English and Japanese name for the paired category (for example RS is battlecatsinfo's "Special Stages"); these are battlecatsinfo's community labels, single-source (D-49), not text from the game files. Primary key: (`region`, `stage_family`).
+
+The L family includes `L-000-100` to `L-000-112`: the wiki's Underground Labyrinth page ([revision 510178](https://battlecats.miraheze.org/w/index.php?title=Underground_Labyrinth&oldid=510178)) lists 113 possible stages, of which each event uses 100, so these 13 are real alternates in the pool and stay in `stages` (audit 2, item 1, D-65).
 
 Not published:
 - The main chapters (files `stageNN.csv`, `stageW*`, `stageSpace*`, `stageZ*` and `stageNormal*`). BCU reads them with separate, hard-coded layouts per chapter that were not cross-checked.
@@ -90,7 +109,7 @@ Stage_option.csv and Map_option.csv name a map by a number: collection times 1,0
 2. For each candidate, count the family's maps whose Stage_option.csv rules and star list equal battlecatsinfo's map row for the paired category, and how many of those carry information (a rule, or a star list other than one level at 100%).
 3. The link holds when one candidate is best alone, has at least one informative agreeing map, and agrees on at least 90% of the family's maps.
 
-Links that hold (family and collection number, the same in all four regions): <!-- claim:links-jp -->EX 4, RA 24, RB 14, RC 2, RN 0, RNA 13, RR 11, RS 1, RSR 36<!-- /claim -->. The other families' links are UNKNOWN (OQ-27); none of them has a Stage_option.csv rule, so only their star levels are missing. The link is single-source: BCU's own collection table uses its asset folder codes, which it does not tie to the file families in its code.
+Links that hold (family and collection number, the same in all four regions): <!-- claim:links-jp -->EX 4, RA 24, RB 14, RC 2, RN 0, RNA 13, RND 34, RR 11, RS 1, RSR 36<!-- /claim -->. The other families' links are UNKNOWN (OQ-27); none of them has a Stage_option.csv rule, so only their star levels are missing. The link is single-source: BCU's own collection table uses its asset folder codes, which it does not tie to the file families in its code.
 
 ### Stage restrictions (D-46)
 
@@ -114,7 +133,8 @@ Spawn line rules, each followed by both BCU and battlecatsinfo (agreement in the
 3. Swap rule: outside timed stages, when the base trigger (index 5) is above 100 and the magnification (index 9) is 100, the two are swapped: the magnification is the index 5 value and the trigger is 100 (BCU Stage.java line 224).
 4. The magnification is 100 when the line has no index 9. The attack magnification is index 11 when it is present and not 0, otherwise the same as the hit point magnification.
 5. The line whose enemy is the stage's `enemy_base_enemy_id` stands in for the enemy base; its `base_hp_trigger` is 0 and `is_enemy_base` is true.
-6. In timed stages (`time_limit_min` above 0) the trigger is not swapped. BCU reads it there as damage dealt to the base, not a percent; battlecatsinfo also shows large values as hit points for some timed stages.
+6. In timed stages (`time_limit_min` above 0) the trigger is not swapped. BCU reads it there as damage dealt to the base, not a percent; battlecatsinfo also shows large values as hit points for some timed stages. Where the enemy base is a dummy with unlimited hit points, the wiki reads the trigger the same way, "when the base takes N damage" ([Crimson Trial, RR-000-00, revision 271565](https://battlecats.miraheze.org/w/index.php?title=Arena_of_Honor/Crimson_Trial&oldid=271565)); values there run into the millions.
+7. Many stage files end with a Ms. Sign line whose first spawn is at 27,000 frames (15 minutes). The wiki leaves such lines out unless they spawn as a boss; the tables keep them, as the files have them.
 
 ### Which stage features are in the tables
 
@@ -130,8 +150,8 @@ Spawn line rules, each followed by both BCU and battlecatsinfo (agreement in the
 | Enemy standing in for the base | yes | `stages.enemy_base_enemy_id`, `stage_spawns.is_enemy_base`; single-source, agrees with battlecatsinfo |
 | Time limit | yes | `stages.time_limit_min`; single-source |
 | Lane layers | yes | `stage_spawns.layer_front`, `layer_back`; single-source |
-| Star (crown) magnification per map | yes, 9 families | `stage_maps`; single-source (value and map link) |
-| Restrictions (star level, rarity, deploy limit, first lineup row, cost range, unit groups) | yes, 9 families | `stage_restrictions`, `unit_groups`, `unit_group_members`; single-source (values and stage link) |
+| Star (crown) magnification per map | yes, the linked families (RND added on the live data, D-67) | `stage_maps`; single-source (value and map link) |
+| Restrictions (star level, rarity, deploy limit, first lineup row, cost range, unit groups) | yes, the linked families | `stage_restrictions`, `unit_groups`, `unit_group_members`; single-source (values and stage link) |
 | Family labels | yes | `stage_families`; single-source (battlecatsinfo) |
 | Boss guard (barrier until the bosses fall) | no | BCU only, no second source |
 | Score values, enemy production interval, background | no | listed by index under `not_published` in the registry |
