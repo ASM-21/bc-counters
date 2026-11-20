@@ -21,9 +21,22 @@ Wiki checks recorded (2026-11-11, from the 2026-11-09 checks): seven wiki golden
 
 Andrew's answers (2026-11-11): D-59 kept, D-60 done as the typical collection (D-63; benchmark 9 of 91 recommended cats in lineup 1, chance about 2.5), D-61 margin kept at 2% and revisited with the typical results (still no clear case).
 
-Next: the human checks under "Needs a browser or a human" in docs/AUDIT.md (above all the benchmark), then the launch checklist.
+Live data (2026-11-19 and 2026-11-20, D-65 to D-70): the orchestrator replaced the bc-dataset inputs with f48d1eb (en, kr and tw 15.6.1, jp 15.7.2, from BCData's live host); site/data, the fixture (now fixtures/bc-dataset-en-15.6.1-subset) and the summon list were rebuilt with the repo's own tools; the vendored bc-calc wheel is unchanged until launch (Andrew's decision). en: 5,473 stages, 2,901 ranked (was 5,025 and 2,661); 2,155 forms, 1,230 scored (was 2,062 and 1,201). Golden cases 7 of 7 pass after re-pinning to 15.6.1. Benchmark: own everything 1 of 91 (unchanged), typical 8 of 91 against chance 2.4 (was 9 against 2.5; RND-005-02 is now multi-crown and not ranked; on the 19 stages ranked in both, unchanged). Close-call margin kept at 2 percent. Gaps: the villain trait, the delay ability and new unit-file cells are not published by bc-dataset (OQ-19), the RPR family is missing, and en may be a version behind. `make verify` (also with CI=true) and `make ship-check` pass from a fresh clone of the head.
 
-Prompt to resume: "Read CLAUDE.md, docs/SPEC.md, docs/PROGRESS.md and docs/AUDIT.md. Stage 3 and the post-audit changes are done; continue with the launch checklist."
+Commits since the last audited head (8141947), not yet audited (also listed in docs/AUDIT.md, "Post-audit changes" in the delta audit section):
+- d2e3a4b (2026-11-09) C-6, summon list schema version (D-58)
+- 75db059 (2026-11-09) C-5, runner-ups are other cats (D-57)
+- 91fe829 (2026-11-11) wiki checks: golden cases, late filler, benchmark, margin review (D-59 to D-62)
+- f777050 (2026-11-11) typical collection mode; Andrew's answers (D-60, D-63)
+- aab0679 (2026-11-11) rarity names (D-64)
+- 786d354 (2026-11-19) orchestrator: bc-dataset inputs f48d1eb
+- 376114b (2026-11-19) rebuild on the live data (D-65 to D-68)
+- 310e2e2 (2026-11-20) decisions, docs and reruns for the live data (D-65 to D-70)
+- the commit that adds this list (2026-11-20): docs/AUDIT.md and docs/PROGRESS.md
+
+Next: a delta audit of 8141947..HEAD; then the human checks under "Needs a browser or a human" in docs/AUDIT.md and docs/HUMAN_VERIFICATION.md (steps 11 to 13 are new), then the launch checklist.
+
+Prompt to resume: "Read CLAUDE.md, docs/SPEC.md, docs/PROGRESS.md, docs/DECISIONS.md (D-57 to D-70) and docs/AUDIT.md. Run a delta audit, as a fresh session that did not build the repo, of the commits after the last audited head 8141947 (listed under 'Post-audit changes' in the delta audit section of docs/AUDIT.md): above all the move to bc-dataset f48d1eb (live data), the summon list carried over by tools/summon_units.py --data (D-66), the rebuilt site/data and fixture, the BCData credit (D-67), the re-pinned golden cases (D-68) and the rerun benchmark and margin numbers (D-69). Use the dev-only zips named in docs/inputs/bc-dataset/PROVENANCE.json. Treat every claim as unverified; record findings at the top of docs/AUDIT.md, fix in place, and keep the Status line."
 
 ## Stage and milestone (Stage 2 record)
 

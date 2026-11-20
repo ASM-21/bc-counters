@@ -95,6 +95,24 @@ Resolution: runner-ups are now always a different cat, in model.py and model.js 
 - Unchanged from the Stage 3 audit: A-6 (rankings sensitive to the weights), A-7 (nothing verified in game; inputs unpublished), B-5 to B-8, B-10, B-11, and the human tasks H-1 to H-8 below. H-5 (RC-081-01) now decides whether the 50 percent block is right: read the stage's wiki page and say whether players need witch killers there.
 - Not checked here: a real GitHub Actions run (FIRST_RUN_CHECKLIST) and the wiki (blocked from this sandbox).
 
+## Post-audit changes
+
+After the delta audit. Its last audited head is 8141947 (the commit that added the report above; its fixes end at a9cc04f). Not audited: every commit below was made by the build session or the orchestrator, on Andrew's decisions or as defaults recorded in docs/DECISIONS.md. A delta audit of 8141947..HEAD is the next step (resume prompt in docs/PROGRESS.md).
+
+| Commit | Date (UTC) | Change | Decisions |
+|---|---|---|---|
+| d2e3a4b | 2026-11-09 | C-6: config/summon_units.yml at schema 0.3.0; `tools/summon_units.py` always writes the current version | D-58 |
+| 75db059 | 2026-11-09 | C-5: a slot's runner-up is always another cat (model.py and model.js, parity-tested) | D-57 |
+| 91fe829 | 2026-11-11 | Wiki checks of 2026-11-09: golden cases G0001 to G0007, the late filler rule, the 20-stage benchmark, the margin review, lineup size cross-checked\* | D-59 to D-62 |
+| f777050 | 2026-11-11 | Typical-collection benchmark mode (`--typical`, site option); Andrew's answers on D-59 to D-61 | D-60, D-63 |
+| aab0679 | 2026-11-11 | Rarity names for all six codes from wiki unit pages (cross-checked\*) | D-64 |
+| 786d354 | 2026-11-19 | By the orchestrator: docs/inputs/bc-dataset/ replaced by a snapshot of bc-dataset f48d1eb (live data: en, kr and tw 15.6.1, jp 15.7.2) | none here |
+| 376114b | 2026-11-19 | Rebuild on the live data: site/data from the four f48d1eb zips; fixture recut as fixtures/bc-dataset-en-15.6.1-subset; summon list for the new versions through `tools/summon_units.py --data`; BCData credit in the CLI, site, PROVENANCE notes, README and NOTICE; golden cases re-pinned to 15.6.1 with a test against skipped cases; claims and examples rewritten | D-65 to D-68 |
+| 310e2e2 | 2026-11-20 | Decisions and docs for the live data; benchmark, late filler and margin review rerun; gaps reported (villain trait, delay ability, new unit cells, RPR) | D-65 to D-70 |
+| the commit that adds this table | 2026-11-20 | This table and docs/PROGRESS.md | none |
+
+What a delta audit should check first: the summon list's carry-over (D-66: 17 units read on 14.7.0 and 15.0.0 files, newer ones on battlecatsinfo alone); that site/data is a fresh build of the four f48d1eb zips (`tools/build_site_data.py --check` with all four); the new crown counts on RC-087, RS-343 and RS-380 and the RND stages now blocked (D-65); the benchmark and margin numbers of D-69; and that the credit sentence is exact where D-67 says it appears. `make verify` (also with CI=true) and `make ship-check` pass from a fresh clone of the head (docs/PROGRESS.md).
+
 # Stage 3 audit
 
 Independent audit of bc-counters, run on 2026-11-03 and 2026-11-04 (UTC) by a Claude Code subagent that did not build the repo (CLAUDE.md section 0 and A12). It started from commit 1f0e948 ("Stage 2 complete") and ends at the commit that adds this file. Every "done", "verified" and "passes" claim in the repo was treated as unverified until re-checked here. docs/DECISIONS.md and docs/PROGRESS.md were read only at step 6.
@@ -375,3 +393,5 @@ After gate 2 (Andrew, 2026-11-04). Not part of the audit itself; made by the bui
 | (wiki checks) | Record the 2026-11-09 wiki checks and run the benchmark | Seven wiki golden cases (G0001 to G0007, all pass); late filler rule (D-59, proposal for Andrew, default applied); benchmark filled with 20 stages: 1 of 91 in the top 10 (D-60); close-call margin reviewed, 2 percent kept (D-61); lineup size cross-checked\* (D-62); notes on H-1, H-2, H-4, H-5 | see git log, 2026-11-11 |
 
 Acceptance criterion 6 is now met for stages dominated by unmodeled traits; unlinked families stay ranked with a warning (D-25). Criterion 3 stays partly met (B-5). `make verify` (also with CI=true) and `make ship-check` pass from a fresh clone after these changes.
+
+Changes after the delta audit (8141947 onward, including the move to the live data) are listed under "Post-audit changes" in the delta audit section at the top of this file.
