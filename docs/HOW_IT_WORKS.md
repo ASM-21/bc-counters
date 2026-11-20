@@ -42,7 +42,7 @@ A warning replaces the ranking on stages with an alien or starred enemy, a time 
 
 ## Worked example
 
-<!-- caveat:worked-example -->Real data: bc-dataset en 14.7.0, default weights, wallet 5, level 30, every deployable named form owned. Numbers come from `make claims`.
+<!-- caveat:worked-example -->Real data: bc-dataset en 15.6.1, default weights, wallet 5, level 30, every deployable named form owned. Numbers come from `make claims`.
 
 The stage is <!-- claim:example-stage -->Rich Cat (Easy) (RS-000-00)<!-- /claim -->. Its threat shares (step 2):
 <!-- claim:how-enemies -->

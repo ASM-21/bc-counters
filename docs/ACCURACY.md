@@ -30,7 +30,7 @@ The README counts these rows.
 | Cat hit points at a level (treasures 300) | derived | single-source | bc-calc `cat_hp`: its level and treasure formulas rest on BCU and the Battle Cats Wiki, but the result takes the weakest status of its steps, and its round-half-up step rests on BCU alone |
 | Enemy hit points under magnification | derived | single-source | bc-calc `enemy_hp` (null where its readings disagree) |
 | Frame rate, 30 per second | source | single-source | bc-calc `frames.py` (formula frame_rate) |
-| Summon-only units (16 of 17) | derived | single-source | BCU rule (stat index 110) on BCData unit files; battlecatsinfo `cat.tsv` agrees, a consistency check only (D-40, D-55) |
+| Summon-only units known in 14.7.0 (16 of the 17) | derived | single-source | BCU rule (stat index 110) on BCData unit files of en, kr and tw 14.7.0 and jp 15.0.0, carried over to the newer data (the live host cannot be read from here); battlecatsinfo `cat.tsv` agrees, a consistency check only (D-40, D-55, D-66) |
 | Stage family code | source | single-source | bc-dataset `stages` |
 | Stage time limit | source | single-source | bc-dataset `stages` |
 | Damage per attack against a trait | derived | single-source | bc-calc `burst` (multiplier order from BCU only, bc-calc D23) |
@@ -39,12 +39,13 @@ The README counts these rows.
 | Unit target traits | source | single-source | bc-dataset `unit_form_stats.targets_*` |
 | Enemy abilities and immunities | source | single-source | bc-dataset `enemy_abilities` |
 | Unit abilities and their chance | source | single-source | bc-dataset `unit_form_abilities` |
-| Map link: which stages have restrictions and crowns | derived | single-source | bc-dataset D-44 (battlecatsinfo alone; 9 of 18 families) |
+| Map link: which stages have restrictions and crowns | derived | single-source | bc-dataset D-44 and D-67 (battlecatsinfo alone; <!-- claim:site-linked-family-count -->10<!-- /claim --> of <!-- claim:site-family-count -->18<!-- /claim --> families since RND was added) |
 | Crown count of a map | source | single-source | bc-dataset `stage_maps.star_count` (value and map link each rest on one source) |
 | Lineup size: 2 rows of 5 | source | cross-checked\* | BCU `battle/LineUp.java` line 27 (`Form[2][5]`) and Battle Cats Wiki revisions (Underground_Labyrinth 510178: 10 units; Cat_Combo 516958: top row of 5); golden cases G0006, G0007; the wiki is not shown to be independent of BCU (D-62) |
 | One form of a unit per lineup | source | single-source | BCU `battle/LineUp.java` lines 165 to 175 |
 | Freeze, slow and knockback reach only enemies with a target trait of the cat | source | single-source | BCU `battle/entity/Entity.java` processProcs and traitCompatible, lines 1889 to 1891 and 2341 to 2353 (Stage 3 audit) |
 | Summon-only unit 825 | derived | single-source | BCU rule only; battlecatsinfo is silent |
+| Summon-only units added since 14.7.0 (838, 839, 855, 860, 875; jp also 876) | derived | single-source | battlecatsinfo `cat.tsv` marks them, and every form has a stored cost of 0 in bc-dataset (a consistency check); their summoners are UNKNOWN (D-66) |
 | Stage family labels | source | single-source | bc-dataset `stage_families` (battlecatsinfo's community labels) |
 | Stage and unit names | source | single-source | bc-dataset `names` |
 | Ranking score and selection | modeled | modeled | docs/HOW_IT_WORKS.md |
@@ -77,4 +78,5 @@ None ships. Two open guesses are handled by leaving things out, not by using the
 The full list is in docs/LIMITATIONS.md. The largest:
 - In the own-everything example in the README, <!-- claim:example-not-scored -->865<!-- /claim --> forms are not scored because bc-calc refuses an ability they have; strong cats with waves, surges or killer abilities are therefore never suggested, only listed.
 - Stages with aliens, starred enemies, time limits, several crowns or cost rules, or with half or more of the threat in witch, eva, colossus, behemoth or sage enemies, get a warning instead of a ranking.
-- The data is bc-dataset's frozen copy of the game: en, kr and tw 14.7.0 and jp 15.0.0, about a year behind.
+- The data is bc-dataset's copy of the newest game files in BCData (en, kr and tw 15.6.1, jp 15.7.2; docs/DECISIONS.md D-65). The wiki dates version 15.7 in the English game to 2026-10-27, so en, kr and tw can be a version behind the live game.
+- Enemy fields that bc-dataset does not read are invisible here: a villain trait and a delay ability that newer files hold, and new cells in unit files whose meaning is unknown. Enemies or cats with them are scored as if they lacked them (docs/DECISIONS.md D-70, OQ-19).

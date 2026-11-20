@@ -81,11 +81,11 @@ Statuses of the facts and rules it uses (details and sources in [docs/ACCURACY.m
 | verified-in-game | <!-- claim:accuracy-verified -->0<!-- /claim --> | Matches what a person saw in the game. |
 | cross-checked | <!-- claim:accuracy-cross-checked -->0<!-- /claim --> | Two independent sources agree. |
 | cross-checked\* | <!-- claim:accuracy-cross-checked-star -->2<!-- /claim --> | Two sources agree, but they have not been shown to be independent. |
-| single-source | <!-- claim:accuracy-single-source -->26<!-- /claim --> | One source so far. |
+| single-source | <!-- claim:accuracy-single-source -->27<!-- /claim --> | One source so far. |
 | unverified | <!-- claim:accuracy-unverified -->0<!-- /claim --> | No source; would ship disabled. |
 | modeled | <!-- claim:accuracy-modeled -->10<!-- /claim --> | A choice of the model (weights, wallet, treasures), not a game fact. |
 
-The data is bc-dataset's: about a year behind the live game.
+The data is bc-dataset's copy of the newest game files in fieryhenry's BCData; the live game can already be a version ahead (docs/ACCURACY.md).
 <!-- claim:region-table -->
 | Region | Game version | Stages | Ranked | Forms | Scored |
 |---|---|---|---|---|---|
@@ -126,7 +126,7 @@ Every field of every file, with units: [docs/DATA_DICTIONARY.md](docs/DATA_DICTI
 
 **Why is there no ranking for this stage?** It has an alien or starred enemy, a time limit, more than one crown, or a cost limit, or <!-- claim:unmodeled-block-pct -->50<!-- /claim --> percent or more of its threat is witch, eva, colossus, behemoth or sage enemies, whose counters are not scored (<!-- claim:blocked-unmodeled-en -->207<!-- /claim --> en stages). The model cannot represent those honestly, so it shows the warning instead.
 
-**What is a close call?** Two lineups, or two different cats for one slot, whose scores are within a small margin (the `close_call_pct` weight, 2 percent for now; it will be reviewed once the wiki benchmark exists). The order between them says little; pick by what you know about the stage.
+**What is a close call?** Two lineups, or two different cats for one slot, whose scores are within a small margin (the `close_call_pct` weight, 2 percent for now; the wiki benchmark gave no clear case for another margin, docs/DECISIONS.md D-69). The order between them says little; pick by what you know about the stage.
 
 **What does "restrictions and crowns not checked" mean?** bc-dataset links <!-- claim:site-linked-family-count -->10<!-- /claim --> of its <!-- claim:site-family-count -->18<!-- /claim --> stage groups to the game's map numbers; for the others the stage's lineup rules and crowns are unknown, so check the stage yourself.
 

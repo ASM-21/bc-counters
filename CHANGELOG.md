@@ -9,6 +9,25 @@ Breaking changes to outputs or schemas happen only in major versions.
 
 ### Changed
 
+- Inputs moved to the live game data (D-65): bc-dataset f48d1eb, en, kr and tw
+  15.6.1 and jp 15.7.2 from BCData's live host (were 14.7.0 and jp 15.0.0).
+  site/data rebuilt from its four zips; the real fixture recut as
+  fixtures/bc-dataset-en-15.6.1-subset. en: 5,473 stages (2,901 ranked) and
+  2,155 forms (1,230 scored), from 5,025 (2,661) and 2,062 (1,201). Upstream
+  changes carried through: form counts from the picture book file, placeholder
+  units left out, crown counts read by header, RND linked (its multi-crown maps
+  are no longer ranked). The vendored bc-calc wheel is unchanged until launch.
+- config/summon_units.yml written for the new versions (D-66):
+  `tools/summon_units.py --data` carries the older BCU reading over and adds
+  newer summon-only units from battlecatsinfo where every form costs 0
+  (838, 839, 855, 860, 875; jp also 876); schema field `battlecatsinfo_only`.
+- The BCData credit is on every CLI text result, the site footer, the
+  PROVENANCE.json notes, the README and NOTICE (D-67).
+- Wiki golden cases re-pinned to en 15.6.1, all pass; a skipped real case now
+  fails the tests (D-68).
+- Benchmark rerun (D-69): typical collection 8 of 91 (was 9; one stage is now
+  multi-crown), own everything 1 of 91; close-call margin stays 2 percent.
+
 - Late filler (D-59): non-boss spawn lines that first appear at 15 minutes or
   later are left out of the enemy list and threat, and named on each result, as
   the wiki's stage pages do. README example and counts change; schemas 0.4.0.
