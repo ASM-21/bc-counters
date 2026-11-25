@@ -35,6 +35,21 @@ def test_real_golden_cases_are_checked_not_skipped():
     assert [o.case_id for o in outcomes if o.verdict == "skipped"] == []
 
 
+def test_golden_notes_claim_a_recent_revision_only_when_it_is_dated_so():
+    """Delta audit 2: D-68's note said every revision is closer to 15.6.1 than to 14.7.0,
+    but G0004's revision is dated 27 Sep 2025 (before en 14.7.0) and G0005's is older.
+    Revision ids only grow; revision 506799 is dated 5 Oct 2026 in bc-suite
+    captures/2026-11-09-wiki-checks.md, after en 15.6 (2026-09-14). A note may say a
+    revision is closer to 15.6.1 only for ids at or above it."""
+    import re
+    anchor = 506799
+    for path in sorted(golden.GOLDEN_DIR.glob("G*.yml")):
+        doc = load_yaml(path.read_text(encoding="utf-8"))
+        ids = [int(x) for x in re.findall(r"oldid=(\d+)", doc["evidence"])]
+        if "which is closer to 15.6.1 than to 14.7.0" in doc.get("notes", ""):
+            assert ids and min(ids) >= anchor, path.name
+
+
 def test_runner_verdicts_on_synthetic_cases():
     outcomes = {o.case_id: o.verdict for o in golden.run(ROOT / "tests/fixtures/golden",
                                                           [DATA])}
