@@ -173,9 +173,11 @@ def build_parser() -> argparse.ArgumentParser:
                "8=40 --wallet 3 --json\n\n" + EXIT_CODES,
         formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("stage_id", help="stage ID, for example RS-000-00")
-    p.add_argument("--owned", help="owned.json exported by bc-checklist")
-    p.add_argument("--all", action="store_true", help="assume you own every form")
-    p.add_argument("--typical", action="store_true",
+    # One source of cats per run: a second one would be silently ignored (delta audit 2).
+    who = p.add_mutually_exclusive_group()
+    who.add_argument("--owned", help="owned.json exported by bc-checklist")
+    who.add_argument("--all", action="store_true", help="assume you own every form")
+    who.add_argument("--typical", action="store_true",
                    help="assume a typical collection: every Normal, Special, Rare and Super "
                         "Rare form, no Uber or Legend Rare (an assumption, "
                         "docs/DECISIONS.md D-63)")

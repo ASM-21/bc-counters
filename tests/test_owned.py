@@ -74,6 +74,21 @@ def test_cli_unreadable_paths_exit_3_without_traceback(tmp_path, capsys):
         assert err.startswith("error: ") and "What to do" in err and "Traceback" not in err
 
 
+@pytest.mark.parametrize("extra", [["--all"], ["--typical"], ["--owned", "x.json"]])
+def test_cli_refuses_two_sources_of_cats(extra, capsys):
+    """Delta audit 2: --typical (or --all) with --owned ranked the assumed collection and
+    silently ignored the player's file. Two sources of cats are a wrong command line."""
+    from bc_counters.cli import main
+
+    data = str(ROOT / "site" / "data")
+    owned_file = str(CASES / "valid" / "SYNTHETIC_owned_two_forms.json")
+    first = ["--typical"] if extra != ["--typical"] else ["--owned", owned_file]
+    with pytest.raises(SystemExit) as stop:
+        main(["stage", "RS-000-00", "--data", data, *first, *extra])
+    assert stop.value.code == 2
+    assert "not allowed with argument" in capsys.readouterr().err
+
+
 @pytest.mark.parametrize("seed", range(20))
 def test_random_owned_sets_are_valid_and_repeatable(seed):
     pool = [(u, f) for u in range(30) for f in range(3)]

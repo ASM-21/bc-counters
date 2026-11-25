@@ -106,6 +106,9 @@ Breaking changes to outputs or schemas happen only in major versions.
   the summon list is Battle Cats Ultimate's rule read on older game files and
   carried over, plus newer units battlecatsinfo marks (D-66), instead of
   "Battle Cats Ultimate's rule on the game files".
+- Delta audit 2: `bc-counters stage` refuses two sources of cats in one run
+  (`--owned`, `--all`, `--typical`; exit 2); before, `--typical` or `--all`
+  silently replaced the owned.json given with `--owned`.
 - Delta audit: a close call whose runner-up is another form of the same cat
   now says so ("another form of this cat") in the CLI and the site, instead of
   reading as a different cat. Player docs cite docs/DECISIONS.md entries
