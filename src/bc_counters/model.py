@@ -398,7 +398,8 @@ def _reasons(c, stage, enemies, shares, groups):
     return out
 
 
-def _weak_points(picks, stage, enemies, shares, groups, weights, size):
+def _weak_points(picks, stage, enemies, shares, groups, weights, size, cands=(),
+                 banned=frozenset()):
     out = []
     for g in groups:
         if not g["modeled"]:
@@ -420,7 +421,18 @@ def _weak_points(picks, stage, enemies, shares, groups, weights, size):
             out.append(f"{count} enemy type(s) ({pct(share)}% of the threat) reach at least "
                        f"range {longest}, the longest in this lineup.")
     if len(picks) < size:
-        out.append(f"Only {len(picks)} of {size} slots could be filled from your cats.")
+        # greedy skips only picked units, the banned unit of an alternative and units whose
+        # main role already holds max_same_role slots, so any other eligible unit left
+        # out was stopped by the diversity rule, not missing (delta audit 2).
+        picked = {c["unit"]["unit_id"] for c in picks}
+        left = {c["unit"]["unit_id"] for c in cands} - picked - set(banned)
+        if left:
+            out.append(f"Only {len(picks)} of {size} slots are filled: every other cat you "
+                       "could bring has a main role that already holds "
+                       f"{fmt_int(weights['max_same_role'])} slots here (the diversity rule, "
+                       "max_same_role in docs/WEIGHTS.md).")
+        else:
+            out.append(f"Only {len(picks)} of {size} slots could be filled from your cats.")
     return out
 
 
@@ -468,6 +480,7 @@ def rank(stage: dict[str, Any], enemies: dict[int, dict[str, Any]],
         first = greedy(cands, groups, weights, size, set(), first_meta)
         found = [first] if first else []
         metas = [first_meta] if first else []
+        bans: list[set[int]] = [set()] if first else []
         for p in first:
             if len(found) >= 3:
                 break
@@ -478,6 +491,7 @@ def rank(stage: dict[str, Any], enemies: dict[int, dict[str, Any]],
                            for f in found):
                 found.append(alt)
                 metas.append(alt_meta)
+                bans.append({p["unit"]["unit_id"]})
         values = [lineup_value(f, groups, weights) for f in found]
         order = sorted(range(len(found)), key=lambda i: (-values[i], i))[:3]
         for rank_no, i in enumerate(order, start=1):
@@ -504,7 +518,7 @@ def rank(stage: dict[str, Any], enemies: dict[int, dict[str, Any]],
                                              for c in picks if g["trait"] in c["covers"]],
                               "modeled": g["modeled"]} for g in groups],
                 "weak_points": _weak_points(picks, stage, enemies, shares, groups, weights,
-                                            size),
+                                            size, cands, bans[i]),
                 "sensitivity": [],
             })
         if lineups:

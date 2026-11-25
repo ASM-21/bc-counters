@@ -34,7 +34,7 @@ Close calls (docs/DECISIONS.md D-53): a lineup is a close call when the next-ran
 
 ## 5. Reasons, weak points and the not-modeled list
 
-Each slot's reasons are fixed templates filled with the numbers above. Weak points: trait groups with at least `weak_share_pct` of the threat that no chosen form covers, trait groups whose counters are not modeled, enemies that reach at least the lineup's longest range, and empty slots. The not-modeled list is the same short list on every result, plus what this stage adds (enemy abilities the model ignores, deploy limits, an unlinked stage family).
+Each slot's reasons are fixed templates filled with the numbers above. Weak points: trait groups with at least `weak_share_pct` of the threat that no chosen form covers, trait groups whose counters are not modeled, enemies that reach at least the lineup's longest range, and empty slots, saying whether your cats ran out or every cat left has a main role already at `max_same_role` (the diversity rule). The not-modeled list is the same short list on every result, plus what this stage adds (enemy abilities the model ignores, deploy limits, an unlinked stage family).
 
 ## 6. Warnings
 

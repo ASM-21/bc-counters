@@ -223,6 +223,19 @@ def test_owned_set_smaller_than_lineup(real):
     assert any("slots could be filled" in w for w in r["lineups"][0]["weak_points"])
 
 
+def test_short_lineup_names_the_diversity_rule_when_cats_are_left(real):
+    """Delta audit 2: when eligible cats are left but every one has a main role that is
+    already at max_same_role, the weak point says so instead of blaming the owned list."""
+    r = rank(real, None, "EX-029-01", w=dict(W, max_same_role=1))
+    lineup = r["lineups"][0]
+    assert len(lineup["slots"]) < 10
+    assert r["owned"]["forms_given"] > len(lineup["slots"])
+    short = [w for w in lineup["weak_points"] if w.startswith("Only ")]
+    assert len(short) == 1
+    assert "diversity rule" in short[0] and "holds 1 slots here" in short[0]
+    assert "could be filled from your cats" not in short[0]
+
+
 def test_empty_owned_set_is_ranked_with_no_lineup(real):
     r = rank(real, [], "EX-029-01")
     assert r["ranked"] and r["lineups"] == []

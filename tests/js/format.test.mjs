@@ -61,3 +61,31 @@ test("rank never names another form of the picked cat as runner-up", () => {
   assert.equal(two.runner_up, null);
   assert.equal(two.close_call, false);
 });
+
+// Delta audit 2: a short lineup says whether cats ran out or the diversity rule stopped
+// them. Four SYNTHETIC units with the same stats share one main role.
+test("a short lineup names the diversity rule when cats are left", () => {
+  const C = JSON.parse(readFileSync(new URL("../../site/data/messages.json", import.meta.url)));
+  const unit = (unit_id) => ({
+    unit_id, form: 0, unit_name: `SYNTHETIC ${unit_id}`, deployable: true, scored: true,
+    rarity_code: 0, max_level: 50, max_plus_level: 0, cost_eoc1_raw: 100, recharge_frames: 60,
+    range: 140, crowd_control: [], target_traits: [], offensive_traits: [], defensive_traits: [],
+    not_scored_abilities: [], attack_cycle_lower_bound_frames: 30,
+    tiers: { lv30: { base_level: 30, plus_level: 0, hp: 1000, damage_base: 100, damage_by_trait: {} } },
+  });
+  const stage = { stage_id: "SYN-000-00", stage_name: "SYNTHETIC", rankable: true, warnings: [],
+    link: "single-source", restrictions: null,
+    spawns: [{ enemy_id: 0, spawn_count_limited: 1, unlimited: false, boss: false, magnification_hp_pct_max: 100 }] };
+  const enemies = { enemies: [{ enemy_id: 0, enemy_name: "SYNTHETIC", traits: [], abilities: [], hp_base: 100, range: 100 }] };
+  const weights = Object.fromEntries(JSON.parse(readFileSync(new URL("../../site/data/weights.json", import.meta.url)))
+    .weights.map((w) => [w.id, w.value]));
+  const run = (units, w) => rank(prepare(stage, enemies, { units }, C), units.map((u) => ({ unit_id: u.unit_id, form: u.form })),
+    { wallet_level: 5, default_level_tier: "lv30" }, w, {});
+  const four = [unit(0), unit(1), unit(2), unit(3)];
+  const capped = run(four, { ...weights, max_same_role: 2 }).lineups[0];
+  assert.equal(capped.slots.length, 2);
+  const shortCapped = capped.weak_points.filter((w) => w.startsWith("Only "));
+  assert.deepEqual(shortCapped, ["Only 2 of 10 slots are filled: every other cat you could bring has a main role that already holds 2 slots here (the diversity rule, max_same_role in docs/WEIGHTS.md)."]);
+  const few = run(four, { ...weights, max_same_role: 10 }).lineups[0];
+  assert.deepEqual(few.weak_points.filter((w) => w.startsWith("Only ")), ["Only 4 of 10 slots could be filled from your cats."]);
+});

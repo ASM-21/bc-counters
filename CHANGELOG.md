@@ -98,6 +98,10 @@ Breaking changes to outputs or schemas happen only in major versions.
 
 ### Fixed
 
+- Delta audit 2: a lineup with empty slots no longer says the slots "could be
+  filled from your cats" when other eligible cats were left out by the
+  diversity rule (`max_same_role`); it now names that rule. Text only; the
+  ranking is unchanged.
 - Delta audit: a close call whose runner-up is another form of the same cat
   now says so ("another form of this cat") in the CLI and the site, instead of
   reading as a different cat. Player docs cite docs/DECISIONS.md entries

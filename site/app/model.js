@@ -330,7 +330,7 @@ function reasons(c, groups, fps) {
   return out;
 }
 
-function weakPoints(picks, stage, enemies, shares, groups, weights, size) {
+function weakPoints(picks, stage, enemies, shares, groups, weights, size, cands = [], banned = new Set()) {
   const out = [];
   for (const g of groups) {
     if (!g.modeled) {
@@ -353,7 +353,17 @@ function weakPoints(picks, stage, enemies, shares, groups, weights, size) {
       out.push(`${count} enemy type(s) (${pct(share)}% of the threat) reach at least range ${longest}, the longest in this lineup.`);
     }
   }
-  if (picks.length < size) out.push(`Only ${picks.length} of ${size} slots could be filled from your cats.`);
+  if (picks.length < size) {
+    // greedy skips only picked units, the banned unit of an alternative and units whose
+    // main role already holds max_same_role slots (same rule as model.py, delta audit 2).
+    const picked = new Set(picks.map((c) => c.unit.unit_id));
+    const left = cands.some((c) => !picked.has(c.unit.unit_id) && !banned.has(c.unit.unit_id));
+    if (left) {
+      out.push(`Only ${picks.length} of ${size} slots are filled: every other cat you could bring has a main role that already holds ${fmtInt(weights.max_same_role)} slots here (the diversity rule, max_same_role in docs/WEIGHTS.md).`);
+    } else {
+      out.push(`Only ${picks.length} of ${size} slots could be filled from your cats.`);
+    }
+  }
   return out;
 }
 
@@ -427,6 +437,7 @@ export function rank(data, owned, settings, weights, header) {
     const first = greedy(cands, groups, weights, size, new Set(), firstMeta);
     const found = first.length ? [first] : [];
     const metas = first.length ? [firstMeta] : [];
+    const bans = first.length ? [new Set()] : [];
     const keyOf = (picks) => picks.map((c) => `${c.unit.unit_id}/${c.unit.form}`).sort().join(",");
     for (const p of first) {
       if (found.length >= 3) break;
@@ -435,6 +446,7 @@ export function rank(data, owned, settings, weights, header) {
       if (alt.length && found.every((f) => keyOf(f) !== keyOf(alt))) {
         found.push(alt);
         metas.push(altMeta);
+        bans.push(new Set([p.unit.unit_id]));
       }
     }
     const values = found.map((f) => lineupValue(f, groups, weights));
@@ -466,7 +478,7 @@ export function rank(data, owned, settings, weights, header) {
             .map((c) => ({ unit_id: c.unit.unit_id, form: c.unit.form })),
           modeled: g.modeled,
         })),
-        weak_points: weakPoints(picks, stage, enemies, shares, groups, weights, size),
+        weak_points: weakPoints(picks, stage, enemies, shares, groups, weights, size, cands, bans[i]),
         sensitivity: [],
       });
     });
