@@ -103,3 +103,15 @@ def test_accuracy_rows_carry_one_status_and_no_ported_second_source():
         assert not weaker, row
         if status.startswith("cross-checked"):
             assert not re.search(r"\bfollows?\b|\bports?\b|line by line", source), row
+
+
+def test_accuracy_legend_agrees_with_the_cross_checked_star_rows():
+    """Delta audit 2: the status legend must not say no row is cross-checked* while the
+    table has such rows (D-62 and D-64 added two after D-55 removed the others)."""
+    text = (ROOT / "docs" / "ACCURACY.md").read_text(encoding="utf-8")
+    legend, rest = text.split("<!-- status-table -->", 1)
+    table = rest.split("<!-- /status-table -->")[0]
+    starred = [r for r in table.splitlines() if "| cross-checked\\* |" in r]
+    says_none = "No row below is cross-checked" in legend
+    assert not (starred and says_none)
+    assert starred or says_none

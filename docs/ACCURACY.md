@@ -6,7 +6,7 @@ How far each part of bc-counters can be trusted (CLAUDE.md A3). Nothing here has
 
 - **verified-in-game**: matches what a person saw in the game, stored as a golden case in tests/golden/.
 - **cross-checked**: two independent sources agree.
-- **cross-checked\***: two sources agree, but they have not been shown to be independent of each other (suite rule of 2026-10-31). Battle Cats Ultimate (BCU) and battlecatsinfo no longer count as two sources: battlecatsinfo's main developer said its formulas were referenced from BCU early on (https://github.com/battlecatsinfo/battlecatsinfo.github.io/issues/50; docs/DECISIONS.md D-55), so agreement between them is one source. No row below is cross-checked\* today.
+- **cross-checked\***: two sources agree, but they have not been shown to be independent of each other (suite rule of 2026-10-31). Battle Cats Ultimate (BCU) and battlecatsinfo no longer count as two sources: battlecatsinfo's main developer said its formulas were referenced from BCU early on (https://github.com/battlecatsinfo/battlecatsinfo.github.io/issues/50; docs/DECISIONS.md D-55), so agreement between them is one source. The rows below that are cross-checked\* rest on wiki revisions plus BCU or battlecatsinfo (the lineup size, D-62, and the rarity names, D-64), not on BCU plus battlecatsinfo.
 - **single-source**: one source so far.
 - **unverified**: no source. Such an item would ship disabled.
 - **modeled**: a choice of this tool's model (a weight, a setting, an assumption), not a game fact. It can be changed or switched off.
