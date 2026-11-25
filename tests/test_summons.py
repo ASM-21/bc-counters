@@ -81,6 +81,24 @@ def test_newer_units_need_both_readings():
     assert disagree == [11, 12]  # 11: marked but costs 50; 12: cost 0 but not marked
 
 
+def test_every_result_names_both_readings_behind_the_summon_list():
+    """Delta audit 2: the not-modeled line said the list is Battle Cats Ultimate's rule on
+    the game files; for the live data that rule was read on older files and carried over,
+    and the newer units rest on battlecatsinfo (D-66). The line must say both, and the
+    site must carry the same line."""
+    import json
+
+    from bc_counters.model import GLOBAL_NOT_MODELED
+    line = [x for x in GLOBAL_NOT_MODELED if x.startswith("Summoning:")]
+    assert len(line) == 1
+    doc = summons.load()
+    if any(e.get("battlecatsinfo_only") for e in doc["regions"].values()):
+        assert "battlecatsinfo" in line[0] and "D-66" in line[0]
+        assert "carried over" in line[0]
+    site = json.loads((ROOT / "site" / "data" / "messages.json").read_text(encoding="utf-8"))
+    assert line[0] in site["global_not_modeled"]
+
+
 def test_newer_summons_are_listed_without_summoners():
     doc = summons.load()
     for region, entry in doc["regions"].items():

@@ -102,6 +102,10 @@ Breaking changes to outputs or schemas happen only in major versions.
   filled from your cats" when other eligible cats were left out by the
   diversity rule (`max_same_role`); it now names that rule. Text only; the
   ranking is unchanged.
+- Delta audit 2: the summoning line in every result's not-modeled list says
+  the summon list is Battle Cats Ultimate's rule read on older game files and
+  carried over, plus newer units battlecatsinfo marks (D-66), instead of
+  "Battle Cats Ultimate's rule on the game files".
 - Delta audit: a close call whose runner-up is another form of the same cat
   now says so ("another form of this cat") in the CLI and the site, instead of
   reading as a different cat. Player docs cite docs/DECISIONS.md entries
