@@ -9,6 +9,24 @@ Breaking changes to outputs or schemas happen only in major versions.
 
 ### Changed
 
+- Fill with the next best (D-71): when every cat left is over the role limit
+  (`max_same_role`), the remaining slots take the best cats left and say "Over the
+  role limit"; JSON slots gain `over_role_limit`. In en, short first lineups fall
+  from 405 to 29 stages with every form owned and from 596 to 29 with the typical
+  collection.
+- Stages whose rules allow only cats with no name in the region get a warning
+  instead of a ranking (`no_named_unit_allowed`, D-72): 22 more en stages are not
+  ranked (2,879 of 5,473).
+- Every result names the owned set it assumed (`owned.mode` and a "Cats:" line,
+  D-73), and JSON results carry BCData's credit sentence (`data_credit`, D-74).
+- An alien or starred enemy that comes only as late filler still blocks the
+  stage (D-59 addendum); no stage changes today.
+- Benchmark (D-75): a held-out set (benchmarks/held_out_stages.yml, empty until
+  its wiki pages are read) is scored apart from the first 20 stages; each set is
+  reported in three modes, including the typical collection plus Uber Rare cats,
+  with a chance level each. First set: typical 9 of 91 (was 8).
+- Schemas 0.5.0; site data rebuilt (D-76). The site no longer requests a missing
+  favicon (D-77).
 - Inputs moved to the live game data (D-65): bc-dataset f48d1eb, en, kr and tw
   15.6.1 and jp 15.7.2 from BCData's live host (were 14.7.0 and jp 15.0.0).
   site/data rebuilt from its four zips; the real fixture recut as

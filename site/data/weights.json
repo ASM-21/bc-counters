@@ -52,8 +52,8 @@
       "value": 0.5
     },
     {
-      "description": "Most slots one lineup may give to cats with the same main role (the diversity rule).",
-      "effect": "Lowering it forces more varied lineups.",
+      "description": "Most slots one lineup gives to cats with the same main role (the diversity rule) before the remaining slots take the best cats left regardless of role, each marked as over the role limit (docs/DECISIONS.md D-71).",
+      "effect": "Lowering it puts more varied cats first; slots past the limit are still filled.",
       "id": "max_same_role",
       "max": 10,
       "min": 1,

@@ -68,13 +68,13 @@ Coverage of the stage's enemy traits: <!-- claim:example-coverage -->floating 67
 
 - Not a battle simulator. It never plays the battle; it scores cats against what the stage spawns. For full battles see Battle Cats Ultimate; docs/CROSSCHECK_BCU.md says how a person could compare the two.
 - Not the wiki. For what a stage, unit or ability is, read [The Battle Cats Wiki](https://battlecats.miraheze.org/) on Miraheze.
-- Not complete. Waves, surges, barriers, killers and slayers, combos, talents, orbs, crowns above the first and timed stages are not modeled; stages with alien, starred, timed, multi-crown or cost-limited content, or whose threat is mostly witch, eva, colossus, behemoth or sage enemies, get a warning instead of a ranking (docs/LIMITATIONS.md). Threat shares do not use when an enemy first appears.
+- Not complete. Waves, surges, barriers, killers and slayers, combos, talents, orbs, crowns above the first and timed stages are not modeled; stages with alien, starred, timed, multi-crown or cost-limited content, rules that allow only cats with no name in the region's data, or a threat that is mostly witch, eva, colossus, behemoth or sage enemies, get a warning instead of a ranking (docs/LIMITATIONS.md). Threat shares do not use when an enemy first appears.
 - Not a data source. Stage and unit data come from the sibling tool bc-dataset, and every damage and hit point number from bc-calc. Other suite tools: bc-events, bc-changes and bc-checklist (which exports your owned list).
 - Not a save editor. It never touches an account.
 
 ## How accurate it is
 
-<!-- caveat:readme-heuristic -->The ranking is a heuristic: there is no ground truth for "the best lineup" without simulating the battle. No suggestion has been checked against the game, and on a first benchmark of <!-- claim:benchmark-stage-count -->20<!-- /claim --> stages with wiki-recommended cats, the first lineup holds <!-- claim:benchmark-typical-matched -->9<!-- /claim --> of the <!-- claim:benchmark-recommended -->91<!-- /claim --> recommended cats with a typical collection and <!-- claim:benchmark-matched -->1<!-- /claim --> when every cat is owned (docs/BENCHMARKS.md), so the tool is in beta.
+<!-- caveat:readme-heuristic -->The ranking is a heuristic: there is no ground truth for "the best lineup" without simulating the battle. No suggestion has been checked against the game, and on a first benchmark of <!-- claim:benchmark-stage-count -->20<!-- /claim --> stages with wiki-recommended cats, the first lineup holds <!-- claim:benchmark-typical-matched -->9<!-- /claim --> of the <!-- claim:benchmark-recommended -->91<!-- /claim --> recommended cats with a typical collection (about <!-- claim:typical-chance-baseline -->2.4<!-- /claim --> by chance), <!-- claim:benchmark-uber-matched -->1<!-- /claim --> when Uber Rare cats are added to that collection (about <!-- claim:benchmark-uber-chance -->1.7<!-- /claim --> by chance) and <!-- claim:benchmark-matched -->1<!-- /claim --> when every cat is owned (docs/BENCHMARKS.md). The typical collection was defined after looking at those stages, so a held-out set of new stages is scored apart: <!-- claim:benchmark-heldout-summary -->not scored yet: the held-out file lists 0 stages<!-- /claim -->. The tool is in beta.
 
 Statuses of the facts and rules it uses (details and sources in [docs/ACCURACY.md](docs/ACCURACY.md)):
 
@@ -85,7 +85,7 @@ Statuses of the facts and rules it uses (details and sources in [docs/ACCURACY.m
 | cross-checked\* | <!-- claim:accuracy-cross-checked-star -->2<!-- /claim --> | Two sources agree, but they have not been shown to be independent. |
 | single-source | <!-- claim:accuracy-single-source -->27<!-- /claim --> | One source so far. |
 | unverified | <!-- claim:accuracy-unverified -->0<!-- /claim --> | No source; would ship disabled. |
-| modeled | <!-- claim:accuracy-modeled -->10<!-- /claim --> | A choice of the model (weights, wallet, treasures), not a game fact. |
+| modeled | <!-- claim:accuracy-modeled -->12<!-- /claim --> | A choice of the model (weights, wallet, treasures), not a game fact. |
 
 The data is bc-dataset's copy of the newest game files in fieryhenry's BCData; the live game can already be a version ahead (docs/ACCURACY.md).
 <!-- claim:region-table -->
@@ -127,7 +127,9 @@ Every field of every file, with units: [docs/DATA_DICTIONARY.md](docs/DATA_DICTI
 
 **Why does my strongest uber say "not scored"?** It has an ability bc-calc does not model yet (for example waves, surges or a killer ability), and bc-calc gives no number rather than one that leaves it out. The result lists those cats with the ability names so you can judge them yourself.
 
-**Why is there no ranking for this stage?** It has an alien or starred enemy, a time limit, more than one crown, or a cost limit, or <!-- claim:unmodeled-block-pct -->50<!-- /claim --> percent or more of its threat is witch, eva, colossus, behemoth or sage enemies, whose counters are not scored (<!-- claim:blocked-unmodeled-en -->207<!-- /claim --> en stages). The model cannot represent those honestly, so it shows the warning instead.
+**Why is there no ranking for this stage?** It has an alien or starred enemy, a time limit, more than one crown, or a cost limit, its rules allow only cats that have no name in this region's data (they may not be in this version of the game), or <!-- claim:unmodeled-block-pct -->50<!-- /claim --> percent or more of its threat is witch, eva, colossus, behemoth or sage enemies, whose counters are not scored (<!-- claim:blocked-unmodeled-en -->207<!-- /claim --> en stages). The model cannot represent those honestly, so it shows the warning instead.
+
+**What does "over the role limit" mean?** A lineup gives at most `max_same_role` slots to cats whose strongest part of the score is the same (the diversity rule). When every cat left would break that rule, the remaining slots still take the best cats left, and each of those slots says so (docs/HOW_IT_WORKS.md, step 4). Every result also says which cats it assumed: all of them, a typical collection, or your list.
 
 **What is a close call?** Two lineups, or two different cats for one slot, whose scores are within a small margin (the `close_call_pct` weight, <!-- claim:close-call-default -->2.0<!-- /claim --> percent for now; the wiki benchmark gave no clear case for another margin, docs/DECISIONS.md D-69). The order between them says little; pick by what you know about the stage.
 

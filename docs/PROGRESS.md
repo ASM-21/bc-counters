@@ -36,9 +36,15 @@ Commits audited by delta audit 2 (also listed in docs/AUDIT.md, "Post-audit chan
 - 310e2e2 (2026-11-20) decisions, docs and reruns for the live data (D-65 to D-70)
 - the commit that adds this list (2026-11-20): docs/AUDIT.md and docs/PROGRESS.md
 
-Next: Andrew's decisions on E-1 and E-8 to E-12 (docs/AUDIT.md, delta audit 2); then the human checks under "Needs a browser or a human" in docs/AUDIT.md and docs/HUMAN_VERIFICATION.md (steps 11 to 13 are new), then the launch checklist.
+Delta audit 2 changes (2026-11-26, D-59 addendum and D-71 to D-77), on Andrew's decisions (E-1 fill with the next best; E-10 held-out stages) and the orchestrator's requests (E-8, E-9, E-11, E-12): lineups fill their remaining slots with the best cats left once the role rule stops them, marked as over the role limit (en short first lineups 405 to 29 with every form owned, 596 to 29 typical); stages whose rules allow only nameless cats are not ranked (en 2,901 to 2,879 ranked); every result names its owned set and JSON results carry BCData's credit; late-only alien or starred enemies still block (0 stages today); the benchmark scores a held-out set apart from the first 20 in three modes with chance levels (the set is empty until the wiki pages are read); schemas 0.5.0, site data rebuilt; favicon request and stale margin text fixed. First set now: typical 9 of 91 (chance 2.4), own everything 1 (chance 1.7), typical plus Uber Rare 1 (chance 1.7). Open minors and reasons: D-77.
 
-Prompt to resume: "Read CLAUDE.md, docs/SPEC.md, docs/PROGRESS.md, docs/DECISIONS.md and the top section of docs/AUDIT.md (delta audit 2). Apply Andrew's decisions on E-1 and E-8 to E-12 where he gave them, record each in docs/DECISIONS.md, keep `make verify` (also with CI=true) and `make ship-check` passing from a fresh clone, list the changes under a new post-audit table in that section, and keep the Status line."
+Commits after delta audit 2's head d4e3bb8, not yet audited (also in docs/AUDIT.md, "Post-audit changes" in the delta audit 2 section):
+- e22c9a9 (2026-11-26) fill with the next best, no-name allow-lists, owned mode, JSON credit, late-only blocks, held-out benchmark plumbing, schemas 0.5.0, site data rebuilt (D-71 to D-76)
+- the commit that adds this list (2026-11-26): decisions, docs, the weights description of max_same_role (site/data/weights.json rebuilt), AUDIT and PROGRESS (D-59 addendum, D-71 to D-77)
+
+Next: the orchestrator's 20 held-out benchmark entries (seed 20261126) into benchmarks/held_out_stages.yml, then `make claims`; a delta audit of d4e3bb8..HEAD; then the human checks under "Needs a browser or a human" in docs/AUDIT.md and docs/HUMAN_VERIFICATION.md, then the launch checklist.
+
+Prompt to resume: "Read CLAUDE.md, docs/SPEC.md, docs/PROGRESS.md, docs/DECISIONS.md (D-59 addendum, D-71 to D-77) and the top section of docs/AUDIT.md. Run a delta audit, as a fresh session that did not build the repo, of the commits after delta audit 2's head d4e3bb8 (listed under 'Post-audit changes' in that section): above all fill with the next best (D-71), the no-name allow-list block (D-72), the owned mode and JSON credit (D-73, D-74), the late-only block (D-59 addendum) and the held-out benchmark plumbing (D-75). Use the dev-only zips named in docs/inputs/bc-dataset/PROVENANCE.json. Treat every claim as unverified; record findings at the top of docs/AUDIT.md, fix in place, and keep the Status line."
 
 ## Stage and milestone (Stage 2 record)
 

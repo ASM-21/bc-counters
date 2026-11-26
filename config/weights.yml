@@ -18,8 +18,8 @@ weights:
     max: 20.0
     step: 0.5
     unit: pct
-    # The 2.0 default is provisional: review it once the wiki benchmark exists
-    # (docs/HUMAN_VERIFICATION.md step 3; docs/DECISIONS.md D-57).
+    # The 2.0 default was reviewed on the wiki benchmark and is kept for now
+    # (docs/DECISIONS.md D-57, D-61, D-69).
     description: A lineup whose value, or a slot whose pick gain, is within this percent of the next lineup or of the best other cat for that slot is marked a close call (a near-tie). Other forms of the picked cat never count, because a lineup holds one form per cat (single-source; docs/DECISIONS.md D-57). Labels only; it does not change the ranking.
     effect: Raising it marks more close calls; 0 marks only exact ties.
   - id: coverage
@@ -52,8 +52,8 @@ weights:
     max: 10
     step: 1
     unit: slots
-    description: Most slots one lineup may give to cats with the same main role (the diversity rule).
-    effect: Lowering it forces more varied lineups.
+    description: Most slots one lineup gives to cats with the same main role (the diversity rule) before the remaining slots take the best cats left regardless of role, each marked as over the role limit (docs/DECISIONS.md D-71).
+    effect: Lowering it puts more varied cats first; slots past the limit are still filled.
   - id: offense
     value: 1.0
     min: 0.0

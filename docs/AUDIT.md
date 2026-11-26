@@ -177,6 +177,23 @@ The wiki, codeberg.org and git.battlecatsmodding.org are blocked from this sandb
 5. RH-008-00 (6-cat lineup, E-1): read the wiki page and say whether the suggested cats are reasonable for a full lineup.
 6. A first GitHub Actions run (FIRST_RUN_CHECKLIST), not possible here.
 
+## Post-audit changes
+
+After delta audit 2. Its last audited head is d4e3bb8 (the commit that added the report above). Not audited: the commits below were made by the build session on Andrew's decisions of 2026-11-26 and the orchestrator's requests of the same day (docs/DECISIONS.md D-59 addendum and D-71 to D-77). A delta audit of d4e3bb8..HEAD is the next step (resume prompt in docs/PROGRESS.md).
+
+| Finding | Decision | Change | Commit |
+|---|---|---|---|
+| E-1 | Fill with the next best (Andrew) | After the role rule, remaining slots take the best cats left regardless of role, each marked `over_role_limit` (JSON) and "Over the role limit" (CLI, site), with a weak point counting them; "Only N of 10" now means the cats ran out. en: short first lineups 405 to 29 (own everything) and 596 to 29 (typical). model.py and model.js, parity-tested; tests on synthetic cats, the fixture and RH-008-00 (D-71) | e22c9a9 |
+| E-8 | Count such stages as not ranked | Blocking warning `no_named_unit_allowed` when a stage's rules leave no unit with a name in the region: 27 en stages carry it, 22 of them newly not ranked (RC-179 to RC-182, RC-203); en ranked 2,901 to 2,879 (D-72) | e22c9a9 |
+| E-9 | Name the owned set | `owned.mode` in every result and a "Cats:" line in the CLI and the site (D-73) | e22c9a9 |
+| E-11 | Late-only alien or starred enemies still block | Warnings taken from every spawn line; 0 stages change today; pinned by a test (D-59 addendum) | e22c9a9 |
+| E-12 | Full credit in JSON (Andrew, as for bc-calc) | `data_credit` in every result (D-74) | e22c9a9 |
+| E-10 | Held-out stages (Andrew) | benchmarks/held_out_stages.yml (empty until the orchestrator reads 20 wiki pages, seed 20261126); tools/benchmark.py scores it apart from the first set in three modes with chance levels, including the Uber Rare variant; README, ACCURACY and BENCHMARKS state both sets through claim markers; first set now typical 9 of 91 (was 8, through E-1) (D-75) | e22c9a9 and the commit that adds this table |
+| B-11 and stale text | Clear defects | Empty icon, no /favicon.ico request; "to be reviewed once the benchmark exists" removed where the margin was already reviewed (D-77) | e22c9a9 and the commit that adds this table |
+| (schemas) | | Schemas 0.5.0; site/data rebuilt from the four f48d1eb zips; fixture and summon list rewritten by their tools (D-76) | e22c9a9 and the commit that adds this table |
+
+Left open, with reasons in D-77: A-6, A-7, H-8, B-5 to B-8, B-10; and E-10 until the held-out entries exist. What a delta audit should check first: the fill rule against the short-lineup counts (405 and 596 before, 29 after), that `no_named_unit_allowed` matches the allow-lists and the region's names, the owned mode on CLI, JSON and site results, and the held-out plumbing with a real set once it is filled. `make verify` (also with CI=true) and `make ship-check` pass from a fresh clone of the head (docs/PROGRESS.md).
+
 # Delta audit: post-audit changes
 
 Independent audit of the changes made after the Stage 3 audit, 00449fe..3558bcc (c91caf1, 95639bd, 78c33d1, 813cf3d, 3558bcc), run on 2026-11-05, 2026-11-06 and 2026-11-09 (UTC) by a Claude Code subagent that did not build or audit this repo. Every claim about those changes was treated as unverified. docs/DECISIONS.md and docs/PROGRESS.md were read only after the checks below. The earlier audit text follows this section unchanged.
