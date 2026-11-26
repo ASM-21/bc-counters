@@ -72,7 +72,7 @@ Coverage of the stage's enemy traits: <!-- claim:example-coverage -->floating 67
 
 ## How accurate it is
 
-<!-- caveat:readme-heuristic -->The ranking is a heuristic: there is no ground truth for "the best lineup" without simulating the battle. No suggestion has been checked against the game, and on a first 20-stage benchmark of wiki-recommended cats its lineups hold about one in ten of them with a typical collection, and almost none when every cat is owned (docs/BENCHMARKS.md), so the tool is in beta.
+<!-- caveat:readme-heuristic -->The ranking is a heuristic: there is no ground truth for "the best lineup" without simulating the battle. No suggestion has been checked against the game, and on a first benchmark of <!-- claim:benchmark-stage-count -->20<!-- /claim --> stages with wiki-recommended cats, the first lineup holds <!-- claim:benchmark-typical-matched -->8<!-- /claim --> of the <!-- claim:benchmark-recommended -->91<!-- /claim --> recommended cats with a typical collection and <!-- claim:benchmark-matched -->1<!-- /claim --> when every cat is owned (docs/BENCHMARKS.md), so the tool is in beta.
 
 Statuses of the facts and rules it uses (details and sources in [docs/ACCURACY.md](docs/ACCURACY.md)):
 
@@ -126,7 +126,7 @@ Every field of every file, with units: [docs/DATA_DICTIONARY.md](docs/DATA_DICTI
 
 **Why is there no ranking for this stage?** It has an alien or starred enemy, a time limit, more than one crown, or a cost limit, or <!-- claim:unmodeled-block-pct -->50<!-- /claim --> percent or more of its threat is witch, eva, colossus, behemoth or sage enemies, whose counters are not scored (<!-- claim:blocked-unmodeled-en -->207<!-- /claim --> en stages). The model cannot represent those honestly, so it shows the warning instead.
 
-**What is a close call?** Two lineups, or two different cats for one slot, whose scores are within a small margin (the `close_call_pct` weight, 2 percent for now; the wiki benchmark gave no clear case for another margin, docs/DECISIONS.md D-69). The order between them says little; pick by what you know about the stage.
+**What is a close call?** Two lineups, or two different cats for one slot, whose scores are within a small margin (the `close_call_pct` weight, <!-- claim:close-call-default -->2.0<!-- /claim --> percent for now; the wiki benchmark gave no clear case for another margin, docs/DECISIONS.md D-69). The order between them says little; pick by what you know about the stage.
 
 **What does "restrictions and crowns not checked" mean?** bc-dataset links <!-- claim:site-linked-family-count -->10<!-- /claim --> of its <!-- claim:site-family-count -->18<!-- /claim --> stage groups to the game's map numbers; for the others the stage's lineup rules and crowns are unknown, so check the stage yourself.
 

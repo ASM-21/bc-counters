@@ -158,3 +158,37 @@ def test_data_credit_is_where_the_data_is_shown_or_shipped(capsys):
     from bc_counters.cli import main as cli_main
     assert cli_main(["stage", "RS-000-00", "--all", "--dataset", str(FIXTURE)]) == 0
     assert capsys.readouterr().out.rstrip().endswith(f"Data credit: {DATA_CREDIT}.")
+
+
+def test_readme_numbers_outside_claim_markers_are_only_the_known_inputs():
+    """Delta audit 2: the heuristic caveat gave the benchmark as "a first 20-stage
+    benchmark" and "about one in ten", and the FAQ the margin as "2 percent", outside
+    claim markers, so they could go stale silently (CLAUDE.md A6, spec criterion 8). Only
+    numbers that are inputs or names may stay loose: the "30 seconds" heading, the
+    SYNTHETIC fixture's description, the example's level 30, decision numbers, exit
+    codes and licence versions (Stage 3 audit, step 2)."""
+    import sys
+
+    sys.path.insert(0, str(ROOT))
+    from tools.claims import loose_numbers
+
+    text = (ROOT / "README.md").read_text(encoding="utf-8")
+    allowed = [
+        re.compile(r"^## Use it in 30 seconds$"),
+        re.compile(r"^`--typical` assumes a typical collection instead"),
+        re.compile(r"^For <!-- claim:example-stage -->"),
+        re.compile(r"^The reasons shown for slot 1,"),
+        re.compile(r"^Coverage of the stage's enemy traits:"),
+        re.compile(r"^Commands, each with `--help` and examples:"),
+        re.compile(r"^\*\*What is a close call\?\*\*"),
+        re.compile(r"^Built on bc-dataset and bc-calc"),
+        re.compile(r"^Code and docs are under the Apache License 2\.0"),
+    ]
+    loose = [(n, num, line) for n, num, line in loose_numbers(text)
+             if not any(p.search(line) for p in allowed)]
+    assert loose == []
+    # in the allowed lines, only decision numbers, the level input and slot 1 may be loose
+    for _, num, line in loose_numbers(text):
+        if line.startswith("**What is a close call?**") or line.startswith("Coverage of"):
+            assert re.search(rf"D-{num}\b", line), (num, line)
+    assert "one in ten" not in text and "almost none" not in text
