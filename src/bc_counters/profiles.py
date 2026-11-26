@@ -145,7 +145,31 @@ def counted_lines(lines: list[Any]) -> tuple[list[Any], list[Any]]:
     return kept, [x for x in lines if is_late_filler(x)]
 
 
-def threat_profile(data: StageData, stage_id: str) -> dict[str, Any]:
+def no_named_unit_allowed(restrictions: dict[str, Any] | None,
+                          named_units: dict[int, int] | None) -> bool:
+    """True when the stage's rules leave no deployable, named unit of the region (delta
+    audit 2, E-8; docs/DECISIONS.md D-72). named_units maps unit_id to rarity_code; None
+    (a partial fixture, whose unit list is a subset) never blocks."""
+    if not restrictions or named_units is None:
+        return False
+    from bc_counters.model import restriction_filter
+    return not any(restriction_filter({"unit_id": u, "rarity_code": rarity}, restrictions)
+                   is None for u, rarity in named_units.items())
+
+
+def named_deployable_units(data: StageData) -> dict[int, int] | None:
+    """unit_id to rarity_code for units with a deployable form that has a name in the
+    region (the own-everything set's units, D-40, D-41); None for a partial fixture."""
+    if data.partial:
+        return None
+    summoners, _ = summons.for_data(data.region, data.game_version,
+                                    {k: v["cost_eoc1_raw"] for k, v in data.form_stats.items()})
+    return {u: data.units[u]["rarity_code"] for (u, f) in sorted(data.form_stats)
+            if u not in summoners and data.unit_name(u, f) is not None}
+
+
+def threat_profile(data: StageData, stage_id: str,
+                   named_units: dict[int, int] | None = None) -> dict[str, Any]:
     stage = data.stage(stage_id)
     lines, late = counted_lines(data.spawns(stage_id))
     link = data.maps.get((stage.stage_family, stage.map_index))
@@ -189,6 +213,15 @@ def threat_profile(data: StageData, stage_id: str) -> dict[str, Any]:
             warn("unmodeled_trait")
         if data.enemy_name(enemy_id) is None:
             warn("unnamed_enemy")
+    # Alien and starred enemies block the stage even when they come only as late filler
+    # (delta audit 2, E-11; docs/DECISIONS.md D-59): the late filler rule leaves lines out
+    # of the threat, never out of the reasons a stage cannot be ranked.
+    for line in late:
+        e = data.enemy(line.enemy_id)
+        if "alien" in e.traits:
+            warn("alien_enemy")
+        if e.star_code > 0:
+            warn("starred_enemy")
     if stage.time_limit_min > 0:
         warn("timed_stage")
     if link is None:
@@ -199,6 +232,8 @@ def threat_profile(data: StageData, stage_id: str) -> dict[str, Any]:
     if restrictions and (restrictions["cost_min"] is not None
                          or restrictions["cost_max"] is not None):
         warn("cost_restriction")
+    if no_named_unit_allowed(restrictions, named_units):
+        warn("no_named_unit_allowed")
     if any(x.is_enemy_base for x in lines):
         warn("enemy_base_stand_in")
     if any(x.cat_deaths_trigger > 0 for x in lines):
@@ -335,4 +370,5 @@ def unit_profiles(data: StageData, calc: Dataset) -> tuple[list[dict[str, Any]],
 
 
 def threat_profiles(data: StageData) -> list[dict[str, Any]]:
-    return [threat_profile(data, s) for s in data.stage_ids()]
+    named = named_deployable_units(data)
+    return [threat_profile(data, s, named) for s in data.stage_ids()]

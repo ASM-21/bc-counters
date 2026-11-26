@@ -20,7 +20,7 @@ from tools.validate_schemas import load_yaml  # noqa: E402
 
 DATA = ROOT / "site" / "data"
 STAGE = "RS-000-00"
-SETTINGS = {"wallet_level": 5, "default_level_tier": "lv30"}
+SETTINGS = {"wallet_level": 5, "default_level_tier": "lv30", "owned_mode": "own_everything"}
 
 
 @functools.cache
@@ -151,26 +151,37 @@ def late_filler_stages(region: str = "en") -> str:
 
 
 @functools.cache
-def benchmark_result(mode: str = "own-everything") -> tuple:
+def bench(set_name: str = "first", mode: str = "own-everything") -> dict:
+    """tools/benchmark.py's summary for one set (first or held-out) and mode (D-75)."""
     from tools import benchmark as tool
-    doc = load_yaml((ROOT / "benchmarks" / "known_stages.yml").read_text(encoding="utf-8"))
-    from bc_counters.benchmark import overall
-    total = overall(r for _, r in tool.run(doc, DATA, mode))
-    pcts, not_scored = tool.unit_percentiles(doc, DATA, mode)
-    return total, pcts, not_scored
+    path = tool.FILE if set_name == "first" else tool.HELD_OUT
+    return tool.summary(tool.load(path), DATA, mode)
 
 
-@functools.cache
+def benchmark_result(mode: str = "own-everything") -> tuple:
+    from bc_counters.benchmark import Overlap
+    s = bench("first", mode)
+    return Overlap(s["matched"], s["recommended"]), s, s["not_in"]
+
+
 def typical_pool() -> tuple[int, float]:
-    """(scored units in the typical collection, chance baseline: expected recommended units
-    among 10 random distinct units of that pool, summed over the benchmark stages)."""
-    doc = load_yaml((ROOT / "benchmarks" / "known_stages.yml").read_text(encoding="utf-8"))
-    b = bundle()
-    pool = {o["unit_id"] for o in service.typical_forms(b)
-            if b.units[(o["unit_id"], o["form"])]["scored"]}
-    expected = sum(sum(1 for r in e["recommended"] if r["unit_id"] in pool) * 10 / len(pool)
-                   for e in doc["stages"])
-    return len(pool), expected
+    """(scored units in the typical collection, chance level: expected recommended units
+    among 10 random distinct units of that pool, summed over the first set's stages)."""
+    s = bench("first", "typical")
+    return s["pool"], s["chance"]
+
+
+def heldout_summary() -> str:
+    """The held-out set's result in one phrase, or that it is not scored yet (D-75)."""
+    own, typ, uber = (bench("held-out", m) for m in ("own-everything", "typical",
+                                                       "typical-plus-uber"))
+    if not typ["stages"]:
+        return "not scored yet: the held-out file lists 0 stages"
+    return (f"on {typ['stages']} stages ({typ['ranked']} ranked), the typical collection "
+            f"puts {typ['matched']} of {typ['recommended']} recommended cats in lineup 1 "
+            f"(chance about {typ['chance']:.1f}), every form owned {own['matched']} "
+            f"(chance {own['chance']:.1f}), and the typical collection plus Uber Rare cats "
+            f"{uber['matched']} (chance {uber['chance']:.1f})")
 
 
 def summon_count() -> str:
@@ -234,16 +245,23 @@ CLAIMS = {
     "benchmark-matched": lambda: str(benchmark_result()[0].matched),
     "benchmark-recommended": lambda: str(benchmark_result()[0].recommended),
     "benchmark-share-pct": lambda: str(round(100 * benchmark_result()[0].share)),
-    "benchmark-scored-recommended": lambda: str(len(benchmark_result()[1])),
-    "benchmark-not-scored": lambda: str(benchmark_result()[2]),
-    "benchmark-median-percentile": lambda: str(round(__import__("statistics").median(
-        benchmark_result()[1]))),
+    "benchmark-scored-recommended": lambda: str(bench()["scored_recommended"]),
+    "benchmark-not-scored": lambda: str(bench()["not_in"]),
+    "benchmark-median-percentile": lambda: str(round(bench()["median_pct"])),
+    "benchmark-ranked-stage-count": lambda: str(bench()["ranked"]),
+    "benchmark-own-chance": lambda: f"{bench()['chance']:.1f}",
     "benchmark-typical-matched": lambda: str(benchmark_result("typical")[0].matched),
     "benchmark-typical-share-pct": lambda: str(round(100 * benchmark_result("typical")[0].share)),
-    "benchmark-typical-scored": lambda: str(len(benchmark_result("typical")[1])),
-    "benchmark-typical-not-in": lambda: str(benchmark_result("typical")[2]),
-    "benchmark-typical-median-percentile": lambda: str(round(__import__("statistics").median(
-        benchmark_result("typical")[1]))),
+    "benchmark-typical-scored": lambda: str(bench("first", "typical")["scored_recommended"]),
+    "benchmark-typical-not-in": lambda: str(bench("first", "typical")["not_in"]),
+    "benchmark-typical-median-percentile": lambda: str(round(
+        bench("first", "typical")["median_pct"])),
+    "benchmark-uber-matched": lambda: str(bench("first", "typical-plus-uber")["matched"]),
+    "benchmark-uber-share-pct": lambda: str(round(
+        100 * bench("first", "typical-plus-uber")["share"])),
+    "benchmark-uber-chance": lambda: f"{bench('first', 'typical-plus-uber')['chance']:.1f}",
+    "benchmark-heldout-stage-count": lambda: str(bench("held-out", "typical")["stages"]),
+    "benchmark-heldout-summary": heldout_summary,
     "typical-pool-units": lambda: str(typical_pool()[0]),
     "typical-chance-baseline": lambda: f"{typical_pool()[1]:.1f}",
     "golden-schema-json": lambda: json.dumps(sorted(load_yaml(

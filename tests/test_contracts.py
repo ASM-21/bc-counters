@@ -63,7 +63,7 @@ def test_lineup_size_is_two_rows_of_five_and_labeled():
 
 
 FIXTURE = ROOT / "fixtures" / "bc-dataset-en-15.6.1-subset"
-SETTINGS = {"wallet_level": 5, "default_level_tier": "lv30"}
+SETTINGS = {"wallet_level": 5, "default_level_tier": "lv30", "owned_mode": "own_everything"}
 
 
 @pytest.fixture(scope="module")
@@ -192,3 +192,35 @@ def test_readme_numbers_outside_claim_markers_are_only_the_known_inputs():
         if line.startswith("**What is a close call?**") or line.startswith("Coverage of"):
             assert re.search(rf"D-{num}\b", line), (num, line)
     assert "one in ten" not in text and "almost none" not in text
+
+
+def test_every_result_names_its_owned_mode_and_carries_the_credit(capsys):
+    """D-73 (delta audit 2, E-9) and D-74 (E-12): text and JSON results say which owned set
+    they assumed, and JSON results carry BCData's full credit sentence."""
+    from bc_counters import model
+    from bc_counters.cli import main as cli_main
+    from bc_counters.contract import DATA_CREDIT
+    schema = Draft202012Validator(load("lineup_result.schema.json"))
+    owned_file = ROOT / "tests/fixtures/owned/valid/SYNTHETIC_owned_two_forms.json"
+    for flag, mode in (("--all", "own_everything"), ("--typical", "typical_collection"),
+                       ("--owned", "owned_list")):
+        args = ["stage", "RS-000-00", "--data", str(ROOT / "site" / "data"), flag]
+        args += [str(owned_file)] if flag == "--owned" else []
+        assert cli_main(args + ["--json"]) == 0
+        result = json.loads(capsys.readouterr().out)
+        assert result["owned"]["mode"] == mode and result["data_credit"] == DATA_CREDIT
+        assert not list(schema.iter_errors(result))
+        assert cli_main(args) == 0
+        lines = capsys.readouterr().out.splitlines()
+        assert lines[2] == model.owned_mode_text(result) and lines[2].startswith("Cats: ")
+
+
+def test_cli_marks_slots_filled_over_the_role_limit(capsys):
+    """D-71: the text result says which slots took the best cat left regardless of role."""
+    from bc_counters.cli import main as cli_main
+    assert cli_main(["stage", "RH-008-00", "--typical", "--data",
+                     str(ROOT / "site" / "data")]) == 0
+    out = capsys.readouterr().out
+    assert "      Over the role limit: every cat left has a main role that already holds 4 " \
+           "slots (max_same_role), so this is the best cat left, picked regardless of role." \
+           in out

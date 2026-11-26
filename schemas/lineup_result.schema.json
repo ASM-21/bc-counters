@@ -458,6 +458,15 @@
       "type": "string",
       "x-unit": null
     },
+    "data_credit": {
+      "const": "game data sourced from BCData (https://git.battlecatsmodding.org/fieryhenry/BCData) which is hosted by fieryhenry (https://codeberg.org/fieryhenry)",
+      "description": "The credit BCData's maintainer asked for, in his words, for the game data behind the result (docs/DECISIONS.md D-67, D-74).",
+      "examples": [
+        "game data sourced from BCData (https://git.battlecatsmodding.org/fieryhenry/BCData) which is hosted by fieryhenry (https://codeberg.org/fieryhenry)"
+      ],
+      "type": "string",
+      "x-unit": null
+    },
     "disclaimer": {
       "const": "Suggestions, not guarantees. This does not simulate the battle.",
       "description": "Shown on every result (spec section 6).",
@@ -778,6 +787,14 @@
                   "type": "string",
                   "x-unit": null
                 },
+                "over_role_limit": {
+                  "description": "True when every cat left had a main role that already held max_same_role slots, so this slot took the best cat left regardless of role (fill with the next best, docs/DECISIONS.md D-71). basis: modeled.",
+                  "examples": [
+                    false
+                  ],
+                  "type": "boolean",
+                  "x-unit": null
+                },
                 "position": {
                   "description": "Position in the row, 1 to 5.",
                   "examples": [
@@ -969,6 +986,7 @@
                 "level_tier",
                 "roles",
                 "close_call",
+                "over_role_limit",
                 "runner_up",
                 "reasons"
               ],
@@ -1217,9 +1235,23 @@
           },
           "type": "array",
           "x-unit": null
+        },
+        "mode": {
+          "description": "Which owned set the result assumed: own_everything (every deployable form with a name in the region), typical_collection (those of rarity Normal to Super Rare, D-63) or owned_list (an owned.json or a typed list). The first two are assumptions (docs/DECISIONS.md D-73).",
+          "enum": [
+            "own_everything",
+            "typical_collection",
+            "owned_list"
+          ],
+          "examples": [
+            "owned_list"
+          ],
+          "type": "string",
+          "x-unit": null
         }
       },
       "required": [
+        "mode",
         "forms_given",
         "forms_missing_from_data",
         "forms_excluded"
@@ -1269,10 +1301,10 @@
       "x-unit": null
     },
     "schema_version": {
-      "default": "0.4.0",
+      "default": "0.5.0",
       "description": "Version of this file's schema, SemVer. The schema's default is the current version.",
       "examples": [
-        "0.4.0"
+        "0.5.0"
       ],
       "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
       "type": "string",
@@ -1381,7 +1413,8 @@
               "enemy_base_stand_in",
               "cat_deaths_trigger",
               "summon_only_listed",
-              "level_above_cap"
+              "level_above_cap",
+              "no_named_unit_allowed"
             ],
             "examples": [
               "timed_stage"
@@ -1443,7 +1476,8 @@
     "warnings",
     "lineups",
     "not_scored",
-    "not_modeled"
+    "not_modeled",
+    "data_credit"
   ],
   "title": "Lineup result",
   "type": "object"

@@ -28,6 +28,8 @@ from bc_counters.contract import (
     FRAMES_PER_SECOND,
     LINEUP_ROWS,
     LINEUP_SLOTS_PER_ROW,
+    OVER_ROLE_LIMIT_TEXT,
+    OWNED_MODE_TEXTS,
     RELEASE_LABEL,
     SCHEMA_VERSION,
     TRAITS,
@@ -162,7 +164,9 @@ def messages() -> dict[str, Any]:
             "lineup_slots_per_row": LINEUP_SLOTS_PER_ROW.value, "traits": list(TRAITS),
             "unmodeled_traits": list(UNMODELED_TRAITS),
             "unmodeled_block_pct": UNMODELED_BLOCK_PCT,
-            "typical_rarity_codes": list(TYPICAL_RARITY_CODES)}
+            "typical_rarity_codes": list(TYPICAL_RARITY_CODES),
+            "owned_mode_texts": dict(OWNED_MODE_TEXTS),
+            "over_role_limit_text": OVER_ROLE_LIMIT_TEXT, "data_credit": DATA_CREDIT}
 
 
 def build(paths: list[Any], dumps: Callable[[Any], str],

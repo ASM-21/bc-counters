@@ -14,6 +14,7 @@ From a clone, with Python 3.12 or later and [uv](https://docs.astral.sh/uv/) (`u
 $ python -m bc_counters stage RS-000-00 --all --data site/data --region en
 RS-000-00 Rich Cat (Easy): en 15.6.1
 Suggestions, not guarantees. This does not simulate the battle. Status: heuristic, basis: modeled, beta.
+Cats: assumed you own every deployable form with a name in this region (1926 forms; an assumption, not your collection).
 
 Lineup 1 (score 9.205, close call: the next lineup is within the margin)
   row 1 slot 1: unit 731 form 1 Dawnbringer Izanagi [damage, long range, anti-trait]
@@ -26,6 +27,7 @@ Lineup 1 (score 9.205, close call: the next lineup is within the margin)
 $ python -m bc_counters stage RS-000-00 --owned tests/fixtures/owned/valid/SYNTHETIC_owned_two_forms.json --data site/data
 RS-000-00 Rich Cat (Easy): en 15.6.1
 Suggestions, not guarantees. This does not simulate the battle. Status: heuristic, basis: modeled, beta.
+Cats: the 2 forms in your list.
 
 Lineup 1 (score 0.292)
   row 1 slot 1: unit 0 form 0 Cat [economy]
@@ -72,7 +74,7 @@ Coverage of the stage's enemy traits: <!-- claim:example-coverage -->floating 67
 
 ## How accurate it is
 
-<!-- caveat:readme-heuristic -->The ranking is a heuristic: there is no ground truth for "the best lineup" without simulating the battle. No suggestion has been checked against the game, and on a first benchmark of <!-- claim:benchmark-stage-count -->20<!-- /claim --> stages with wiki-recommended cats, the first lineup holds <!-- claim:benchmark-typical-matched -->8<!-- /claim --> of the <!-- claim:benchmark-recommended -->91<!-- /claim --> recommended cats with a typical collection and <!-- claim:benchmark-matched -->1<!-- /claim --> when every cat is owned (docs/BENCHMARKS.md), so the tool is in beta.
+<!-- caveat:readme-heuristic -->The ranking is a heuristic: there is no ground truth for "the best lineup" without simulating the battle. No suggestion has been checked against the game, and on a first benchmark of <!-- claim:benchmark-stage-count -->20<!-- /claim --> stages with wiki-recommended cats, the first lineup holds <!-- claim:benchmark-typical-matched -->9<!-- /claim --> of the <!-- claim:benchmark-recommended -->91<!-- /claim --> recommended cats with a typical collection and <!-- claim:benchmark-matched -->1<!-- /claim --> when every cat is owned (docs/BENCHMARKS.md), so the tool is in beta.
 
 Statuses of the facts and rules it uses (details and sources in [docs/ACCURACY.md](docs/ACCURACY.md)):
 
@@ -89,10 +91,10 @@ The data is bc-dataset's copy of the newest game files in fieryhenry's BCData; t
 <!-- claim:region-table -->
 | Region | Game version | Stages | Ranked | Forms | Scored |
 |---|---|---|---|---|---|
-| en | 15.6.1 | 5473 | 2901 | 2155 | 1230 |
+| en | 15.6.1 | 5473 | 2879 | 2155 | 1230 |
 | jp | 15.7.2 | 5506 | 2911 | 2153 | 1227 |
-| kr | 15.6.1 | 5473 | 2901 | 2157 | 1232 |
-| tw | 15.6.1 | 5473 | 2901 | 2154 | 1229 |
+| kr | 15.6.1 | 5473 | 2879 | 2157 | 1232 |
+| tw | 15.6.1 | 5473 | 2879 | 2154 | 1229 |
 <!-- /claim -->
 ## Install and usage
 
@@ -109,6 +111,7 @@ Commands, each with `--help` and examples: `bc-counters stage` (rank lineups; `-
 $ python -m bc_counters stage RR-000-00 --all --data site/data
 RR-000-00 Crimson Trial: en 15.6.1
 Suggestions, not guarantees. This does not simulate the battle. Status: heuristic, basis: modeled, beta.
+Cats: assumed you own every deployable form with a name in this region (1926 forms; an assumption, not your collection).
 warning: An enemy has no name in this region's name file.
 warning: This stage has a time limit; its triggers count damage, not percent. It is not ranked.
 ...

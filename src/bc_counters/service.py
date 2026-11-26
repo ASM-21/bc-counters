@@ -84,12 +84,14 @@ def all_forms(bundle: Bundle) -> list[dict[str, Any]]:
             and bundle.units[(u, f)]["unit_name"] is not None]
 
 
-def typical_forms(bundle: Bundle) -> list[dict[str, Any]]:
+def typical_forms(bundle: Bundle, codes: tuple[int, ...] = TYPICAL_RARITY_CODES
+                  ) -> list[dict[str, Any]]:
     """The "typical collection" owned list (D-63): every form all_forms gives whose unit
     has a rarity code in TYPICAL_RARITY_CODES (Normal to Super Rare; no Uber or Legend
-    Rare). An assumption about what players own, not a fact."""
+    Rare). An assumption about what players own, not a fact. The benchmark also passes
+    other codes for its variants (D-75)."""
     return [o for o in all_forms(bundle)
-            if bundle.units[(o["unit_id"], o["form"])]["rarity_code"] in TYPICAL_RARITY_CODES]
+            if bundle.units[(o["unit_id"], o["form"])]["rarity_code"] in codes]
 
 
 def apply_level_overrides(bundle: Bundle, owned: list[dict[str, Any]],

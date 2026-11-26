@@ -24,7 +24,13 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from bc_counters.contract import DISCLAIMER, WARNING_MESSAGES  # noqa: E402
+from bc_counters.contract import (  # noqa: E402
+    DATA_CREDIT,
+    DISCLAIMER,
+    OVER_ROLE_LIMIT_TEXT,
+    OWNED_MODE_TEXTS,
+    WARNING_MESSAGES,
+)
 from tools.stable_json import dumps  # noqa: E402
 
 SCHEMA_DIR = ROOT / "schemas"
@@ -33,7 +39,7 @@ ID_BASE = "https://github.com/ASM-21/bc-counters/schemas/"
 
 # Current version of every schema written here. 0.x while the tool is in beta:
 # fields may still change before 1.0.0 (docs/DECISIONS.md D-13).
-VERSION = "0.4.0"
+VERSION = "0.5.0"
 
 REGIONS = ["en", "jp", "kr", "tw"]
 # The fifteen trait flags bc-dataset publishes in its enemies table
@@ -524,6 +530,11 @@ def lineup_result() -> dict[str, Any]:
                                     "this one's pick gain (a near-tie, D-53, D-57). basis: "
                                     "modeled.",
                                     [False]),
+                "over_role_limit": field("boolean", "True when every cat left had a main role "
+                                         "that already held max_same_role slots, so this "
+                                         "slot took the best cat left regardless of role "
+                                         "(fill with the next best, docs/DECISIONS.md D-71). "
+                                         "basis: modeled.", [False]),
                 "runner_up": obj("The best form of a different cat for this slot at that "
                                  "pick, never another form of the picked cat (a lineup holds "
                                  "one form per cat, single-source; D-57), or null when there "
@@ -603,7 +614,14 @@ def lineup_result() -> dict[str, Any]:
         "weights": field("object", "The model constants used, by id (config/weights.yml).",
                          [{"offense": 1.0}], additionalProperties={"type": "number"}),
         "owned": obj("What happened to the owned forms.", [{"forms_given": 2}],
-                     {"forms_given": field("integer", "Owned forms given.", [2], minimum=0),
+                     {"mode": field("string", "Which owned set the result assumed: "
+                                    "own_everything (every deployable form with a name in the "
+                                    "region), typical_collection (those of rarity Normal to "
+                                    "Super Rare, D-63) or owned_list (an owned.json or a "
+                                    "typed list). The first two are assumptions "
+                                    "(docs/DECISIONS.md D-73).", ["owned_list"],
+                                    enum=list(OWNED_MODE_TEXTS)),
+                      "forms_given": field("integer", "Owned forms given.", [2], minimum=0),
                       "forms_missing_from_data": array("Forms this data version lacks; "
                                                        "ignored (DECISIONS I-9).", [[]], unit),
                       "forms_excluded": array("Forms the stage's rules exclude.", [[]],
@@ -616,6 +634,9 @@ def lineup_result() -> dict[str, Any]:
                             not_scored),
         "not_modeled": array("What the model ignores, shown with every result.",
                              [["Combos, talents and orbs."]], {"type": "string"}, minItems=1),
+        "data_credit": field("string", "The credit BCData's maintainer asked for, in his "
+                             "words, for the game data behind the result (docs/DECISIONS.md "
+                             "D-67, D-74).", [DATA_CREDIT], const=DATA_CREDIT),
     }
     return base_doc(
         "Lineup result",
@@ -833,7 +854,16 @@ def messages_schema() -> dict[str, Any]:
          "unmodeled_block_pct": field("integer", "No ranking when this percent or more of the "
                                       "threat is enemies with an unmodeled trait "
                                       "(docs/DECISIONS.md D-51; modeled).", [50], "pct", minimum=0,
-                                      maximum=100)})
+                                      maximum=100),
+         "owned_mode_texts": field("object", "Owned-set mode to the line shown on a result; "
+                                   "{forms} is the number of forms given (D-73).",
+                                   [{"owned_list": "Cats: the {forms} forms in your list."}],
+                                   additionalProperties={"type": "string"},
+                                   propertyNames={"enum": list(OWNED_MODE_TEXTS)}),
+         "over_role_limit_text": s("Line shown on a slot filled over the role limit; {max} is "
+                                   "max_same_role (D-71).", OVER_ROLE_LIMIT_TEXT),
+         "data_credit": field("string", "BCData's credit sentence (D-67, D-74).", [DATA_CREDIT],
+                              const=DATA_CREDIT)})
 
 
 def summon_units_schema() -> dict[str, Any]:

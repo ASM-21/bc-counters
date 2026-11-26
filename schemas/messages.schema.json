@@ -25,11 +25,21 @@
           "enemy_base_stand_in",
           "cat_deaths_trigger",
           "summon_only_listed",
-          "level_above_cap"
+          "level_above_cap",
+          "no_named_unit_allowed"
         ],
         "type": "string"
       },
       "type": "array",
+      "x-unit": null
+    },
+    "data_credit": {
+      "const": "game data sourced from BCData (https://git.battlecatsmodding.org/fieryhenry/BCData) which is hosted by fieryhenry (https://codeberg.org/fieryhenry)",
+      "description": "BCData's credit sentence (D-67, D-74).",
+      "examples": [
+        "game data sourced from BCData (https://git.battlecatsmodding.org/fieryhenry/BCData) which is hosted by fieryhenry (https://codeberg.org/fieryhenry)"
+      ],
+      "type": "string",
       "x-unit": null
     },
     "disclaimer": {
@@ -78,6 +88,34 @@
       "type": "integer",
       "x-unit": null
     },
+    "over_role_limit_text": {
+      "description": "Line shown on a slot filled over the role limit; {max} is max_same_role (D-71).",
+      "examples": [
+        "Over the role limit: every cat left has a main role that already holds {max} slots (max_same_role), so this is the best cat left, picked regardless of role."
+      ],
+      "type": "string",
+      "x-unit": null
+    },
+    "owned_mode_texts": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Owned-set mode to the line shown on a result; {forms} is the number of forms given (D-73).",
+      "examples": [
+        {
+          "owned_list": "Cats: the {forms} forms in your list."
+        }
+      ],
+      "propertyNames": {
+        "enum": [
+          "own_everything",
+          "typical_collection",
+          "owned_list"
+        ]
+      },
+      "type": "object",
+      "x-unit": null
+    },
     "release_label": {
       "description": "Release label.",
       "examples": [
@@ -87,10 +125,10 @@
       "x-unit": null
     },
     "schema_version": {
-      "default": "0.4.0",
+      "default": "0.5.0",
       "description": "Version of this file's schema, SemVer. The schema's default is the current version.",
       "examples": [
-        "0.4.0"
+        "0.5.0"
       ],
       "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
       "type": "string",
@@ -215,7 +253,8 @@
           "enemy_base_stand_in",
           "cat_deaths_trigger",
           "summon_only_listed",
-          "level_above_cap"
+          "level_above_cap",
+          "no_named_unit_allowed"
         ]
       },
       "type": "object",
@@ -236,7 +275,10 @@
     "traits",
     "unmodeled_traits",
     "typical_rarity_codes",
-    "unmodeled_block_pct"
+    "unmodeled_block_pct",
+    "owned_mode_texts",
+    "over_role_limit_text",
+    "data_credit"
   ],
   "title": "Model messages and constants",
   "type": "object"

@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 # Version of bc-counters' own schemas (tools/gen_schemas.py). 0.x while in beta.
-SCHEMA_VERSION = "0.4.0"
+SCHEMA_VERSION = "0.5.0"
 # bc-checklist's owned.json: readers accept any 1.x.y (its DATA_MODEL.md).
 OWNED_SUPPORTED_MAJOR = 1
 # bc-dataset's table schema: this version reads 1.x.y.
@@ -107,9 +107,13 @@ WARNING_MESSAGES = {
                           "not deployed from the lineup, so it is left out.",
     "level_above_cap": "A level in your list is above the unit's level cap; the highest "
                        "computed tier at or below it is used.",
+    "no_named_unit_allowed": "This stage's rules allow only cats that have no name in this "
+                             "region's data (they may not be in this version of the game), "
+                             "so no cat the tool can show may be deployed. It is not ranked.",
 }
 BLOCKING_WARNINGS = frozenset({"alien_enemy", "starred_enemy", "timed_stage", "multi_crown",
-                               "cost_restriction", "unmodeled_trait_majority"})
+                               "cost_restriction", "unmodeled_trait_majority",
+                               "no_named_unit_allowed"})
 # Andrew's decision of 2026-11-04 (audit finding A-5): no ranking when this percent or more
 # of a stage's threat (threat shares, docs/HOW_IT_WORKS.md) is enemies with a trait in
 # UNMODELED_TRAITS. A model rule, not a game fact (basis modeled).
@@ -122,3 +126,23 @@ UNMODELED_BLOCK_PCT = 50
 # titles (one unit per code) and battlecatsinfo's code order agree; cross-checked*
 # (D-64).
 TYPICAL_RARITY_CODES = (0, 1, 2, 3)
+
+# Which owned set a result assumed (delta audit 2, E-9; docs/DECISIONS.md D-73): the
+# result's owned.mode, and the line the CLI and the site print for it. {forms} is the
+# number of forms given.
+OWNED_MODE_TEXTS = {
+    "own_everything": "Cats: assumed you own every deployable form with a name in this "
+                      "region ({forms} forms; an assumption, not your collection).",
+    "typical_collection": "Cats: assumed a typical collection, every Normal, Special, Rare "
+                          "and Super Rare form with a name in this region, no Uber or Legend "
+                          "Rare ({forms} forms; an assumption, docs/DECISIONS.md D-63).",
+    "owned_list": "Cats: the {forms} forms in your list.",
+}
+
+# Fill with the next best (delta audit 2, E-1; Andrew's decision of 2026-11-26;
+# docs/DECISIONS.md D-71): once every cat left has a main role that already holds
+# max_same_role slots, the remaining slots take the best cats left regardless of role, and
+# each such slot says so. {max} is max_same_role.
+OVER_ROLE_LIMIT_TEXT = ("Over the role limit: every cat left has a main role that already "
+                        "holds {max} slots (max_same_role), so this is the best cat left, "
+                        "picked regardless of role.")

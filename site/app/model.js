@@ -30,6 +30,16 @@ export function closeCallText(slot) {
   const name = ru.unit_name || "(no name)";
   return `Close call: another cat, ${name} (unit ${ru.unit_id}, form ${ru.form}), was almost as good for this slot.`;
 }
+// The line for a slot filled over the role limit (model.py over_role_limit_text, D-71).
+export function overRoleLimitText(slot, weights, C) {
+  if (!slot.over_role_limit) return null;
+  return C.over_role_limit_text.replace("{max}", fmtInt(weights.max_same_role));
+}
+
+// The line naming the owned set a result assumed (model.py owned_mode_text, D-73).
+export function ownedModeText(result, C) {
+  return C.owned_mode_texts[result.owned.mode].replace("{forms}", String(result.owned.forms_given));
+}
 const ROLE_ORDER = ["damage", "frontline", "long range", "economy", "crowd control"];
 const CC_ABILITIES = ["freeze", "slow", "knockback"];
 
@@ -236,41 +246,53 @@ function lineupValue(picks, groups, weights) {
   return total;
 }
 
+function step(cands, groups, weights, picks, banned, capped) {
+  const units = new Set(picks.map((c) => c.unit.unit_id));
+  let best = null;
+  let bestGain = null;
+  let runner = null;
+  let runnerGain = null;
+  for (const c of cands) {
+    if (banned.has(c.unit.unit_id) || units.has(c.unit.unit_id)) continue;
+    if (capped && picks.filter((p) => p.primary_role === c.primary_role).length >= weights.max_same_role) {
+      continue;
+    }
+    let gain = c.score;
+    for (const g of groups) {
+      if (g.modeled && c.covers.includes(g.trait) && !picks.some((p) => p.covers.includes(g.trait))) {
+        gain = gain + weights.coverage * g.share;
+      }
+    }
+    // A runner-up is always a different unit: a lineup holds one form per unit (D-57).
+    if (bestGain === null || gain > bestGain) {
+      if (best !== null && best.unit.unit_id !== c.unit.unit_id) {
+        runner = best;
+        runnerGain = bestGain;
+      }
+      best = c;
+      bestGain = gain;
+    } else if (c.unit.unit_id !== best.unit.unit_id && (runnerGain === null || gain > runnerGain)) {
+      runner = c;
+      runnerGain = gain;
+    }
+  }
+  return [best, bestGain, runner, runnerGain];
+}
+
+// Fill with the next best (model.py greedy, D-71): with no form left under the role limit,
+// the step is rerun without it and the pick is marked as over the limit.
 function greedy(cands, groups, weights, size, banned, meta = null) {
   const picks = [];
   while (picks.length < size) {
-    const units = new Set(picks.map((c) => c.unit.unit_id));
-    let best = null;
-    let bestGain = null;
-    let runner = null;
-    let runnerGain = null;
-    for (const c of cands) {
-      if (banned.has(c.unit.unit_id) || units.has(c.unit.unit_id)) continue;
-      if (picks.filter((p) => p.primary_role === c.primary_role).length >= weights.max_same_role) {
-        continue;
-      }
-      let gain = c.score;
-      for (const g of groups) {
-        if (g.modeled && c.covers.includes(g.trait) && !picks.some((p) => p.covers.includes(g.trait))) {
-          gain = gain + weights.coverage * g.share;
-        }
-      }
-      // A runner-up is always a different unit: a lineup holds one form per unit (D-57).
-      if (bestGain === null || gain > bestGain) {
-        if (best !== null && best.unit.unit_id !== c.unit.unit_id) {
-          runner = best;
-          runnerGain = bestGain;
-        }
-        best = c;
-        bestGain = gain;
-      } else if (c.unit.unit_id !== best.unit.unit_id && (runnerGain === null || gain > runnerGain)) {
-        runner = c;
-        runnerGain = gain;
-      }
+    let over = false;
+    let [best, bestGain, runner, runnerGain] = step(cands, groups, weights, picks, banned, true);
+    if (best === null) {
+      over = true;
+      [best, bestGain, runner, runnerGain] = step(cands, groups, weights, picks, banned, false);
     }
     if (best === null) break;
     picks.push(best);
-    if (meta !== null) meta.push([bestGain, runner, runnerGain]);
+    if (meta !== null) meta.push([bestGain, runner, runnerGain, over]);
   }
   return picks;
 }
@@ -330,7 +352,7 @@ function reasons(c, groups, fps) {
   return out;
 }
 
-function weakPoints(picks, stage, enemies, shares, groups, weights, size, cands = [], banned = new Set()) {
+function weakPoints(picks, stage, enemies, shares, groups, weights, size, over = 0) {
   const out = [];
   for (const g of groups) {
     if (!g.modeled) {
@@ -353,17 +375,11 @@ function weakPoints(picks, stage, enemies, shares, groups, weights, size, cands 
       out.push(`${count} enemy type(s) (${pct(share)}% of the threat) reach at least range ${longest}, the longest in this lineup.`);
     }
   }
-  if (picks.length < size) {
-    // greedy skips only picked units, the banned unit of an alternative and units whose
-    // main role already holds max_same_role slots (same rule as model.py, delta audit 2).
-    const picked = new Set(picks.map((c) => c.unit.unit_id));
-    const left = cands.some((c) => !picked.has(c.unit.unit_id) && !banned.has(c.unit.unit_id));
-    if (left) {
-      out.push(`Only ${picks.length} of ${size} slots are filled: every other cat you could bring has a main role that already holds ${fmtInt(weights.max_same_role)} slots here (the diversity rule, max_same_role in docs/WEIGHTS.md).`);
-    } else {
-      out.push(`Only ${picks.length} of ${size} slots could be filled from your cats.`);
-    }
+  if (over) {
+    out.push(`${over} of ${picks.length} slots hold cats over the role limit: every cat left had a main role that already held ${fmtInt(weights.max_same_role)} slots (the diversity rule, max_same_role in docs/WEIGHTS.md), so the best cats left were added regardless of role.`);
   }
+  // Over-limit filling (D-71) means a lineup is short only when the eligible cats ran out.
+  if (picks.length < size) out.push(`Only ${picks.length} of ${size} slots could be filled from your cats.`);
   return out;
 }
 
@@ -437,7 +453,6 @@ export function rank(data, owned, settings, weights, header) {
     const first = greedy(cands, groups, weights, size, new Set(), firstMeta);
     const found = first.length ? [first] : [];
     const metas = first.length ? [firstMeta] : [];
-    const bans = first.length ? [new Set()] : [];
     const keyOf = (picks) => picks.map((c) => `${c.unit.unit_id}/${c.unit.form}`).sort().join(",");
     for (const p of first) {
       if (found.length >= 3) break;
@@ -446,7 +461,6 @@ export function rank(data, owned, settings, weights, header) {
       if (alt.length && found.every((f) => keyOf(f) !== keyOf(alt))) {
         found.push(alt);
         metas.push(altMeta);
-        bans.push(new Set([p.unit.unit_id]));
       }
     }
     const values = found.map((f) => lineupValue(f, groups, weights));
@@ -461,12 +475,13 @@ export function rank(data, owned, settings, weights, header) {
         rank: n + 1, score: values[i],
         close_call: closeCall(values[i], next, weights),
         slots: picks.map((c, k) => {
-          const [gain, runner, runnerGain] = metas[i][k];
+          const [gain, runner, runnerGain, over] = metas[i][k];
           return {
             row: 1 + Math.floor(k / C.lineup_slots_per_row), position: 1 + (k % C.lineup_slots_per_row),
             unit_id: c.unit.unit_id, form: c.unit.form, unit_name: c.unit.unit_name,
             level_tier: c.tier_name, roles: c.roles,
             close_call: closeCall(gain, runnerGain, weights),
+            over_role_limit: over,
             runner_up: runner === null ? null
               : { unit_id: runner.unit.unit_id, form: runner.unit.form, unit_name: runner.unit.unit_name },
             reasons: reasons(c, groups, C.frames_per_second),
@@ -478,7 +493,8 @@ export function rank(data, owned, settings, weights, header) {
             .map((c) => ({ unit_id: c.unit.unit_id, form: c.unit.form })),
           modeled: g.modeled,
         })),
-        weak_points: weakPoints(picks, stage, enemies, shares, groups, weights, size, cands, bans[i]),
+        weak_points: weakPoints(picks, stage, enemies, shares, groups, weights, size,
+          metas[i].filter((m) => m[3]).length),
         sensitivity: [],
       });
     });
@@ -493,9 +509,10 @@ export function rank(data, owned, settings, weights, header) {
     basis: "modeled", status: "heuristic", stage_id: stage.stage_id, stage_name: stage.stage_name,
     generated_by: { tool: "bc-counters", version: C.tool_version },
     settings: { wallet_level: settings.wallet_level, default_level_tier: settings.default_level_tier },
-    owned: { forms_given: owned.length, forms_missing_from_data: missing, forms_excluded: excluded },
+    owned: { mode: settings.owned_mode, forms_given: owned.length, forms_missing_from_data: missing, forms_excluded: excluded },
     restrictions: stage.restrictions,
     ranked, warnings, lineups, not_scored: notScored, not_modeled: notModeled(stage, enemies, C),
+    data_credit: C.data_credit,
   };
 }
 

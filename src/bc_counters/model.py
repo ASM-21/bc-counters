@@ -19,10 +19,13 @@ from typing import Any
 from bc_counters import __version__
 from bc_counters.contract import (
     BLOCKING_WARNINGS,
+    DATA_CREDIT,
     DISCLAIMER,
     FRAMES_PER_SECOND,
     LINEUP_ROWS,
     LINEUP_SLOTS_PER_ROW,
+    OVER_ROLE_LIMIT_TEXT,
+    OWNED_MODE_TEXTS,
     RELEASE_LABEL,
     SCHEMA_VERSION,
     TRAITS,
@@ -90,6 +93,19 @@ def close_call_text(slot: dict[str, Any]) -> str | None:
     name = ru["unit_name"] or "(no name)"
     return (f"Close call: another cat, {name} (unit {ru['unit_id']}, form {ru['form']}), was "
             "almost as good for this slot.")
+
+
+def over_role_limit_text(slot: dict[str, Any], weights: dict[str, float]) -> str | None:
+    """The line for a slot filled over the role limit (D-71), or None (same in model.js)."""
+    if not slot.get("over_role_limit"):
+        return None
+    return OVER_ROLE_LIMIT_TEXT.replace("{max}", fmt_int(weights["max_same_role"]))
+
+
+def owned_mode_text(result: dict[str, Any]) -> str:
+    """The line naming the owned set a result assumed (D-73; the site uses the same text)."""
+    return OWNED_MODE_TEXTS[result["owned"]["mode"]].replace(
+        "{forms}", str(result["owned"]["forms_given"]))
 
 
 def tier_ids(unit: dict[str, Any]) -> list[str]:
@@ -304,40 +320,58 @@ def lineup_value(picks: list[dict[str, Any]], groups: list[dict[str, Any]],
     return total
 
 
+def _step(cands, groups, weights, picks, banned, capped):
+    """One greedy step: (best, its gain, runner-up, its gain). With capped, a form whose
+    main role already holds max_same_role picks is skipped (the diversity rule)."""
+    units = {c["unit"]["unit_id"] for c in picks}
+    best, best_gain = None, None
+    runner, runner_gain = None, None
+    for c in cands:
+        if c["unit"]["unit_id"] in banned or c["unit"]["unit_id"] in units:
+            continue
+        if capped and sum(1 for p in picks if p["primary_role"] == c["primary_role"]) \
+                >= weights["max_same_role"]:
+            continue
+        gain = c["score"]
+        for g in groups:
+            if g["modeled"] and g["trait"] in c["covers"] and \
+                    not any(g["trait"] in p["covers"] for p in picks):
+                gain = gain + weights["coverage"] * g["share"]
+        if best_gain is None or gain > best_gain:
+            if best is not None and best["unit"]["unit_id"] != c["unit"]["unit_id"]:
+                runner, runner_gain = best, best_gain
+            best, best_gain = c, gain
+        elif c["unit"]["unit_id"] != best["unit"]["unit_id"] and \
+                (runner_gain is None or gain > runner_gain):
+            runner, runner_gain = c, gain
+    return best, best_gain, runner, runner_gain
+
+
 def greedy(cands, groups, weights, size, banned, meta=None):
     """Pick forms by marginal gain. meta, if given, receives per pick (gain, runner-up,
-    runner-up gain): the best eligible form of a different unit at that step, or None.
-    Other forms of the picked unit are never runner-ups: a lineup holds one form per unit
-    (single-source, BCU battle/LineUp.java lines 165 to 175), so they are not an
-    alternative for the slot (D-57)."""
+    runner-up gain, over the role limit): the runner-up is the best eligible form of a
+    different unit at that step, or None. Other forms of the picked unit are never
+    runner-ups: a lineup holds one form per unit (single-source, BCU battle/LineUp.java
+    lines 165 to 175), so they are not an alternative for the slot (D-57).
+
+    Fill with the next best (D-71, Andrew's decision of 2026-11-26): when no form is left
+    under the role limit but slots and forms are, the step is rerun without the limit and
+    the pick is marked as over it. Roles only fill up, so once a step needs this, every
+    later step does too."""
     picks: list[dict[str, Any]] = []
     while len(picks) < size:
-        units = {c["unit"]["unit_id"] for c in picks}
-        best, best_gain = None, None
-        runner, runner_gain = None, None
-        for c in cands:
-            if c["unit"]["unit_id"] in banned or c["unit"]["unit_id"] in units:
-                continue
-            if sum(1 for p in picks if p["primary_role"] == c["primary_role"]) \
-                    >= weights["max_same_role"]:
-                continue
-            gain = c["score"]
-            for g in groups:
-                if g["modeled"] and g["trait"] in c["covers"] and \
-                        not any(g["trait"] in p["covers"] for p in picks):
-                    gain = gain + weights["coverage"] * g["share"]
-            if best_gain is None or gain > best_gain:
-                if best is not None and best["unit"]["unit_id"] != c["unit"]["unit_id"]:
-                    runner, runner_gain = best, best_gain
-                best, best_gain = c, gain
-            elif c["unit"]["unit_id"] != best["unit"]["unit_id"] and \
-                    (runner_gain is None or gain > runner_gain):
-                runner, runner_gain = c, gain
+        over = False
+        best, best_gain, runner, runner_gain = _step(cands, groups, weights, picks, banned,
+                                                     True)
+        if best is None:
+            over = True
+            best, best_gain, runner, runner_gain = _step(cands, groups, weights, picks,
+                                                         banned, False)
         if best is None:
             break
         picks.append(best)
         if meta is not None:
-            meta.append((best_gain, runner, runner_gain))
+            meta.append((best_gain, runner, runner_gain, over))
     return picks
 
 
@@ -401,8 +435,7 @@ def _reasons(c, stage, enemies, shares, groups):
     return out
 
 
-def _weak_points(picks, stage, enemies, shares, groups, weights, size, cands=(),
-                 banned=frozenset()):
+def _weak_points(picks, stage, enemies, shares, groups, weights, size, over=0):
     out = []
     for g in groups:
         if not g["modeled"]:
@@ -423,19 +456,16 @@ def _weak_points(picks, stage, enemies, shares, groups, weights, size, cands=(),
         if count:
             out.append(f"{count} enemy type(s) ({pct(share)}% of the threat) reach at least "
                        f"range {longest}, the longest in this lineup.")
+    if over:
+        out.append(f"{over} of {len(picks)} slots hold cats over the role limit: every cat "
+                   "left had a main role that already held "
+                   f"{fmt_int(weights['max_same_role'])} slots (the diversity rule, "
+                   "max_same_role in docs/WEIGHTS.md), so the best cats left were added "
+                   "regardless of role.")
     if len(picks) < size:
-        # greedy skips only picked units, the banned unit of an alternative and units whose
-        # main role already holds max_same_role slots, so any other eligible unit left
-        # out was stopped by the diversity rule, not missing (delta audit 2).
-        picked = {c["unit"]["unit_id"] for c in picks}
-        left = {c["unit"]["unit_id"] for c in cands} - picked - set(banned)
-        if left:
-            out.append(f"Only {len(picks)} of {size} slots are filled: every other cat you "
-                       "could bring has a main role that already holds "
-                       f"{fmt_int(weights['max_same_role'])} slots here (the diversity rule, "
-                       "max_same_role in docs/WEIGHTS.md).")
-        else:
-            out.append(f"Only {len(picks)} of {size} slots could be filled from your cats.")
+        # Over-limit filling (D-71) means a lineup is short only when the eligible cats ran
+        # out (the banned unit of an alternative aside).
+        out.append(f"Only {len(picks)} of {size} slots could be filled from your cats.")
     return out
 
 
@@ -483,7 +513,6 @@ def rank(stage: dict[str, Any], enemies: dict[int, dict[str, Any]],
         first = greedy(cands, groups, weights, size, set(), first_meta)
         found = [first] if first else []
         metas = [first_meta] if first else []
-        bans: list[set[int]] = [set()] if first else []
         for p in first:
             if len(found) >= 3:
                 break
@@ -494,7 +523,6 @@ def rank(stage: dict[str, Any], enemies: dict[int, dict[str, Any]],
                            for f in found):
                 found.append(alt)
                 metas.append(alt_meta)
-                bans.append({p["unit"]["unit_id"]})
         values = [lineup_value(f, groups, weights) for f in found]
         order = sorted(range(len(found)), key=lambda i: (-values[i], i))[:3]
         for rank_no, i in enumerate(order, start=1):
@@ -509,6 +537,7 @@ def rank(stage: dict[str, Any], enemies: dict[int, dict[str, Any]],
                            "unit_name": c["unit"]["unit_name"], "level_tier": c["tier_name"],
                            "roles": c["roles"],
                            "close_call": close_call(metas[i][n][0], metas[i][n][2], weights),
+                           "over_role_limit": metas[i][n][3],
                            "runner_up": None if metas[i][n][1] is None else {
                                "unit_id": metas[i][n][1]["unit"]["unit_id"],
                                "form": metas[i][n][1]["unit"]["form"],
@@ -521,7 +550,7 @@ def rank(stage: dict[str, Any], enemies: dict[int, dict[str, Any]],
                                              for c in picks if g["trait"] in c["covers"]],
                               "modeled": g["modeled"]} for g in groups],
                 "weak_points": _weak_points(picks, stage, enemies, shares, groups, weights,
-                                            size, cands, bans[i]),
+                                            size, sum(1 for m in metas[i] if m[3])),
                 "sensitivity": [],
             })
         if lineups:
@@ -536,11 +565,12 @@ def rank(stage: dict[str, Any], enemies: dict[int, dict[str, Any]],
         "generated_by": {"tool": "bc-counters", "version": __version__},
         "settings": {"wallet_level": settings["wallet_level"],
                      "default_level_tier": settings["default_level_tier"]},
-        "owned": {"forms_given": len(owned), "forms_missing_from_data": missing,
-                  "forms_excluded": excluded},
+        "owned": {"mode": settings["owned_mode"], "forms_given": len(owned),
+                  "forms_missing_from_data": missing, "forms_excluded": excluded},
         "restrictions": stage["restrictions"],
         "ranked": ranked, "warnings": warnings, "lineups": lineups,
         "not_scored": not_scored, "not_modeled": _not_modeled(stage, enemies),
+        "data_credit": DATA_CREDIT,
     })
 
 

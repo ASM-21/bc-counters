@@ -3,10 +3,12 @@
     "alien_enemy",
     "cost_restriction",
     "multi_crown",
+    "no_named_unit_allowed",
     "starred_enemy",
     "timed_stage",
     "unmodeled_trait_majority"
   ],
+  "data_credit": "game data sourced from BCData (https://git.battlecatsmodding.org/fieryhenry/BCData) which is hosted by fieryhenry (https://codeberg.org/fieryhenry)",
   "disclaimer": "Suggestions, not guarantees. This does not simulate the battle.",
   "frames_per_second": 30,
   "global_not_modeled": [
@@ -22,8 +24,14 @@
   ],
   "lineup_rows": 2,
   "lineup_slots_per_row": 5,
+  "over_role_limit_text": "Over the role limit: every cat left has a main role that already holds {max} slots (max_same_role), so this is the best cat left, picked regardless of role.",
+  "owned_mode_texts": {
+    "own_everything": "Cats: assumed you own every deployable form with a name in this region ({forms} forms; an assumption, not your collection).",
+    "owned_list": "Cats: the {forms} forms in your list.",
+    "typical_collection": "Cats: assumed a typical collection, every Normal, Special, Rare and Super Rare form with a name in this region, no Uber or Legend Rare ({forms} forms; an assumption, docs/DECISIONS.md D-63)."
+  },
   "release_label": "beta",
-  "schema_version": "0.4.0",
+  "schema_version": "0.5.0",
   "tool_version": "0.1.0",
   "traits": [
     "red",
@@ -63,6 +71,7 @@
     "enemy_base_stand_in": "An enemy stands in for the enemy base.",
     "level_above_cap": "A level in your list is above the unit's level cap; the highest computed tier at or below it is used.",
     "multi_crown": "This map has more than one crown level. Crowns are not modeled, so this stage is not ranked.",
+    "no_named_unit_allowed": "This stage's rules allow only cats that have no name in this region's data (they may not be in this version of the game), so no cat the tool can show may be deployed. It is not ranked.",
     "restrictions_crowns_unchecked": "Restrictions and crowns not checked: this stage family is not linked to the game's map numbers.",
     "starred_enemy": "An enemy has a star treasure multiplier. This stage is not ranked.",
     "summon_only_listed": "A form in your list is a unit another cat summons in battle; it is not deployed from the lineup, so it is left out.",

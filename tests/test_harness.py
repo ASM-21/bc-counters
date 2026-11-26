@@ -192,9 +192,10 @@ def test_benchmark_runner_on_a_synthetic_entry(tmp_path):
     from tools import benchmark as bench_tool
     b = service.from_site_data(ROOT / "site" / "data", "en")
     values, _, _ = weights.load()
-    top = service.rank_stage(b, "EX-029-01", service.all_forms(b), bench_tool.SETTINGS,
+    top = service.rank_stage(b, "EX-029-01", service.all_forms(b),
+                             dict(bench_tool.SETTINGS, owned_mode="own_everything"),
                              values)["lineups"][0]["slots"][0]["unit_id"]
-    entry = {"schema_version": "0.4.0", "top_k": 10, "stages": [{
+    entry = {"schema_version": "0.5.0", "top_k": 10, "stages": [{
         "stage_id": "EX-029-01", "region": "en", "game_version": "15.6.1",
         "wiki_url": "https://battlecats.miraheze.org/w/index.php?title=SYNTHETIC&oldid=1",
         "recommended": [{"unit_id": top}, {"unit_id": 9999, "form": 0}],
@@ -205,3 +206,48 @@ def test_benchmark_runner_on_a_synthetic_entry(tmp_path):
     (entry_, result), = bench_tool.run(entry, ROOT / "site" / "data")
     assert (result.matched, result.recommended) == (1, 2)
     assert bench_tool.main([]) == 0
+
+
+HELD_OUT_FIXTURE = ROOT / "tests" / "fixtures" / "benchmark" / "SYNTHETIC_held_out.yml"
+
+
+def test_held_out_set_is_scored_and_reported_apart_from_the_first(capsys):
+    """D-75 (delta audit 2, E-10): the held-out set is scored separately, in every mode,
+    with a chance level and the Uber Rare variant, and never mixed into the first set."""
+    from tools import benchmark as bench_tool
+    data = ROOT / "site" / "data"
+    held = bench_tool.load(HELD_OUT_FIXTURE)
+    assert bench_tool.overlap_stages(bench_tool.load(bench_tool.FILE), held) == []
+    assert bench_tool.main(["--held-out", str(HELD_OUT_FIXTURE)]) == 0
+    out = capsys.readouterr().out.splitlines()
+    for name in ("first set", "held-out set"):
+        for mode in ("own-everything", "typical", "typical-plus-uber"):
+            line = [x for x in out if x.startswith(f"benchmark {name}, {mode}: ")]
+            assert line and "chance about" in line[0], (name, mode)
+    first = [x for x in out if x.startswith("benchmark first set, own-everything: ")][0]
+    assert first.startswith("benchmark first set, own-everything: 20 stage(s)")
+    s = bench_tool.summary(held, data, "typical")
+    assert (s["stages"], s["recommended"]) == (2, 3)
+    assert s["pool"] > 0 and 0 < s["chance"] < 1  # 2 Cats among 10 of hundreds of units
+    uber = bench_tool.summary(held, data, "typical-plus-uber")
+    assert uber["pool"] > s["pool"]  # Uber Rare cats join the owned set
+
+
+def test_held_out_set_must_not_repeat_the_first_set(tmp_path, capsys):
+    from tools import benchmark as bench_tool
+    doc = bench_tool.load(HELD_OUT_FIXTURE)
+    doc["stages"][0]["stage_id"] = "RS-000-00"  # in known_stages.yml
+    path = tmp_path / "SYNTHETIC_held_out.yml"
+    path.write_text(json.dumps(doc))
+    assert bench_tool.main(["--held-out", str(path)]) == 2
+    assert "en RS-000-00" in capsys.readouterr().err
+
+
+def test_empty_held_out_set_says_nothing_to_compare_yet(capsys):
+    from tools import benchmark as bench_tool
+    doc = bench_tool.load(bench_tool.HELD_OUT)
+    assert doc["stages"] == [] or all(e["checked_by"] != "SYNTHETIC" for e in doc["stages"])
+    if not doc["stages"]:
+        assert bench_tool.report("held-out set", doc, ROOT / "site" / "data", False) == [
+            "benchmark held-out set: 0 stage(s) listed; nothing to compare yet "
+            "(docs/BENCHMARKS.md)"]

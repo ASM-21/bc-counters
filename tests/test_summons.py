@@ -13,7 +13,7 @@ from bc_counters.errors import DatasetError
 
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURE = ROOT / "fixtures" / "bc-dataset-en-15.6.1-subset"
-SETTINGS = {"wallet_level": 5, "default_level_tier": "lv30"}
+SETTINGS = {"wallet_level": 5, "default_level_tier": "lv30", "owned_mode": "own_everything"}
 
 
 @pytest.fixture(scope="module")
@@ -44,7 +44,8 @@ def test_own_everything_leaves_out_summons_and_nameless_forms(bundle):
 def test_a_listed_summon_is_left_out_with_a_warning(bundle):
     values, _, _ = weights.load()
     owned = [{"unit_id": 0, "form": 0}, {"unit_id": 732, "form": 0}]
-    r = service.rank_stage(bundle, "RS-000-00", owned, SETTINGS, values)
+    r = service.rank_stage(bundle, "RS-000-00", owned, dict(SETTINGS, owned_mode="owned_list"),
+                           values)
     assert r["owned"]["forms_excluded"] == [{"unit_id": 732, "form": 0,
                                              "reason": "summon_only"}]
     assert any(w["code"] == "summon_only_listed" for w in r["warnings"])

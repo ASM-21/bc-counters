@@ -18,7 +18,7 @@ from bc_counters.errors import (
     InputError,
     explain,
 )
-from bc_counters.model import close_call_text
+from bc_counters.model import close_call_text, over_role_limit_text, owned_mode_text
 from bc_counters.stage_data import StageData
 
 EXIT_CODES = """exit codes:
@@ -66,6 +66,7 @@ def print_result(r: dict) -> None:
     print(f"{r['stage_id']} {r['stage_name'] or '(no name)'}: {r['region']} "
           f"{r['game_version']}")
     print(f"{DISCLAIMER} Status: {r['status']}, basis: {r['basis']}, {r['release_label']}.")
+    print(owned_mode_text(r))
     for w in r["warnings"]:
         print(f"warning: {w['message']}")
     if not r["ranked"]:
@@ -80,6 +81,9 @@ def print_result(r: dict) -> None:
             close_text = close_call_text(s)
             if close_text:
                 print(f"      {close_text}")
+            over_text = over_role_limit_text(s, r["weights"])
+            if over_text:
+                print(f"      {over_text}")
             for reason in s["reasons"]:
                 print(f"      {reason['text']}")
         cov = [f"{c['trait']} {c['share_pct']:.0f}%: "
@@ -117,10 +121,11 @@ def _stage(args: argparse.Namespace) -> int:
     bundle = (service.from_dataset(args.dataset) if args.dataset
               else service.from_site_data(args.data, args.region))
     if args.all:
-        owned_list = service.all_forms(bundle)
+        mode, owned_list = "own_everything", service.all_forms(bundle)
     elif args.typical:
-        owned_list = service.typical_forms(bundle)
+        mode, owned_list = "typical_collection", service.typical_forms(bundle)
     elif args.owned:
+        mode = "owned_list"
         o = owned.load(args.owned)
         if o.region != bundle.region:
             raise InputError(explain(
@@ -136,7 +141,8 @@ def _stage(args: argparse.Namespace) -> int:
                                  "everything"))
     owned_list = service.apply_level_overrides(bundle, owned_list, _levels(args.level))
     values, _, _ = weights.load(args.weights)
-    settings = {"wallet_level": args.wallet, "default_level_tier": args.default_tier}
+    settings = {"wallet_level": args.wallet, "default_level_tier": args.default_tier,
+                "owned_mode": mode}
     result = service.rank_stage(bundle, args.stage_id, owned_list, settings, values)
     if args.json:
         print(json.dumps(result, ensure_ascii=False, sort_keys=True, indent=2))

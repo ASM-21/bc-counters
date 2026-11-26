@@ -46,8 +46,11 @@ def make_cases():
             owned.append(o)
         if rng.random() < 0.2:
             owned.append({"unit_id": 99999, "form": 0})
+        mode = "owned_list"
         if i % 10 == 0:
-            owned = service.all_forms(b)
+            owned, mode = service.all_forms(b), "own_everything"
+        elif i % 10 == 5:  # the typical collection (D-63) exercises over-limit filling (D-71)
+            owned, mode = service.typical_forms(b), "typical_collection"
         w = {}
         for entry in doc["weights"]:
             if isinstance(entry["value"], int) and isinstance(entry["step"], int):
@@ -58,7 +61,8 @@ def make_cases():
             w = {e["id"]: e["value"] for e in doc["weights"]}
         settings = {"wallet_level": rng.randint(1, 10),
                     "default_level_tier": rng.choice(["lv1", "lv10", "lv20", "lv30",
-                                                      "lv40", "lv50"])}
+                                                      "lv40", "lv50"]),
+                    "owned_mode": mode}
         cases.append({"region": region, "stage_id": stage_id, "owned": owned,
                       "settings": settings, "weights": w})
     return cases, bundles
@@ -91,3 +95,7 @@ def test_python_and_javascript_rankings_are_identical(tmp_path):
     assert blocked >= 3 and close >= 10  # the post-audit rules (A-5, A-6) are exercised
     assert all(s["runner_up"] is None or s["runner_up"]["unit_id"] != s["unit_id"]
                for r in js for lu in r["lineups"] for s in lu["slots"])  # D-57
+    over = sum(s["over_role_limit"] for r in js for lu in r["lineups"] for s in lu["slots"])
+    modes = {r["owned"]["mode"] for r in js}
+    assert over >= 10  # fill with the next best (D-71) is exercised
+    assert modes == {"own_everything", "typical_collection", "owned_list"}  # D-73

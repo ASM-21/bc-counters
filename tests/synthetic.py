@@ -142,14 +142,16 @@ def write_release(folder: Path, *, stages: list[dict[str, Any]],
     for f in forms or []:
         key = {"unit_id": f["unit_id"], "form": f["form"]}
         rows["unit_forms"].append(dict(key))
-        f = {k: v for k, v in f.items() if k != "abilities"}
+        nameless = f.get("nameless", False)  # a form with no name in the region (D-41)
+        f = {k: v for k, v in f.items() if k not in ("abilities", "nameless")}
         rows["unit_form_stats"].append(dict({"hp": 100, "attack_1_damage": 10, "range": 140,
                                              "recharge_frames": 60, "cost_eoc1_raw": 100,
                                              "foreswing_frames": 8,
                                              "time_between_attacks_frames": 30},
                                             **f))
-        rows["names"].append(dict(key, lang="en", entity_type="unit_form",
-                                  name=f"SYNTHETIC cat {f['unit_id']}-{f['form']}"))
+        if not nameless:
+            rows["names"].append(dict(key, lang="en", entity_type="unit_form",
+                                      name=f"SYNTHETIC cat {f['unit_id']}-{f['form']}"))
     have = {u["unit_id"] for u in rows["units"]}
     for f in forms or []:
         if f["unit_id"] not in have:

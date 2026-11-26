@@ -2,7 +2,7 @@
 # schemas/weights.schema.json. docs/WEIGHTS.md explains each one and how
 # changing it moves results. None of these is a game fact: they are the
 # model's choices (basis modeled), shown as sliders in the site.
-schema_version: "0.4.0"
+schema_version: "0.5.0"
 weights:
   - id: boss_weight
     value: 2.0

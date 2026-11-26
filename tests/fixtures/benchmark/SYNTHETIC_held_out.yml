@@ -1,0 +1,23 @@
+# SYNTHETIC: tests the held-out benchmark plumbing only (tools/benchmark.py, D-75).
+# Not a wiki reading: the stage IDs are real en stages outside the first set, the
+# recommended lists are made up (unit 0 is the Cat; unit 9999 does not exist).
+schema_version: "0.5.0"
+top_k: 10
+stages:
+  - stage_id: EX-042-00
+    region: en
+    game_version: "15.6.1"
+    wiki_url: https://battlecats.miraheze.org/w/index.php?title=SYNTHETIC&oldid=1
+    recommended:
+      - unit_id: 0
+      - unit_id: 9999
+    checked_by: SYNTHETIC
+    checked_on: "2000-01-01"
+  - stage_id: RS-131-00
+    region: en
+    game_version: "15.6.1"
+    wiki_url: https://battlecats.miraheze.org/w/index.php?title=SYNTHETIC&oldid=2
+    recommended:
+      - unit_id: 0
+    checked_by: SYNTHETIC
+    checked_on: "2000-01-01"

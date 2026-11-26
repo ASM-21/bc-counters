@@ -32,8 +32,9 @@ def release(tmp_path, enemies, forms, abilities=(), name="rel", **kw):
 
 
 def rank(bundle, owned_list=None, stage=STAGE, settings=SETTINGS, w=W):
+    mode = "own_everything" if owned_list is None else "owned_list"
     owned_list = service.all_forms(bundle) if owned_list is None else owned_list
-    return service.rank_stage(bundle, stage, owned_list, settings, w)
+    return service.rank_stage(bundle, stage, owned_list, dict(settings, owned_mode=mode), w)
 
 
 def first_ids(result):
@@ -197,11 +198,20 @@ def test_first_row_only_limits_to_five(tmp_path):
     assert len(slots) == 5 and {s["row"] for s in slots} == {1}
 
 
-def test_role_cap_limits_identical_cats(tmp_path):
+def test_role_cap_then_fill_with_the_next_best(tmp_path):
+    """D-71 (delta audit 2, E-1): eight identical cats share one main role. The first
+    max_same_role picks are within the role limit; the rest are the best cats left, each
+    marked as over the limit, so the lineup holds every eligible cat."""
     forms = [{"unit_id": u, "form": 0} for u in range(8)]
     b = release(tmp_path, [{"enemy_id": 0, "traits": []}], forms)
-    assert len(rank(b)["lineups"][0]["slots"]) == W["max_same_role"]
-    assert len(rank(b, w=dict(W, max_same_role=10))["lineups"][0]["slots"]) == 8
+    cap = int(W["max_same_role"])
+    lineup = rank(b)["lineups"][0]
+    assert [s["over_role_limit"] for s in lineup["slots"]] == [False] * cap + [True] * (8 - cap)
+    assert f"{8 - cap} of 8 slots hold cats over the role limit" in " ".join(lineup["weak_points"])
+    assert "Only 8 of 10 slots could be filled from your cats." in lineup["weak_points"]
+    off = rank(b, w=dict(W, max_same_role=10))["lineups"][0]
+    assert len(off["slots"]) == 8 and not any(s["over_role_limit"] for s in off["slots"])
+    assert not any("over the role limit" in w for w in off["weak_points"])
 
 
 def test_allow_group_keeps_only_listed_units(tmp_path):
@@ -223,17 +233,92 @@ def test_owned_set_smaller_than_lineup(real):
     assert any("slots could be filled" in w for w in r["lineups"][0]["weak_points"])
 
 
-def test_short_lineup_names_the_diversity_rule_when_cats_are_left(real):
-    """Delta audit 2: when eligible cats are left but every one has a main role that is
-    already at max_same_role, the weak point says so instead of blaming the owned list."""
+def test_role_cap_fills_the_remaining_slots_with_the_next_best(real):
+    """D-71 (delta audit 2, E-1): with eligible cats left but every one over the role
+    limit, the remaining slots take the best of them and say so; a lineup is short only
+    when the cats ran out."""
     r = rank(real, None, "EX-029-01", w=dict(W, max_same_role=1))
     lineup = r["lineups"][0]
-    assert len(lineup["slots"]) < 10
-    assert r["owned"]["forms_given"] > len(lineup["slots"])
-    short = [w for w in lineup["weak_points"] if w.startswith("Only ")]
-    assert len(short) == 1
-    assert "diversity rule" in short[0] and "holds 1 slots here" in short[0]
-    assert "could be filled from your cats" not in short[0]
+    eligible = {o["unit_id"] for o in service.all_forms(real)
+                if real.units[(o["unit_id"], o["form"])]["scored"]}
+    assert len(lineup["slots"]) == min(10, len(eligible))
+    flags = [s["over_role_limit"] for s in lineup["slots"]]
+    assert any(flags) and flags == sorted(flags)  # within the limit first, then over it
+    within = [s for s in lineup["slots"] if not s["over_role_limit"]]
+    assert len(within) <= 5  # one per main role at most (five main roles)
+    over = sum(flags)
+    assert [w for w in lineup["weak_points"] if "over the role limit" in w] == [
+        f"{over} of {len(flags)} slots hold cats over the role limit: every cat left had a "
+        "main role that already held 1 slots (the diversity rule, max_same_role in "
+        "docs/WEIGHTS.md), so the best cats left were added regardless of role."]
+    assert not any("diversity rule" in w and w.startswith("Only ") for w in lineup["weak_points"])
+
+
+def test_a_stage_with_a_capped_lineup_now_holds_ten_cats():
+    """D-71 on real data: RH-008-00 with the typical collection stopped at 6 cats before
+    (delta audit 2, E-1: 596 en stages were short in that mode); it now holds 10."""
+    b = service.from_site_data(ROOT / "site" / "data", "en")
+    r = service.rank_stage(b, "RH-008-00", service.typical_forms(b),
+                           dict(SETTINGS, owned_mode="typical_collection"), W)
+    for lineup in r["lineups"]:
+        assert len(lineup["slots"]) == 10
+    slots = r["lineups"][0]["slots"]
+    assert 0 < sum(s["over_role_limit"] for s in slots) < 10
+    assert not any(w.startswith("Only ") for w in r["lineups"][0]["weak_points"])
+
+
+def test_allow_list_with_no_named_unit_is_not_ranked(tmp_path):
+    """D-72 (delta audit 2, E-8): a stage whose allow-list leaves no unit with a name in
+    the region gets a warning instead of a ranking; with one named unit allowed it ranks."""
+    forms = [{"unit_id": 0, "form": 0}, {"unit_id": 1, "form": 0, "nameless": True}]
+    rule = [{"stage_id": STAGE, "unit_group_id": 7, "applies_to_whole_map": True}]
+    b = release(tmp_path, [{"enemy_id": 0, "traits": []}], forms, restrictions=rule,
+                groups={7: ("allow", [1])}, name="a")
+    r = rank(b, [{"unit_id": 1, "form": 0}])
+    assert not r["ranked"] and not r["lineups"]
+    assert [w["code"] for w in r["warnings"] if w["blocks_ranking"]] == ["no_named_unit_allowed"]
+    b2 = release(tmp_path, [{"enemy_id": 0, "traits": []}], forms, restrictions=rule,
+                 groups={7: ("allow", [0, 1])}, name="b")
+    assert rank(b2)["ranked"]
+
+
+def test_allow_lists_with_no_named_unit_in_the_real_data():
+    """In en 15.6.1, 27 stages allow only units with no en name: RC-078 (units 249 to 254,
+    already not ranked for its crowns), RC-179 to RC-182 (units 626 to 628) and RC-203
+    (units 701 to 704). The last 22 are the ones delta audit 2 found ranked with no
+    possible lineup (E-8); jp names those units and ranks the stages."""
+    import json as _json
+
+    from bc_counters.contract import BLOCKING_WARNINGS
+    data = ROOT / "site" / "data"
+    profiles = [p for f in (data / "en" / "stages").glob("*.json")
+                for p in _json.loads(f.read_text())["profiles"]]
+    flagged = sorted(p["stage_id"] for p in profiles if "no_named_unit_allowed" in p["warnings"])
+    assert {s.rsplit("-", 1)[0] for s in flagged} == {"RC-078", "RC-179", "RC-180", "RC-181",
+                                                       "RC-182", "RC-203"}
+    only = [p["stage_id"] for p in profiles if "no_named_unit_allowed" in p["warnings"]
+            and not set(p["warnings"]) - {"no_named_unit_allowed"} & BLOCKING_WARNINGS]
+    assert (len(flagged), len(only)) == (27, 22)
+    assert all(not p["rankable"] for p in profiles if p["stage_id"] in flagged)
+    jp = service.from_site_data(data, "jp")
+    assert "no_named_unit_allowed" not in jp.stages["RC-179-00"]["warnings"]
+
+
+def test_late_only_alien_still_blocks_the_stage(tmp_path):
+    """D-59 and delta audit 2, E-11: the late filler rule leaves a line out of the threat,
+    not out of the reasons a stage is not ranked."""
+    spawns = [{"stage_id": STAGE, "enemy_id": 0, "spawn_count": 2},
+              {"stage_id": STAGE, "enemy_id": 1, "spawn_count": 1, "first_spawn_frames": 27000},
+              {"stage_id": STAGE, "enemy_id": 2, "spawn_count": 1, "first_spawn_frames": 27000}]
+    b = release(tmp_path, [{"enemy_id": 0, "traits": []},
+                           {"enemy_id": 1, "traits": ["alien"]},
+                           {"enemy_id": 2, "traits": [], "star_code": 1}],
+                [{"unit_id": 0, "form": 0}], spawns=spawns)
+    stage = b.stages[STAGE]
+    assert [s["enemy_id"] for s in stage["spawns"]] == [0]
+    assert {x["enemy_id"] for x in stage["late_spawns"]} == {1, 2}
+    assert {"alien_enemy", "starred_enemy"} <= set(stage["warnings"])
+    assert not stage["rankable"] and not rank(b)["ranked"]
 
 
 def test_empty_owned_set_is_ranked_with_no_lineup(real):

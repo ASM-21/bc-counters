@@ -2,7 +2,7 @@
 // ranks with model.js. Everything the user enters stays in this browser; the
 // share link puts the settings in the URL hash, which browsers do not send to
 // the server.
-import { closeCallText, prepare, rank } from "./model.js";
+import { closeCallText, overRoleLimitText, ownedModeText, prepare, rank } from "./model.js";
 
 const $ = (id) => document.getElementById(id);
 const state = { region: "en", stageId: null, cache: {}, weightsDoc: null, messages: null };
@@ -161,6 +161,7 @@ function renderResult(r) {
   box.append(el("p", { class: "warn" }, el("strong", { text: r.disclaimer }),
     ` Status: ${r.status}. Basis: ${r.basis}. Release: ${r.release_label}.`));
   box.append(el("h3", { text: `${r.stage_name || "(no name)"} [${r.stage_id}], ${r.region} ${r.game_version}` }));
+  box.append(el("p", { text: ownedModeText(r, state.messages) }));
   if (r.warnings.length) box.append(listOf(r.warnings.map((w) => `Warning: ${w.message}`)));
   if (!r.ranked) box.append(el("p", { text: "No ranking for this stage; see the warning above." }));
   if (r.ranked && !r.lineups.length) box.append(el("p", { text: "None of your cats can be used here." }));
@@ -170,8 +171,10 @@ function renderResult(r) {
     const ol = el("ol");
     for (const s of lineup.slots) {
       const d = el("details");
-      d.append(el("summary", { text: `Row ${s.row}, slot ${s.position}: ${s.unit_name || "(no name)"} (unit ${s.unit_id}, form ${s.form})${s.roles.length ? `: ${s.roles.join(", ")}` : ""}${s.close_call ? " (close call)" : ""}` }));
+      d.append(el("summary", { text: `Row ${s.row}, slot ${s.position}: ${s.unit_name || "(no name)"} (unit ${s.unit_id}, form ${s.form})${s.roles.length ? `: ${s.roles.join(", ")}` : ""}${s.close_call ? " (close call)" : ""}${s.over_role_limit ? " (over the role limit)" : ""}` }));
       const reasonTexts = s.reasons.map((x) => x.text);
+      const overText = overRoleLimitText(s, r.weights, state.messages);
+      if (overText) reasonTexts.unshift(overText);
       const closeText = closeCallText(s);
       if (closeText) reasonTexts.unshift(closeText);
       d.append(listOf(reasonTexts));
@@ -239,7 +242,9 @@ async function go() {
       owned = parsed.owned;
     }
     const weights = currentWeights();
-    const settings = { wallet_level: Number($("wallet").value), default_level_tier: $("tier").value };
+    const ownedMode = { all: "own_everything", typical: "typical_collection", list: "owned_list" }[mode];
+    const settings = { wallet_level: Number($("wallet").value), default_level_tier: $("tier").value,
+      owned_mode: ownedMode };
     const header = { region: index.region, game_version: index.game_version, inputs: index.inputs, weights };
     const result = rank(prepare(stage, enemies, units, state.messages), owned, settings, weights, header);
     renderResult(result);

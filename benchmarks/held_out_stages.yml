@@ -1,0 +1,13 @@
+# Benchmark, held-out set (docs/DECISIONS.md D-75; schemas/benchmark.schema.json; the
+# same format as benchmarks/known_stages.yml). Stages that played no part in defining the
+# typical collection (D-63): a seeded sample (seed 20261126) of en stages the tool ranks
+# that are not in known_stages.yml. Each entry gives the stage, a permanent wiki revision
+# link (with oldid) and the bc-dataset unit IDs of the cats linked in the page's Strategy
+# section. Entries come from people reading the wiki; the tool never adds or guesses one,
+# and never copies wiki text (the wiki's text is CC BY-SA 4.0).
+#
+# Empty until the wiki pages are read. `python tools/benchmark.py` scores this set
+# separately from the first 20 stages and stops if a stage is in both files.
+schema_version: "0.5.0"
+top_k: 10
+stages: []

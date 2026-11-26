@@ -21,7 +21,7 @@
 # proposed; the only additions are this file's schema_version and top_k and a notes line
 # per entry saying how recommended was made. Five "Growing" stages exist as identical RS,
 # RB and EX copies; the RS copy is used and the others are named in a comment.
-schema_version: "0.4.0"
+schema_version: "0.5.0"
 top_k: 10
 stages:
   - stage_id: RS-000-00

@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { closeCallText, fmt1, fmt2, fmtInt, pickTier, prepare, rank } from "../../site/app/model.js";
+import { closeCallText, fmt1, fmt2, fmtInt, overRoleLimitText, ownedModeText, pickTier, prepare, rank } from "../../site/app/model.js";
 
 test("fmtInt rounds half up", () => {
   assert.equal(fmtInt(2.5), "3");
@@ -53,7 +53,7 @@ test("rank never names another form of the picked cat as runner-up", () => {
     .weights.map((w) => [w.id, w.value]));
   weights.close_call_pct = 5;
   const run = (units) => rank(prepare(stage, enemies, { units }, C), units.map((u) => ({ unit_id: u.unit_id, form: u.form })),
-    { wallet_level: 5, default_level_tier: "lv30" }, weights, {});
+    { wallet_level: 5, default_level_tier: "lv30", owned_mode: "owned_list" }, weights, {});
   const three = run([unit(0, 0, 1000), unit(0, 1, 999), unit(1, 0, 600)]).lineups[0].slots[0];
   assert.deepEqual([three.unit_id, three.form, three.runner_up.unit_id], [0, 0, 1]);
   assert.equal(three.close_call, false);
@@ -62,9 +62,10 @@ test("rank never names another form of the picked cat as runner-up", () => {
   assert.equal(two.close_call, false);
 });
 
-// Delta audit 2: a short lineup says whether cats ran out or the diversity rule stopped
-// them. Four SYNTHETIC units with the same stats share one main role.
-test("a short lineup names the diversity rule when cats are left", () => {
+// D-71 (delta audit 2, E-1): once every cat left is over the role limit, the remaining
+// slots take the best of them, each marked; a lineup is short only when cats ran out.
+// Four SYNTHETIC units with the same stats share one main role.
+test("a capped lineup is filled with the next best and says so", () => {
   const C = JSON.parse(readFileSync(new URL("../../site/data/messages.json", import.meta.url)));
   const unit = (unit_id) => ({
     unit_id, form: 0, unit_name: `SYNTHETIC ${unit_id}`, deployable: true, scored: true,
@@ -80,12 +81,22 @@ test("a short lineup names the diversity rule when cats are left", () => {
   const weights = Object.fromEntries(JSON.parse(readFileSync(new URL("../../site/data/weights.json", import.meta.url)))
     .weights.map((w) => [w.id, w.value]));
   const run = (units, w) => rank(prepare(stage, enemies, { units }, C), units.map((u) => ({ unit_id: u.unit_id, form: u.form })),
-    { wallet_level: 5, default_level_tier: "lv30" }, w, {});
+    { wallet_level: 5, default_level_tier: "lv30", owned_mode: "owned_list" }, w, {});
   const four = [unit(0), unit(1), unit(2), unit(3)];
-  const capped = run(four, { ...weights, max_same_role: 2 }).lineups[0];
-  assert.equal(capped.slots.length, 2);
-  const shortCapped = capped.weak_points.filter((w) => w.startsWith("Only "));
-  assert.deepEqual(shortCapped, ["Only 2 of 10 slots are filled: every other cat you could bring has a main role that already holds 2 slots here (the diversity rule, max_same_role in docs/WEIGHTS.md)."]);
+  const capped = run(four, { ...weights, max_same_role: 2 });
+  const lineup = capped.lineups[0];
+  assert.deepEqual(lineup.slots.map((s) => s.over_role_limit), [false, false, true, true]);
+  assert.deepEqual(lineup.weak_points.filter((w) => w.includes("over the role limit")),
+    ["2 of 4 slots hold cats over the role limit: every cat left had a main role that already held 2 slots (the diversity rule, max_same_role in docs/WEIGHTS.md), so the best cats left were added regardless of role."]);
+  assert.deepEqual(lineup.weak_points.filter((w) => w.startsWith("Only ")), ["Only 4 of 10 slots could be filled from your cats."]);
+  assert.equal(overRoleLimitText(lineup.slots[2], { max_same_role: 2 }, C),
+    "Over the role limit: every cat left has a main role that already holds 2 slots (max_same_role), so this is the best cat left, picked regardless of role.");
+  assert.equal(overRoleLimitText(lineup.slots[0], { max_same_role: 2 }, C), null);
   const few = run(four, { ...weights, max_same_role: 10 }).lineups[0];
+  assert.ok(few.slots.every((s) => !s.over_role_limit));
   assert.deepEqual(few.weak_points.filter((w) => w.startsWith("Only ")), ["Only 4 of 10 slots could be filled from your cats."]);
+  // D-73 and D-74: the owned mode line and the credit sentence.
+  assert.equal(capped.owned.mode, "owned_list");
+  assert.equal(ownedModeText(capped, C), "Cats: the 4 forms in your list.");
+  assert.equal(capped.data_credit, "game data sourced from BCData (https://git.battlecatsmodding.org/fieryhenry/BCData) which is hosted by fieryhenry (https://codeberg.org/fieryhenry)");
 });

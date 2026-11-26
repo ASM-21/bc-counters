@@ -12,7 +12,7 @@ benchmarks/known_stages.yml: human-curated stages with wiki-recommended units. T
 
 | Field | Type | Required | Nullable | Unit | Description | Example |
 |---|---|---|---|---|---|---|
-| `schema_version` | string | yes | no | none | Version of this file's schema, SemVer. The schema's default is the current version. | `"0.4.0"` |
+| `schema_version` | string | yes | no | none | Version of this file's schema, SemVer. The schema's default is the current version. | `"0.5.0"` |
 | `stages` | array | yes | no | none | The curated stages. | `[]` |
 | `stages[].checked_by` | string | yes | no | none | GitHub user name of the person who filled the entry. | `"ASM-21"` |
 | `stages[].checked_on` | string | yes | no | none | Date, YYYY-MM-DD. | `"2026-11-02"` |
@@ -48,7 +48,7 @@ site/data/<region>/enemies.json: base data of every enemy. basis: source.
 | `generated_by` | ref #/$defs/generated_by | yes | no | none | Which tool and version wrote the file. | `{"tool": "bc-counters", "version": "0.1.0"}` |
 | `inputs` | ref #/$defs/inputs | yes | no | none | Provenance of the inputs. | `{"bc_calc": null}` |
 | `region` | string | yes | no | none | Region code (suite contract): en, jp, kr or tw. | `"en"` |
-| `schema_version` | string | yes | no | none | Version of this file's schema, SemVer. The schema's default is the current version. | `"0.4.0"` |
+| `schema_version` | string | yes | no | none | Version of this file's schema, SemVer. The schema's default is the current version. | `"0.5.0"` |
 | `$defs.generated_by.tool` | string | yes | no | none | Tool name; always bc-counters. | `"bc-counters"` |
 | `$defs.generated_by.version` | string | yes | no | none | bc-counters version, SemVer. | `"0.1.0"` |
 | `$defs.inputs.bc_calc` | object or null | yes | yes | none | The bc-calc release used, or null when no number in the file came from bc-calc. | `null` |
@@ -89,7 +89,7 @@ fixtures/<name>/PROVENANCE.json: where a small real fixture was cut from, which 
 | `release_zip.bytes` | integer | yes | no | bytes | Size. | `41567044` |
 | `release_zip.name` | string | yes | no | none | File name. | `"bc-dataset-en-14.7.0.zip"` |
 | `release_zip.sha256` | string | yes | no | none | SHA-256 of the zip. | `"00000000000000000000000000000000000000000000000000000000...` |
-| `schema_version` | string | yes | no | none | Version of this file's schema, SemVer. The schema's default is the current version. | `"0.4.0"` |
+| `schema_version` | string | yes | no | none | Version of this file's schema, SemVer. The schema's default is the current version. | `"0.5.0"` |
 | `selection` | object | yes | no | none | Which rows were kept. | `{"stage_ids": ["RS-000-00"], "unit_ids": [0]}` |
 | `selection.rule` | string | yes | no | none | The rule in plain words. | `"Enemies spawned by the kept stages; names of kept rows."` |
 | `selection.stage_ids` | array | yes | no | none | Stages kept, with all their spawn lines. | `["RS-000-00"]` |
@@ -122,7 +122,7 @@ tests/golden/*.yml: one human observation, in the game or on a wiki revision, th
 | `observed_by` | string | yes | no | none | GitHub user name of the person, or 'maintainer'. | `"ASM-21"` |
 | `observed_on` | string | yes | no | none | Date of the check, YYYY-MM-DD. | `"2026-11-02"` |
 | `region` | string | yes | no | none | Region of the game or wiki page checked. | `"en"` |
-| `schema_version` | string | yes | no | none | Version of this file's schema, SemVer. The schema's default is the current version. | `"0.4.0"` |
+| `schema_version` | string | yes | no | none | Version of this file's schema, SemVer. The schema's default is the current version. | `"0.5.0"` |
 
 ## Lineup result
 
@@ -133,6 +133,7 @@ What `bc-counters stage --json` prints and the site shows: up to three ranked li
 | Field | Type | Required | Nullable | Unit | Description | Example |
 |---|---|---|---|---|---|---|
 | `basis` | string | yes | no | none | Always modeled. | `"modeled"` |
+| `data_credit` | string | yes | no | none | The credit BCData's maintainer asked for, in his words, for the game data behind the result (docs/DECISIONS.md D-67, D-74). | `"game data sourced from BCData (https://git.battlecatsmod...` |
 | `disclaimer` | string | yes | no | none | Shown on every result (spec section 6). | `"Suggestions, not guarantees. This does not simulate the ...` |
 | `game_version` | string | yes | no | none | Game version of the data, as bc-dataset writes it (suite contract); compare as integer tuples. | `"14.7.0"` |
 | `generated_by` | ref #/$defs/generated_by | yes | no | none | Which tool and version. | `{"tool": "bc-counters"}` |
@@ -158,6 +159,7 @@ What `bc-counters stage --json` prints and the site shows: up to three ranked li
 | `lineups[].slots[].close_call` | boolean | yes | no | none | True when the best owned form of another cat for this slot came within close_call_pct percent of this one's pick gain (a near-tie, D-53, D-57). basis: modeled. | `false` |
 | `lineups[].slots[].form` | integer | yes | no | none | Form index as bc-dataset numbers forms: 0 normal, 1 evolved, 2 true, 3 ultra (suite contract). | `0` |
 | `lineups[].slots[].level_tier` | string | yes | no | none | Tier used. | `"lv30"` |
+| `lineups[].slots[].over_role_limit` | boolean | yes | no | none | True when every cat left had a main role that already held max_same_role slots, so this slot took the best cat left regardless of role (fill with the next best, docs/DECISIONS.md D-71). basis: modeled. | `false` |
 | `lineups[].slots[].position` | integer | yes | no | none | Position in the row, 1 to 5. | `1` |
 | `lineups[].slots[].reasons` | array | yes | no | none | Why this form is here. | `[]` |
 | `lineups[].slots[].reasons[].numbers` | object | yes | no | none | The numbers in the text, by name. | `{"hp": 1500}` |
@@ -187,11 +189,12 @@ What `bc-counters stage --json` prints and the site shows: up to three ranked li
 | `owned.forms_missing_from_data` | array | yes | no | none | Forms this data version lacks; ignored (DECISIONS I-9). | `[]` |
 | `owned.forms_missing_from_data[].form` | integer | yes | no | none | Form index as bc-dataset numbers forms: 0 normal, 1 evolved, 2 true, 3 ultra (suite contract). | `0` |
 | `owned.forms_missing_from_data[].unit_id` | integer | yes | no | none | Unit ID as bc-dataset assigns it (suite contract); 0 is the Cat. | `0` |
+| `owned.mode` | string | yes | no | none | Which owned set the result assumed: own_everything (every deployable form with a name in the region), typical_collection (those of rarity Normal to Super Rare, D-63) or owned_list (an owned.json or a typed list). The first two are assumptions (docs/DECISIONS.md D-73). | `"owned_list"` |
 | `ranked` | boolean | yes | no | none | False when a warning replaces the ranking. | `true` |
 | `region` | string | yes | no | none | Region code (suite contract): en, jp, kr or tw. | `"en"` |
 | `release_label` | string | yes | no | none | beta until a human has filled and reviewed the benchmark. | `"beta"` |
 | `restrictions` | ref #/$defs/restrictions | yes | no | none | The stage's lineup rules, or null. | `null` |
-| `schema_version` | string | yes | no | none | Version of this file's schema, SemVer. The schema's default is the current version. | `"0.4.0"` |
+| `schema_version` | string | yes | no | none | Version of this file's schema, SemVer. The schema's default is the current version. | `"0.5.0"` |
 | `settings` | object | yes | no | none | Settings used. | `{"wallet_level": 5}` |
 | `settings.default_level_tier` | string | yes | no | none | Tier for forms with no level given. | `"lv30"` |
 | `settings.wallet_level` | integer | yes | no | none | Wallet setting 1 to 10 (a modeled knob, not a game level; OQ-8). | `5` |
@@ -244,13 +247,16 @@ site/data/messages.json: the contract constants and texts the browser model read
 | Field | Type | Required | Nullable | Unit | Description | Example |
 |---|---|---|---|---|---|---|
 | `blocking_warnings` | array | yes | no | none | Codes that replace the ranking. | `["timed_stage"]` |
+| `data_credit` | string | yes | no | none | BCData's credit sentence (D-67, D-74). | `"game data sourced from BCData (https://git.battlecatsmod...` |
 | `disclaimer` | string | yes | no | none | Shown on every result. | `"Suggestions, not guarantees. This does not simulate the ...` |
 | `frames_per_second` | integer | yes | no | frames | Frame rate (bc-calc frames.py). | `30` |
 | `global_not_modeled` | array | yes | no | none | Lines shown in every not-modeled list. | `["Combos, talents and orbs."]` |
 | `lineup_rows` | integer | yes | no | none | Lineup rows (single-source). | `2` |
 | `lineup_slots_per_row` | integer | yes | no | none | Slots per row (single-source). | `5` |
+| `over_role_limit_text` | string | yes | no | none | Line shown on a slot filled over the role limit; {max} is max_same_role (D-71). | `"Over the role limit: every cat left has a main role that...` |
+| `owned_mode_texts` | object | yes | no | none | Owned-set mode to the line shown on a result; {forms} is the number of forms given (D-73). | `{"owned_list": "Cats: the {forms} forms in your list."}` |
 | `release_label` | string | yes | no | none | Release label. | `"beta"` |
-| `schema_version` | string | yes | no | none | Version of this file's schema, SemVer. The schema's default is the current version. | `"0.4.0"` |
+| `schema_version` | string | yes | no | none | Version of this file's schema, SemVer. The schema's default is the current version. | `"0.5.0"` |
 | `tool_version` | string | yes | no | none | bc-counters version. | `"0.1.0"` |
 | `traits` | array | yes | no | none | Trait names in model order. | `["red"]` |
 | `typical_rarity_codes` | array | yes | no | none | Rarity codes of the typical collection (D-63; an assumption). | `[0, 1, 2, 3]` |
@@ -287,7 +293,7 @@ site/data/PROVENANCE.json: what built the site's data files, from which inputs, 
 | `generated_by` | ref #/$defs/generated_by | yes | no | none | Which tool and version wrote the files. | `{"tool": "bc-counters"}` |
 | `notes` | array | yes | no | none | Plain notes, for example that the data is a fixture build. | `[]` |
 | `regions` | object | yes | no | none | Region code to the provenance of its inputs. | `{}` |
-| `schema_version` | string | yes | no | none | Version of this file's schema, SemVer. The schema's default is the current version. | `"0.4.0"` |
+| `schema_version` | string | yes | no | none | Version of this file's schema, SemVer. The schema's default is the current version. | `"0.5.0"` |
 | `$defs.generated_by.tool` | string | yes | no | none | Tool name; always bc-counters. | `"bc-counters"` |
 | `$defs.generated_by.version` | string | yes | no | none | bc-counters version, SemVer. | `"0.1.0"` |
 | `$defs.inputs.bc_calc` | object or null | yes | yes | none | The bc-calc release used, or null when no number in the file came from bc-calc. | `null` |
@@ -324,7 +330,7 @@ site/data/<region>/stages/<FAMILY>.json: what each stage throws at the player, f
 | `labels` | array | yes | no | none | Verification label of each field. | `[]` |
 | `profiles` | array | yes | no | none | Threat profiles, sorted by stage_id. | `[]` |
 | `region` | string | yes | no | none | Region code (suite contract): en, jp, kr or tw. | `"en"` |
-| `schema_version` | string | yes | no | none | Version of this file's schema, SemVer. The schema's default is the current version. | `"0.4.0"` |
+| `schema_version` | string | yes | no | none | Version of this file's schema, SemVer. The schema's default is the current version. | `"0.5.0"` |
 | `stage_family` | string | yes | no | none | The family code. | `"RS"` |
 | `$defs.generated_by.tool` | string | yes | no | none | Tool name; always bc-counters. | `"bc-counters"` |
 | `$defs.generated_by.version` | string | yes | no | none | bc-counters version, SemVer. | `"0.1.0"` |
@@ -409,7 +415,7 @@ site/data/<region>/stage_index.json: the stage search list.
 | `generated_by` | ref #/$defs/generated_by | yes | no | none | Which tool and version wrote the file. | `{"tool": "bc-counters", "version": "0.1.0"}` |
 | `inputs` | ref #/$defs/inputs | yes | no | none | Provenance of the inputs. | `{"bc_calc": null}` |
 | `region` | string | yes | no | none | Region code (suite contract): en, jp, kr or tw. | `"en"` |
-| `schema_version` | string | yes | no | none | Version of this file's schema, SemVer. The schema's default is the current version. | `"0.4.0"` |
+| `schema_version` | string | yes | no | none | Version of this file's schema, SemVer. The schema's default is the current version. | `"0.5.0"` |
 | `stages` | array | yes | no | none | Stages, sorted by stage_id. | `[]` |
 | `stages[].rankable` | boolean | yes | no | none | False when a warning replaces the ranking at the default weights (the stage's blocking features, or half or more of the threat in unmodeled traits). | `true` |
 | `stages[].stage_family` | string | yes | no | none | Family code. | `"RS"` |
@@ -444,7 +450,7 @@ config/summon_units.yml: units another cat summons in battle, written by tools/s
 | Field | Type | Required | Nullable | Unit | Description | Example |
 |---|---|---|---|---|---|---|
 | `regions` | object | yes | no | none | Region code to its list. | `{}` |
-| `schema_version` | string | yes | no | none | Version of this file's schema, SemVer. The schema's default is the current version. | `"0.4.0"` |
+| `schema_version` | string | yes | no | none | Version of this file's schema, SemVer. The schema's default is the current version. | `"0.5.0"` |
 | `$defs.entry.battlecatsinfo_commit` | string | yes | no | none | battlecatsinfo commit read. | `"4baf8c1b00000000000000000000000000000000"` |
 | `$defs.entry.battlecatsinfo_only` | array | yes | no | none | Units with no file in bcdata_folder (newer than it) that battlecatsinfo marks as summoned and whose every form costs 0 in the bc-dataset release of game_version (single-source; their summoners are UNKNOWN; docs/DECISIONS.md D-66). | `[838]` |
 | `$defs.entry.bcdata_commit` | string | yes | no | none | BCData commit read. | `"ce139aac00000000000000000000000000000000"` |
@@ -471,7 +477,7 @@ site/data/<region>/units.json: what each form offers, from bc-dataset and bc-cal
 | `level_tiers[].level` | integer | yes | no | level | Total level (base plus plus level). | `30` |
 | `level_tiers[].tier_id` | string | yes | no | none | Tier id. | `"lv30"` |
 | `region` | string | yes | no | none | Region code (suite contract): en, jp, kr or tw. | `"en"` |
-| `schema_version` | string | yes | no | none | Version of this file's schema, SemVer. The schema's default is the current version. | `"0.4.0"` |
+| `schema_version` | string | yes | no | none | Version of this file's schema, SemVer. The schema's default is the current version. | `"0.5.0"` |
 | `treasures` | object | yes | no | none | Treasure values used (a modeled assumption: bc-calc's maximum for attack and health, no fruit). | `{"attack": 300}` |
 | `treasures.attack` | integer | yes | no | none | Attack treasure. | `300` |
 | `treasures.health` | integer | yes | no | none | Health treasure. | `300` |
@@ -540,7 +546,7 @@ Every constant of the ranking model (spec section 5). docs/WEIGHTS.md explains e
 
 | Field | Type | Required | Nullable | Unit | Description | Example |
 |---|---|---|---|---|---|---|
-| `schema_version` | string | yes | no | none | Version of this file's schema, SemVer. The schema's default is the current version. | `"0.4.0"` |
+| `schema_version` | string | yes | no | none | Version of this file's schema, SemVer. The schema's default is the current version. | `"0.5.0"` |
 | `weights` | array | yes | no | none | The constants, sorted by id. | `[]` |
 | `weights[].description` | string | yes | no | none | What the constant does, in plain words. | `"Weight of trait coverage in the lineup score."` |
 | `weights[].effect` | string | yes | no | none | How raising it changes results. | `"Raising it favors cats that counter the stage's traits."` |
