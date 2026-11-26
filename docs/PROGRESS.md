@@ -23,7 +23,9 @@ Andrew's answers (2026-11-11): D-59 kept, D-60 done as the typical collection (D
 
 Live data (2026-11-19 and 2026-11-20, D-65 to D-70): the orchestrator replaced the bc-dataset inputs with f48d1eb (en, kr and tw 15.6.1, jp 15.7.2, from BCData's live host); site/data, the fixture (now fixtures/bc-dataset-en-15.6.1-subset) and the summon list were rebuilt with the repo's own tools; the vendored bc-calc wheel is unchanged until launch (Andrew's decision). en: 5,473 stages, 2,901 ranked (was 5,025 and 2,661); 2,155 forms, 1,230 scored (was 2,062 and 1,201). Golden cases 7 of 7 pass after re-pinning to 15.6.1. Benchmark: own everything 1 of 91 (unchanged), typical 8 of 91 against chance 2.4 (was 9 against 2.5; RND-005-02 is now multi-crown and not ranked; on the 19 stages ranked in both, unchanged). Close-call margin kept at 2 percent. Gaps: the villain trait, the delay ability and new unit-file cells are not published by bc-dataset (OQ-19), the RPR family is missing, and en may be a version behind. `make verify` (also with CI=true) and `make ship-check` pass from a fresh clone of the head.
 
-Commits since the last audited head (8141947), not yet audited (also listed in docs/AUDIT.md, "Post-audit changes" in the delta audit section):
+Delta audit 2 (2026-11-25 and 2026-11-26) of 8141947..d5ff207, top section of docs/AUDIT.md: ship after the listed fixes, as v0.x beta, behind the launch gates. Findings: 0 blocker, 1 major (E-1: lineups with empty slots on 405 to 596 en stages because of `max_same_role`; its wrong explanation fixed, the behaviour open for Andrew), 11 minor (6 fixed: E-2 summoning line, E-3 CLI owned-set options, E-4 README claim markers, E-5 golden notes, E-6 ACCURACY legend, E-7 announcement; 5 open: E-8 to E-12). Re-derived 32 of 32 outputs from the f48d1eb zips (seed 20261125); site/data is byte-identical to a fresh build. Fix commits: b8527d8, 89e5e4f, bc5bb63, 8c1adfa, b46d8cd, c435e82 and the report commit. `make verify` (also with CI=true) and `make ship-check` pass from a fresh clone after the fixes.
+
+Commits audited by delta audit 2 (also listed in docs/AUDIT.md, "Post-audit changes" in the first delta audit section):
 - d2e3a4b (2026-11-09) C-6, summon list schema version (D-58)
 - 75db059 (2026-11-09) C-5, runner-ups are other cats (D-57)
 - 91fe829 (2026-11-11) wiki checks: golden cases, late filler, benchmark, margin review (D-59 to D-62)
@@ -34,9 +36,9 @@ Commits since the last audited head (8141947), not yet audited (also listed in d
 - 310e2e2 (2026-11-20) decisions, docs and reruns for the live data (D-65 to D-70)
 - the commit that adds this list (2026-11-20): docs/AUDIT.md and docs/PROGRESS.md
 
-Next: a delta audit of 8141947..HEAD; then the human checks under "Needs a browser or a human" in docs/AUDIT.md and docs/HUMAN_VERIFICATION.md (steps 11 to 13 are new), then the launch checklist.
+Next: Andrew's decisions on E-1 and E-8 to E-12 (docs/AUDIT.md, delta audit 2); then the human checks under "Needs a browser or a human" in docs/AUDIT.md and docs/HUMAN_VERIFICATION.md (steps 11 to 13 are new), then the launch checklist.
 
-Prompt to resume: "Read CLAUDE.md, docs/SPEC.md, docs/PROGRESS.md, docs/DECISIONS.md (D-57 to D-70) and docs/AUDIT.md. Run a delta audit, as a fresh session that did not build the repo, of the commits after the last audited head 8141947 (listed under 'Post-audit changes' in the delta audit section of docs/AUDIT.md): above all the move to bc-dataset f48d1eb (live data), the summon list carried over by tools/summon_units.py --data (D-66), the rebuilt site/data and fixture, the BCData credit (D-67), the re-pinned golden cases (D-68) and the rerun benchmark and margin numbers (D-69). Use the dev-only zips named in docs/inputs/bc-dataset/PROVENANCE.json. Treat every claim as unverified; record findings at the top of docs/AUDIT.md, fix in place, and keep the Status line."
+Prompt to resume: "Read CLAUDE.md, docs/SPEC.md, docs/PROGRESS.md, docs/DECISIONS.md and the top section of docs/AUDIT.md (delta audit 2). Apply Andrew's decisions on E-1 and E-8 to E-12 where he gave them, record each in docs/DECISIONS.md, keep `make verify` (also with CI=true) and `make ship-check` passing from a fresh clone, list the changes under a new post-audit table in that section, and keep the Status line."
 
 ## Stage and milestone (Stage 2 record)
 

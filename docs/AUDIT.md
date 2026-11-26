@@ -1,3 +1,182 @@
+# Delta audit 2: 8141947..HEAD (live data)
+
+Independent audit of the commits after the last audited head 8141947 (d2e3a4b, 75db059, 91fe829, f777050, aab0679, 786d354, 376114b, 310e2e2, d5ff207): close calls between different cats only, typical-collection mode, the late filler rule, the wiki golden cases and 20-stage benchmark, Andrew's answers on D-59 to D-61, and the rebuild on bc-dataset f48d1eb (en, kr, tw 15.6.1, jp 15.7.2; D-65 to D-70). Run on 2026-11-25 and 2026-11-26 (UTC) by a Claude Code subagent that did not build or audit this repo. Every "done", "verified", "matches" and "passes" was treated as unverified; docs/DECISIONS.md and docs/PROGRESS.md were read only after the checks. The earlier audit text follows this section unchanged.
+
+Scratch work is in `/home/claude/scratch/delta-bc-counters/` (outside the repo): `scripts/rederive.py` (seeded re-derivation from the zips), `scripts/bench_analysis.py` (benchmark recount, baselines, variations), `scripts/late_block.py` (late filler against blocking warnings), `scripts/short_lineups.py` and `scripts/nolineup.py` (lineup sizes), `scripts/build_nolate.py` and `scripts/example_vary.py` (late filler switched off), `scripts/site_check.cjs` (Chromium), outputs in `out/`.
+
+## Summary
+
+**Verdict: ship after the listed fixes**, as v0.x beta, behind the launch gates already in docs/LAUNCH_CHECKLIST.md (published bc-dataset and bc-calc, site data rebuilt from them, the bc-calc wheel rebuilt from its final tag). The fixes are committed. The rebuild is clean: site/data is byte-identical to a fresh build of the four f48d1eb zips, the fixture recuts identically, the golden cases kept their meaning, and 32 of 32 re-derived outputs match. What the delta adds that a player sees was mostly right; the defects were in what the results and docs say about themselves.
+
+| Severity | Found | Fixed here | Left open |
+|---|---|---|---|
+| blocker | 0 | 0 | 0 |
+| major | 1 | 0 (its wrong text fixed; the behaviour is open) | 1 |
+| minor | 11 | 6 | 5 |
+
+Top risks:
+1. **Lineups with empty slots (E-1).** On 405 of 2,879 en stages with a lineup (own everything) and 596 (typical collection), lineup 1 holds fewer than 10 cats although hundreds of eligible cats are left: almost every candidate's main role is "long range", and `max_same_role` (4) caps it. Players were told their collection ran out; that text is fixed, the empty slots are a model choice for Andrew.
+2. **The benchmark's "more than chance" rests on the typical-collection definition (E-10).** 8 of 91 holds against every weight moved by 20 percent, other level tiers and wallets, leaving out any one stage, switching the late filler rule off (6 of 91) and a stricter stage-by-stage chance level (2.30, P = 0.002). It does not hold if Uber Rare cats are in the collection (1 of 91, chance 1.68). The mode was defined after the own-everything result on the same 20 stages, and nobody has reviewed the entries.
+3. **Still nothing checked in the game.** verified-in-game 0; the golden cases and the benchmark are wiki readings through the orchestrator; the summon list for 15.6.1 rests on 14.7.0 files carried over and on battlecatsinfo alone for 838, 839, 855, 860, 875 (jp also 876).
+
+## Checks and results
+
+| Check | Result |
+|---|---|
+| Fresh clone of d5ff207: `make verify`, `CI=true make verify`, `make ship-check` | all pass: ruff clean, 402 passed, 3 skipped (two bc-template-only ship-check tests and the dev-zip test), node 5 pass, schemas 13 and 106 files, claims 83 markers and 12 caveats, 6 examples, site offline, social preview; "ship-check: ok" |
+| Dev-only zips | sha256 of all four equal docs/inputs/bc-dataset/PROVENANCE.json and each SHA256SUMS. The dev-zip test passes with the en zip (5,473 stages, 54,013 spawn lines, fixture recut identical); it is written for en only, so jp, kr and tw fail its en counts by design |
+| site/data against the four zips | `tools/build_site_data.py --check` with all four: 87 of 87 current; a real build into scratch and `diff -r` against site/data: identical |
+| Fixture recut | the 14.7.0 cut (at 8141947) and the 15.6.1 cut have equal rows in all 15 tables except three names (enemy 51 Gory Black to Gory Dark; unit 16 forms 1 and 2 MONEKO to Moneko), as D-65 says |
+| Golden cases | 7 of 7 pass on the fixture and on the full en 15.6.1 zip. No case changed meaning when re-pinned: the five stages' spawn rows are the same in both cuts and the expected values did not change. The new guard works: a version mismatch or a stage missing from the fixture is "skipped", and the test fails on any skip. One note was false (E-5) |
+| Late filler (D-59) | 3,808 en stages have a line left out (D-69 says 3,808); 3,814 of the 3,830 late lines start at exactly 27,000 frames, 3,727 of them enemy 21. In all four regions, 0 stages lose an alien or starred block through the rule (E-11) |
+| Changed with the live data | RND-005-02, RS-343-00 and RS-380-00 were ranked at 8141947 and are multi-crown (2 crowns, 100 and 150 or 120 percent) now, in the zips' stage_maps and in the tool |
+| Summon list (D-66) | config/summon_units.yml matches D-66; ACCURACY labels the carried-over units and the battlecatsinfo-only units single-source with the right sources; the line players see on every result did not (E-2) |
+| Credit (D-67) | the sentence is exact in README, NOTICE, the rendered site footer (both URLs linked), the last line of every CLI text result, and the notes of site/data/PROVENANCE.json and the fixture's PROVENANCE.json. `--json` results carry `source_name` and `source_repo` only, as D-67 records (E-12) |
+| Fresh clone of c435e82 (after the code fixes) | all three pass: 410 passed, 3 skipped, node 6 pass, claims 88 markers and 12 caveats |
+
+**Python and JavaScript.** The runner-up change (D-57) was traced by hand for the orderings that could break it (a better form of the current best's unit, a new best of another unit, ties): the runner-up is always the best gain among other units. The parity suite passes after each fix here, and both new JS tests fail without the change.
+
+**Site.** A fresh clone of 8c1adfa served locally, headless Chromium at 360 and 1280 px, light and dark: `lang="en"`; no horizontal scroll before results, with a typical-collection result for RS-000-00 and with the blocked RC-081-01; every control in tab order shows the 3 px focus outline, and the three footer links show Chromium's default focus ring (checked in a screenshot); a keyboard-only flow (type in search, Tab to the stage, Enter, run) works; 12 requests, all to the page's own origin; no console errors; disclaimer, "heuristic", the not-modeled list (with the corrected summoning line) on ranked and blocked results; credit and non-affiliation text in the footer.
+
+**CLI.** `--help` on every command has at least two examples and the exit codes; unknown stage, missing data folder, no owned cats (now naming `--typical`), bad region and no command print what, why and what to do with exit 3 or 2. `--typical` (or `--all`) together with `--owned` silently ranked the assumed collection (E-3, fixed).
+
+**Docs and decisions.** Every post-audit change has a DECISIONS entry with its basis (D-57 to D-70); Andrew's answers on D-59 to D-61 are recorded (2026-11-11); open choices name their default (D-59 threshold, D-61 margin, D-66 summon list, D-65 wheel). docs/LAUNCH_CHECKLIST.md matches the state after E-7. Status counts (verified-in-game 0, cross-checked 0, cross-checked\* 2, single-source 27, unverified 0, modeled 10) match the table; the two cross-checked\* rows cite their wiki revisions and say independence is unproven. The README's first lines, "beta", "Suggestions, not guarantees" and every scoped word ("Not complete", "an assumption") hold.
+
+## Re-derived outputs
+
+Seed **20261125**, `scripts/rederive.py`: 10 stages drawn from the ranked en stages and 4 from all en stages, plus RND-005-02 and RS-343-00 (changed with the live data) and RS-000-00 (the README example); for each stage with a lineup, one random slot of lineup 1 (own everything, or the typical collection on every third stage); and two units first seen in 15.6.1. The hand side reads only the f48d1eb en zip's CSVs and implements bc-calc's documented rules itself (level multiplier 0.8 plus each level's growth over 100; round half up; treasure factor 2.5, truncated; Strong 1.5, Massive 3, Insane 5, truncated after each; Metal non-critical hits 1; burst is the sum of hits; attack cycle lower bound = last foreswing + time between attacks - 1) and the threat model of HOW_IT_WORKS (hit points x highest magnification / 100 x (limited spawns + 10 if unlimited), boss x 2, late filler left out; blocks for alien, starred, timed, multi-crown, cost rule and 50 percent unmodeled). It never calls bc-counters' model or bc-calc.
+
+**Result: 32 of 32 match** (ranked or not, the blocking warnings, every trait share; weighted damage, hit points, cost, range share, recharge, attack cycle and anti-trait numbers of each pick; hit points and damage at lv1, lv30 and lv50 of the new units).
+
+| # | Output | Hand result | Match |
+|---|---|---|---|
+| 1 | EX-042-00 threat (own everything) | ranked; aku 76.3% | yes |
+| 2 | EX-042-00 slot 8, 581/0 Stone Cat | hp 340000, damage 4760.00, range 140 over 25.5% | yes |
+| 3 | RC-108-02 threat (typical) | ranked; traitless 74.1, red 25.9 | yes |
+| 4 | RC-108-02 slot 1, 442/2 Tourist Cat | hp 17000, damage 5100.00, range 300 over 27.1% | yes |
+| 5 | RCA-019-08 threat | ranked; traitless 48.1, aku 34.3, angel 17.7 | yes |
+| 6 | RCA-019-08 slot 10, 106/2 Divine Kai | hp 193800, damage 118830.00, range 175 over 51.9% | yes |
+| 7 | RS-131-00 threat | ranked; traitless 82.6, black 9.9, floating 7.5 | yes |
+| 8 | RS-131-00 slot 5, 172/2 Schoolbus Nyandam | hp 27200, damage 23460.00, range 551 over 100% | yes |
+| 9 | RA-071-06 threat (typical) | ranked; traitless 100 | yes |
+| 10 | RA-071-06 slot 1, 442/2 Tourist Cat | hp 17000, damage 5100.00, range over 61.0% | yes |
+| 11 | G-004-01 threat | ranked; red 87.4, traitless 3.9 | yes |
+| 12 | G-004-01 slot 1, 731/1 Dawnbringer Izanagi | hp 125800, damage 412760.39, anti-red line | yes |
+| 13 | RS-001-02 threat | ranked; traitless 95.1, red 4.9 | yes |
+| 14 | RS-001-02 slot 10, 471/0 Heracrist | hp 102000, damage 153000.00, range 360 over 34.6% | yes |
+| 15 | RCA-005-06 threat (typical) | ranked; floating 66.1, traitless 33.9 | yes |
+| 16 | RCA-005-06 slot 5, 437/2 Cat God the Golden | hp 25755, damage 52020.00 | yes |
+| 17 | RA-048-06 threat | ranked; floating 75.0, black 18.7, traitless 6.3 | yes |
+| 18 | RA-048-06 slot 10, 581/0 Stone Cat | hp 340000, range 140 over 25.0% | yes |
+| 19 | RS-363-00 threat | ranked; traitless 82.1, metal 17.9 | yes |
+| 20 | RS-363-00 slot 3, 466/1 Dark Lord Zeus | hp 76500, damage 174553.75 (Metal hits 1), anti-traitless line | yes |
+| 21 | RS-026-03 threat (typical) | not ranked: multi_crown | yes |
+| 22 | RA-045-17 threat | ranked; black 76.3, traitless 23.7 | yes |
+| 23 | RA-045-17 slot 10, 92/2 Manic Eraser Cat | hp 18995, damage 102.00, range over 0% | yes |
+| 24 | RCA-002-10 threat (typical) | ranked; traitless 70.8, black 29.2 | yes |
+| 25 | RCA-002-10 slot 2, 437/2 Cat God the Golden | range 350 over 92.9% | yes |
+| 26 | RSR-008-04 threat | not ranked: multi_crown (behemoth 37.0% unmodeled) | yes |
+| 27 | RND-005-02 threat (changed: ranked at 8141947) | not ranked: multi_crown (2 crowns, 100 and 120%) | yes |
+| 28 | RS-343-00 threat (changed: ranked at 8141947) | not ranked: multi_crown (100 and 150%) | yes |
+| 29 | RS-000-00 threat (README example) | ranked; floating 67.1, traitless 32.9 | yes |
+| 30 | RS-000-00 slot 4, 34/2 Ultralan Pasalan | hp 20400, damage 34000.00, range 650 over 100% | yes |
+| 31 | unit 834/0 Goggles Cat (new in 15.6.1) | lv1 hp 1250 dmg 425; lv30 8500, 2890; lv50 13500, 4590; cost 800, range 350 | yes |
+| 32 | unit 847/0 Li'l Sakonji Urokodaki (new in 15.6.1) | lv1 hp 4700 dmg 600; lv30 31960, 4080; lv50 50760, 6480; cost 730, range 150 | yes |
+
+## Headline claims under other analyst choices
+
+| Claim (README or ACCURACY) | Choice varied | Survives? |
+|---|---|---|
+| Example lineup 1 on RS-000-00 starts with Dawnbringer Izanagi, score 9.20 | late filler rule off (Ms. Sign back in) | **No:** 8 of 10 cats change, Diabolic Gao first, score 8.46. The rule is D-59, kept by Andrew; the README states default settings |
+| Coverage floating 67%, traitless 33% | late filler rule off | **No:** floating 9%, traitless 91% |
+| 1 of 3 lineups and 23% of slots are close calls | margin 0, 1, 5, 10% | definitional: 0 and 0%; 1 and 20%; 1 and 40%; 2 and 77%. Labels only; the README names the margin |
+| en: 2,901 of 5,473 stages ranked | which stages count as ranked | definitional, but 22 of them can never get a lineup in en (E-8): 2,879 have one with every named form owned |
+| Status counts 0 / 0 / 2 / 27 / 0 / 10 | labelling rules | yes, after E-6 (the legend contradicted them) |
+| Typical collection: 8 of 91 recommended cats in lineup 1, above a chance level of 2.4 | each weight x0.8 and x1.2 | yes: 6 to 12 of 91, every P <= 0.03 |
+| same | level tier lv10, lv20, lv50; wallet 1, 10 | yes: 7, 8, 10; 7, 10 |
+| same | leave any one stage out | yes: 7 or 8, P <= 0.007 |
+| same | late filler rule off | yes: 6 of 91, P = 0.029 |
+| same | chance from each stage's own eligible pool and slot count (restrictions applied, the blocked stage at 0) instead of 10 of 295 everywhere | yes: 2.30 instead of 2.44; P(X >= 8) = 0.002 |
+| same | typical = codes 0 to 2 (no Super Rare); 0, 2, 3; 1 to 3; 0 to 3 plus Legend Rare | yes: 6 (P 0.02), 7 (P 0.01), 7 (P 0.003), 6 (P 0.03) |
+| same | typical = codes 2 and 3 only; or 0 to 4 (Uber Rare in) | **No:** 4 of 91 (P 0.12); 1 of 91 (chance 1.68, P 0.82) |
+| Own everything: 1 of 91 | stage-by-stage chance | at chance (1.68, P 0.82); the docs already say this mode answers another question |
+| Median recommended unit in the top 13% (typical) and 23% of scored units | leave out RND-005-02, which the tool does not rank | 12% and 22% |
+
+How "8 of 91" is computed was checked independently: per stage, the set of unit_ids in the first 10 slots of lineup 1 intersected with the recommended unit_ids (no entry names a form), summed; one match on each of 8 stages (RS-000-00, RS-130-00, EX-005-00, RC-012-01, RS-099-02, RS-098-00, RS-240-00, RS-099-00). The chance level is computed exactly as docs/BENCHMARKS.md states (10 random distinct units of the 295 scored typical units, for every stage, the recommended units in that pool counted). Not varied here: which "Growing" copy is used (RS, RB, EX; D-60 says their spawns are identical) and the wiki's choice of linked cats (only a person can review that).
+
+## Findings
+
+### Blocker
+
+None.
+
+### Major
+
+**E-1. Lineups with empty slots on hundreds of stages, explained as a missing collection. Text fixed in bc5bb63; behaviour open (a model choice for Andrew).**
+Evidence: greedy skips a unit only when it is already picked, is the banned unit of an alternative, or its main role already holds `max_same_role` (4) slots. On stages where the range term dominates, almost every candidate's main role is "long range": on RH-008-00 with the typical collection, 696 of 700 candidate forms (294 of 296 units) are "long range", so lineup 1 stops at 6 cats. Over the 2,879 en stages with a lineup, lineup 1 is short on 405 with every form owned and 596 with the typical collection (D-69's 187 and 182 slots on 19 benchmark stages are the same effect). The weak point said "Only 6 of 10 slots could be filled from your cats", which is false there. Pre-existing since Stage 2; the typical mode makes it more common.
+Reproduce: `python -m bc_counters stage RH-008-00 --typical --data site/data` at d5ff207.
+Fix: the weak point now says "Only 6 of 10 slots are filled: every other cat you could bring has a main role that already holds 4 slots here (the diversity rule, max_same_role in docs/WEIGHTS.md)" when eligible cats are left, and keeps the old text when the cats ran out (model.py and model.js, parity passes). Tests: `test_short_lineup_names_the_diversity_rule_when_cats_are_left` and the JS test "a short lineup names the diversity rule when cats are left" (both failed before). HOW_IT_WORKS and CHANGELOG updated.
+Open, for Andrew: whether lineups should be filled when only the role cap stops them (for example, fill the remaining slots by gain once no other role is left, or base the main role on terms other than range). Changing it moves rankings and the benchmark, so it is a design decision, not a defect fix.
+
+### Minor
+
+**E-2. The summoning line overstated its source. Fixed in 8c1adfa.** Every result's not-modeled list said summon-only units are left out by "Battle Cats Ultimate's rule on the game files". For the live data that rule was read on the 14.7.0 and jp 15.0.0 files and carried over, and 838, 839, 855, 860, 875 (jp also 876) rest on battlecatsinfo plus a stored cost of 0 (D-66); 855 and 875 are scored forms a player could list. The line now says both; it also names the typical mode as leaving out nameless forms. site/data rebuilt from the four zips with `tools/build_site_data.py`: only messages.json and PROVENANCE.json changed. Test: `test_every_result_names_both_readings_behind_the_summon_list`.
+
+**E-3. `--typical` or `--all` silently replaced `--owned`. Fixed in b46d8cd.** `bc-counters stage RS-000-00 --typical --owned owned.json` ranked the typical collection, and the result does not say which set was used (E-9). The three options are now mutually exclusive (exit 2). Test: `test_cli_refuses_two_sources_of_cats`.
+
+**E-4. README numbers outside claim markers. Fixed in c435e82.** The heuristic caveat said "a first 20-stage benchmark" and "about one in ten ... almost none"; the close-call FAQ said "2 percent for now". They now use the existing producers (20; 8 of 91; 1; 2.0), so `make claims` keeps them current. Test: `test_readme_numbers_outside_claim_markers_are_only_the_known_inputs` (allows only the input and name numbers the Stage 3 audit listed).
+
+**E-5. Golden notes called pre-14.7.0 revisions recent. Fixed in 89e5e4f.** D-68's note on every case said the revision "is closer to 15.6.1 than to 14.7.0". G0004's revision 271565 was last edited on 27 Sep 2025 (the capture), before en 14.7.0 (21 Oct 2025, Game_Updates 516670); G0005's 254148 is older still; G0001's date is not recorded. Verdicts are unaffected (the stages' rows are equal in both cuts). Notes and a correction line under D-68. Test: `test_golden_notes_claim_a_recent_revision_only_when_it_is_dated_so` (revision 506799, dated 5 Oct 2026 in the capture, is the anchor).
+
+**E-6. ACCURACY's legend said no row is cross-checked\*. Fixed in b8527d8.** D-55's sentence survived D-62 and D-64, which added two such rows (the README counts 2). Test: `test_accuracy_legend_agrees_with_the_cross_checked_star_rows`.
+
+**E-7. The draft announcement said the data is "credited on every result". Fixed in the commit that adds this report.** JSON results do not carry the sentence (E-12); it now says "credited on the site and in the CLI" (118 words). LAUNCH_CHECKLIST item 4 also names this audit.
+
+**E-8. 22 en stages count as ranked but can never get a lineup in en. Open.** RC-179-00 to RC-182-07 and RC-203-00 to RC-203-04 allow only units 626 to 628, which have no en name, so every named form is excluded; the result shows the exclusions, no lineup and no warning saying why. In jp the same stages are ranked with those units. Pre-existing (rankable at 8141947). Recommendation: a warning when the allow-list leaves no named unit, or count such stages as not ranked; either changes outputs and the README region table.
+
+**E-9. A result does not say which collection it assumed. Open.** With `--typical` or `--all`, neither the text nor the JSON result records the assumption (the site shows the chosen option; the CLI flag's help labels it). A copied result loses it. Recommendation: one line and one JSON field naming the owned-set mode; a schema addition.
+
+**E-10. The benchmark's "more than chance" depends on the typical definition, in sample. Open (wording is honest; for Andrew).** See the claims table: robust to weights, settings, stage sample, late filler and a stricter chance level, not to putting Uber Rare cats in. The typical mode was defined (D-60, D-63) after the own-everything result on the same 20 stages, the entries are script reads not reviewed by a person, and the percentile view also scores RND-005-02, which the tool does not rank (13% becomes 12% without it). ACCURACY and BENCHMARKS already call the mode an assumption and say the benchmark does not show the lineups are good. Recommendation: score new stages that were not used to choose the mode before citing the comparison more strongly.
+
+**E-11. The late filler rule can also drop a blocking warning. Open.** `alien_enemy` and `starred_enemy` are computed from the counted lines only, so an alien or starred enemy that appears only as late filler would no longer block the stage. 0 stages in any region today (`scripts/late_block.py`); no test pins either behaviour, and D-59 does not say which is intended.
+
+**E-12. `--json` results do not carry the BCData credit sentence. Open (Andrew).** D-67 records the choice: JSON names `source_name` "BCData (fieryhenry), Forgejo" and `source_repo`, but not "hosted by fieryhenry (https://codeberg.org/fieryhenry)". Whether that meets the maintainer's request for JSON output is for Andrew.
+
+Observations, not findings: the dev-zip test checks en only; benchmark entries keep `game_version` "14.7.0" (the names table they were mapped with) while the comparison runs on 15.6.1, as BENCHMARKS explains; the late filler threshold sits exactly on the 27,000-frame value that 3,814 of 3,830 late lines use, so "at or after" versus "after" decides the rule (D-59 says "or later").
+
+## Fixes made in this delta audit
+
+| Commit | Finding | Test |
+|---|---|---|
+| b8527d8 | E-6 | tests/test_fixtures_honest.py `test_accuracy_legend_agrees_with_the_cross_checked_star_rows` |
+| 89e5e4f | E-5 | tests/test_harness.py `test_golden_notes_claim_a_recent_revision_only_when_it_is_dated_so` |
+| bc5bb63 | E-1 (text) | tests/test_model.py `test_short_lineup_names_the_diversity_rule_when_cats_are_left`; tests/js/format.test.mjs; parity |
+| 8c1adfa | E-2 | tests/test_summons.py `test_every_result_names_both_readings_behind_the_summon_list` |
+| b46d8cd | E-3 | tests/test_owned.py `test_cli_refuses_two_sources_of_cats` |
+| c435e82 | E-4 | tests/test_contracts.py `test_readme_numbers_outside_claim_markers_are_only_the_known_inputs` |
+| the commit that adds this report | E-7 | docs only |
+
+Each new test was run without its fix and failed. No headline number changed: the README values under E-4 are the same; E-1 and E-2 change result text only; the ranking, scores and benchmark are unchanged.
+
+## Open items and decisions for Andrew
+
+- E-1: fill slots that only the role cap leaves empty, or keep empty slots with the corrected explanation (default: keep).
+- E-8, E-9: a warning for allow-lists with no named unit, and a mode line on results (default: neither; both change outputs).
+- E-10: keep the current wording until held-out stages are scored (default: keep).
+- E-11: should a late-only alien or starred enemy still block the stage (default: no block, as the code does now)?
+- E-12: add the credit sentence to `--json` results (default: D-67, source repo only).
+- Unchanged from earlier audits: A-6 (weight sensitivity), A-7 and H-8 (launch gates), B-5 to B-8, B-10, B-11.
+
+## Needs a browser or a human
+
+The wiki, codeberg.org and git.battlecatsmodding.org are blocked from this sandbox; nothing here was checked in the game.
+1. In game (en): the lineup screen, 2 rows of 5 and one form per unit (HUMAN_VERIFICATION step 1); still the only path to verified-in-game.
+2. Wiki or game: RND-005-02, RS-343-00 and RS-380-00 have 2 crowns in 15.6.1 (they are now unranked because of it).
+3. Wiki or game: units 855 and 875 are summoned, not deployed, in en (they rest on battlecatsinfo alone and are scored forms); and whether RC-179 to RC-182 and RC-203 exist in the en game (E-8).
+4. A person reviews the 20 benchmark entries (the cats linked in each Strategy section are not a judgment of the best team), then adds stages that were not used to define the typical mode (E-10).
+5. RH-008-00 (6-cat lineup, E-1): read the wiki page and say whether the suggested cats are reasonable for a full lineup.
+6. A first GitHub Actions run (FIRST_RUN_CHECKLIST), not possible here.
+
 # Delta audit: post-audit changes
 
 Independent audit of the changes made after the Stage 3 audit, 00449fe..3558bcc (c91caf1, 95639bd, 78c33d1, 813cf3d, 3558bcc), run on 2026-11-05, 2026-11-06 and 2026-11-09 (UTC) by a Claude Code subagent that did not build or audit this repo. Every claim about those changes was treated as unverified. docs/DECISIONS.md and docs/PROGRESS.md were read only after the checks below. The earlier audit text follows this section unchanged.
