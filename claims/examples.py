@@ -115,6 +115,16 @@ def first_components() -> dict:
     return cands[0]
 
 
+def first_bonus() -> dict:
+    """The trait group with the largest share that the README example's first pick covers
+    (HOW_IT_WORKS worked example; delta audit 3, d3-4)."""
+    lineup = result()["lineups"][0]
+    s = lineup["slots"][0]
+    pick = {"unit_id": s["unit_id"], "form": s["form"]}
+    return max((c for c in lineup["coverage"] if pick in c["covered_by"]),
+               key=lambda c: c["share_pct"])
+
+
 def component(key: str, digits: int = 2) -> str:
     v = first_components()[key]
     return model.fmt_2(v) if digits == 2 else model.fmt_int(v)
@@ -232,6 +242,8 @@ CLAIMS = {
     "how-score": lambda: component("score"),
     "how-roles": lambda: ", ".join(first_components()["roles"]) or "(none)",
     "how-tier": lambda: first_components()["tier_name"],
+    "how-bonus-trait": lambda: first_bonus()["trait"],
+    "how-bonus-share": lambda: model.fmt_int(first_bonus()["share_pct"]),
     "weights-table": weights_table,
     "accuracy-cross-checked": lambda: accuracy_count("cross-checked"),
     "accuracy-cross-checked-star": lambda: accuracy_count("cross-checked*"),

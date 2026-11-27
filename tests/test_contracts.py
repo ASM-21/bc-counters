@@ -224,3 +224,28 @@ def test_cli_marks_slots_filled_over_the_role_limit(capsys):
     assert "      Over the role limit: every cat left has a main role that already holds 4 " \
            "slots (max_same_role), so this is the best cat left, picked regardless of role." \
            in out
+
+
+def test_worked_example_names_the_trait_the_first_pick_covers():
+    """Delta audit 3, d3-4: HOW_IT_WORKS said the first pick's bonus is against traitless
+    enemies, "most of this stage's threat"; on RS-000-00 it is floating, 67 percent (traitless
+    is 33). The trait and its share are now claim markers from the example result."""
+    import sys
+
+    sys.path.insert(0, str(ROOT))
+    from claims import examples
+
+    lineup = examples.result()["lineups"][0]
+    first = {"unit_id": lineup["slots"][0]["unit_id"], "form": lineup["slots"][0]["form"]}
+    covered = [c for c in lineup["coverage"] if first in c["covered_by"]]
+    top = max(covered, key=lambda c: c["share_pct"])
+    assert examples.CLAIMS["how-bonus-trait"]() == top["trait"]
+    assert examples.CLAIMS["how-bonus-share"]() == model_fmt_int(top["share_pct"])
+    text = (ROOT / "docs" / "HOW_IT_WORKS.md").read_text(encoding="utf-8")
+    assert "<!-- claim:how-bonus-trait -->" in text and "<!-- claim:how-bonus-share -->" in text
+    assert "which are most of this stage's threat" not in text
+
+
+def model_fmt_int(x: float) -> str:
+    from bc_counters.model import fmt_int
+    return fmt_int(x)
