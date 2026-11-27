@@ -50,3 +50,21 @@ def test_dev_only_zips_are_named_by_file_name_only():
         name = asset["path"]
         assert name.endswith(".zip"), key
         assert PurePosixPath(name).name == name and PureWindowsPath(name).name == name, key
+
+
+def test_readme_quick_start_sets_up_the_environment_before_the_first_command():
+    """Delta audit 3, d3-2: the quick start said `uv sync` and then `python -m bc_counters`,
+    which a stranger's own Python cannot import ("No module named bc_counters") unless the
+    environment is active, and it gave no clone command. The setup block now clones, syncs
+    and activates (or names `uv run`) before the first command; and the install section says
+    that a pip install has no site/data, so `--dataset` takes a release zip."""
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    quick = readme.split("## Use it in 30 seconds", 1)[1].split("\n## ", 1)[0]
+    setup = ("git clone https://github.com/ASM-21/bc-counters\ncd bc-counters\nuv sync\n"
+             "source .venv/bin/activate\n")
+    first_command = quick.find("$ python -m bc_counters ")
+    assert -1 < quick.find(setup) < first_command
+    assert "`uv run` in front of each command" in quick[:first_command]
+    install = readme.split("## Install and usage", 1)[1].split("\n## ", 1)[0]
+    assert -1 < install.find("pass a bc-dataset release zip with `--dataset`") \
+        < install.find("$ python -m bc_counters ")

@@ -8,7 +8,16 @@ Stuck on a Battle Cats stage? bc-counters takes the stage and the cats you own a
 
 In a browser, once the site is published: open the GitHub Pages site of this repository, search for a stage by name or ID, choose "Assume I own everything" or import the `owned.json` that bc-checklist exports, and press "Suggest lineups".
 
-From a clone, with Python 3.12 or later and [uv](https://docs.astral.sh/uv/) (`uv sync` once):
+From a clone, with Python 3.12 or later and [uv](https://docs.astral.sh/uv/), set up once:
+
+```sh
+git clone https://github.com/ASM-21/bc-counters
+cd bc-counters
+uv sync
+source .venv/bin/activate
+```
+
+On Windows the last line is `.venv\Scripts\activate`; or skip it and put `uv run` in front of each command below. Then:
 
 ```console example
 $ python -m bc_counters stage RS-000-00 --all --data site/data --region en
@@ -104,6 +113,8 @@ Install from a git tag (no PyPI):
 pip install git+https://github.com/ASM-21/bc-counters@v0.1.0
 bc-counters --help
 ```
+
+`--data site/data` reads the profiles that come with a clone; after a pip install there is no site/data folder, so pass a bc-dataset release zip with `--dataset` instead (the profiles are then computed with bc-calc, which takes longer).
 
 Commands, each with `--help` and examples: `bc-counters stage` (rank lineups; `--owned`, `--all`, `--data` or `--dataset`, `--level UNIT=LEVEL`, `--default-tier`, `--wallet`, `--weights`, `--json`), `bc-counters check-inputs` and `bc-counters check-owned`. Exit codes: 0 ok, 2 wrong command line, 3 an input is missing or not valid (the message says what to do).
 
