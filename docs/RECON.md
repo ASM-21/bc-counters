@@ -1,6 +1,6 @@
 # Recon
 
-Stage 1 recon for bc-counters, run by a Claude Code subagent in a cloud sandbox behind an egress proxy on 2026-11-01 (UTC). A usage-limit stop happened before any commit; the stage was restarted from the beginning. Scratch clones and extracted tables live in `/home/claude/scratch/recon-bc-counters/`, outside the repo. Nothing from them is committed. No product code was written.
+Stage 1 recon for bc-counters, run by a Claude Code subagent in a cloud sandbox behind an egress proxy on 2026-11-01 (UTC). A usage-limit stop happened before any commit; the stage was restarted from the beginning. Scratch clones and extracted tables live in a scratch folder (`recon-bc-counters/`) outside the repo. Nothing from them is committed. No product code was written.
 
 Evidence labels used below (CLAUDE.md A1):
 - **S1**: a file in an upstream repo at a pinned commit, read verbatim with git.
@@ -49,7 +49,7 @@ Main chapter stages are not in the tables (bc-dataset ID_SCHEME.md, "Not publish
 
 ## 2. bc-calc: what the pinned library supports
 
-Read at 53f5284 in a scratch clone of `/home/claude/bc-suite/bc-calc` (`git diff db4f8ad 53f5284 -- src/` changes only `dataset.py`'s reading of the per-column `independence_unproven` field). Not imported from that folder.
+Read at 53f5284 in a scratch clone of the local bc-calc repository (`git diff db4f8ad 53f5284 -- src/` changes only `dataset.py`'s reading of the per-column `independence_unproven` field). Not imported from that folder.
 
 | Capability bc-counters needs | bc-calc at 53f5284 | Evidence |
 |---|---|---|

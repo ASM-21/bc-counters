@@ -2,7 +2,7 @@
 
 Independent audit of the commits after the last audited head 8141947 (d2e3a4b, 75db059, 91fe829, f777050, aab0679, 786d354, 376114b, 310e2e2, d5ff207): close calls between different cats only, typical-collection mode, the late filler rule, the wiki golden cases and 20-stage benchmark, Andrew's answers on D-59 to D-61, and the rebuild on bc-dataset f48d1eb (en, kr, tw 15.6.1, jp 15.7.2; D-65 to D-70). Run on 2026-11-25 and 2026-11-26 (UTC) by a Claude Code subagent that did not build or audit this repo. Every "done", "verified", "matches" and "passes" was treated as unverified; docs/DECISIONS.md and docs/PROGRESS.md were read only after the checks. The earlier audit text follows this section unchanged.
 
-Scratch work is in `/home/claude/scratch/delta-bc-counters/` (outside the repo): `scripts/rederive.py` (seeded re-derivation from the zips), `scripts/bench_analysis.py` (benchmark recount, baselines, variations), `scripts/late_block.py` (late filler against blocking warnings), `scripts/short_lineups.py` and `scripts/nolineup.py` (lineup sizes), `scripts/build_nolate.py` and `scripts/example_vary.py` (late filler switched off), `scripts/site_check.cjs` (Chromium), outputs in `out/`.
+Scratch work is in a scratch folder outside the repo (`delta-bc-counters/`): `scripts/rederive.py` (seeded re-derivation from the zips), `scripts/bench_analysis.py` (benchmark recount, baselines, variations), `scripts/late_block.py` (late filler against blocking warnings), `scripts/short_lineups.py` and `scripts/nolineup.py` (lineup sizes), `scripts/build_nolate.py` and `scripts/example_vary.py` (late filler switched off), `scripts/site_check.cjs` (Chromium), outputs in `out/`.
 
 ## Summary
 
@@ -198,7 +198,7 @@ Left open, with reasons in D-77: A-6, A-7, H-8, B-5 to B-8, B-10; and E-10 until
 
 Independent audit of the changes made after the Stage 3 audit, 00449fe..3558bcc (c91caf1, 95639bd, 78c33d1, 813cf3d, 3558bcc), run on 2026-11-05, 2026-11-06 and 2026-11-09 (UTC) by a Claude Code subagent that did not build or audit this repo. Every claim about those changes was treated as unverified. docs/DECISIONS.md and docs/PROGRESS.md were read only after the checks below. The earlier audit text follows this section unchanged.
 
-Scratch work is in `/home/claude/scratch/delta-bc-counters/` (outside the repo): `scripts/hand_share.py` and `scripts/check_close2.py` (block rule and close calls), `scripts/all_regions.py` (block rule in every region), `scripts/rederive.py` (profiles against the tables), `scripts/js_sample.py` (Python and JavaScript), `scripts/site_check.py` and `scripts/site_slider.py` (site), `scripts/cmp_data.py` (site data before and after the relabel).
+Scratch work is in a scratch folder outside the repo (`delta-bc-counters/`): `scripts/hand_share.py` and `scripts/check_close2.py` (block rule and close calls), `scripts/all_regions.py` (block rule in every region), `scripts/rederive.py` (profiles against the tables), `scripts/js_sample.py` (Python and JavaScript), `scripts/site_check.py` and `scripts/site_slider.py` (site), `scripts/cmp_data.py` (site data before and after the relabel).
 
 ## Summary
 
@@ -315,7 +315,7 @@ Independent audit of bc-counters, run on 2026-11-03 and 2026-11-04 (UTC) by a Cl
 
 Numbers in this file are measurements on the commit named next to them, kept as an audit record. They are not claim markers and `make claims` does not refresh them.
 
-Scratch work (clones, scripts, outputs) is in `/home/claude/scratch/audit-bc-counters/`, outside the repo: `scripts/sample20.py` (step 3), `scripts/perturb.py` (step 4), `scripts/five.py` and `scripts/unmodeled_share.py` (spec section 8), `scripts/site_check.py` (step 8).
+Scratch work (clones, scripts, outputs) is in a scratch folder outside the repo (`audit-bc-counters/`): `scripts/sample20.py` (step 3), `scripts/perturb.py` (step 4), `scripts/five.py` and `scripts/unmodeled_share.py` (spec section 8), `scripts/site_check.py` (step 8).
 
 ## Summary
 

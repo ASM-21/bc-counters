@@ -151,22 +151,22 @@
   },
   "release_assets_dev_only": {
     "en-15.6.1": {
-      "path": "/home/claude/scratch/releases/bc-dataset-live-9d8aafd/dist/en-15.6.1/bc-dataset-en-15.6.1.zip",
+      "path": "bc-dataset-en-15.6.1.zip",
       "bytes": 47114478,
       "sha256": "a6381d9708fe148616b3896231fb56d1cb60f94b3558a102f5153f6bb33e4c82"
     },
     "jp-15.7.2": {
-      "path": "/home/claude/scratch/releases/bc-dataset-live-9d8aafd/dist/jp-15.7.2/bc-dataset-jp-15.7.2.zip",
+      "path": "bc-dataset-jp-15.7.2.zip",
       "bytes": 47586614,
       "sha256": "b6437bb64da2fc5cb84c857000ea00d8632c959251d5a86eb9f522df6bc56adf"
     },
     "kr-15.6.1": {
-      "path": "/home/claude/scratch/releases/bc-dataset-live-9d8aafd/dist/kr-15.6.1/bc-dataset-kr-15.6.1.zip",
+      "path": "bc-dataset-kr-15.6.1.zip",
       "bytes": 47190243,
       "sha256": "51cc16a86354b8adfdb07c37cecf8bdd6ecbb9f57a8fad1ae323e9857c01faa7"
     },
     "tw-15.6.1": {
-      "path": "/home/claude/scratch/releases/bc-dataset-live-9d8aafd/dist/tw-15.6.1/bc-dataset-tw-15.6.1.zip",
+      "path": "bc-dataset-tw-15.6.1.zip",
       "bytes": 47152460,
       "sha256": "0112aa0ca570a4da248a09883fc04271b2aeb4ce8b8e5226978753db7a65b81d"
     }
@@ -178,6 +178,7 @@
     "Data versions: en, kr and tw 15.6.1 and jp 15.7.2, the newest in BCData at Forgejo commit 8644713. The previous copy (bc-dataset b584f08) was en, kr and tw 14.7.0 and jp 15.0.0 from the BCData GitHub copy at ce139aac.",
     "Game data sourced from BCData (https://git.battlecatsmodding.org/fieryhenry/BCData), hosted by fieryhenry (https://codeberg.org/fieryhenry). He agreed on 2026-11-09 to automated fetches and to published releases that carry this credit.",
     "Changes in bc-dataset since the previous copy, each in its docs/DECISIONS.md: the wiki sample counts as a second source with the asterisk (D-54 to D-56); form count from nyankoPictureBookData.csv (D-60), bounded by the stat file's rows (D-66); placeholder unit files left out (D-61, default applied, awaiting Andrew); Map_option.csv read by its header row (D-63); wiki results folded in (D-65); live battlecatsinfo comparison (D-67); live data (D-68). bc-dataset's delta audit of these changes has not run yet; if it changes these outputs, the orchestrator copies them again and says so.",
+    "Each path above is the zip's file name only: the copy in this repo leaves out where the dev-only zips sit on the build machine, because the repo is to be published (bc-counters delta audit 3, 2026-11-27). The sha256 and bytes identify each zip; tools/build_site_data.py matches a zip by its sha256.",
     "battlecatsinfo is not a second source (bc-dataset D-53): its main developer said on https://github.com/battlecatsinfo/battlecatsinfo.github.io/issues/50 that most formulas were referenced from Battle Cats Ultimate early on; its comparison stays a consistency check. Registry schema 1.3.0, table schema 1.3.3."
   ]
 }

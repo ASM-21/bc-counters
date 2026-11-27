@@ -20,7 +20,7 @@ Statuses: cross-checked, cross-checked\* (two sources agree, independence not sh
 
 | Upstream fact | Source | Result | Status |
 |---|---|---|---|
-| bc-dataset tables stages, stage_spawns, enemies, units, unit_form_abilities exist as real output | docs/inputs/bc-dataset/PROVENANCE.json; dev-only zips under /home/claude/scratch/releases/ | Present for en, kr, tw 14.7.0 and jp 15.0.0; zip and table hashes match; not published (`asset_url: null`) | Input (real, unpublished) |
+| bc-dataset tables stages, stage_spawns, enemies, units, unit_form_abilities exist as real output | docs/inputs/bc-dataset/PROVENANCE.json; dev-only zips in a scratch folder outside the repo | Present for en, kr, tw 14.7.0 and jp 15.0.0; zip and table hashes match; not published (`asset_url: null`) | Input (real, unpublished) |
 | bc-calc library available | docs/inputs/bc-calc/ at 53f5284; scratch clone of the local repo | Present; untagged (`tag: null`, planned v0.1.0) | Input (real, untagged) |
 | Lineup is 10 slots in 2 rows of 5 | BCU `battle/LineUp.java` line 27 at 8920447e | `Form[2][5]` | single-source |
 | A row-limit restriction exists | `Stage_option.csv` header at BCData ce139aac; BCU `ELineUp.java` line 32; battlecatsinfo `template/js/stage.js` line 1261 at 4baf8c1b | All three agree | cross-checked\* |

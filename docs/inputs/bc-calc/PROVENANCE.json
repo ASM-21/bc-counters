@@ -21,7 +21,7 @@
     "pyproject.toml": "6011ff1e323fee384b358d3a996777e7aa690846d51016c679be4441509538dd"
   },
   "notes": [
-    "bc-calc passed its Stage 3 audit and gate 2 (Andrew, 2026-10-31). Release reference: the local annotated tag v0.1.0, moved on 2026-11-05 to this commit (fb48e7f) after the relabel; it has never been published. Install it from that tag of /home/claude/bc-suite/bc-calc, never import it from the folder.",
+    "bc-calc passed its Stage 3 audit and gate 2 (Andrew, 2026-10-31). Release reference: the local annotated tag v0.1.0, moved on 2026-11-05 to this commit (fb48e7f) after the relabel; it has never been published. Install it from that tag of the local bc-calc repository, never import it from the folder.",
     "Relabel of 2026-11-05 (bc-calc D43): battlecatsinfo is not a second source (its main developer, https://github.com/battlecatsinfo/battlecatsinfo.github.io/issues/50), so the 14 formulas that rested on BCU plus battlecatsinfo are single-source; the 7 resting on BCU plus the wiki stay cross-checked*; all 61 input columns are single-source."
   ]
 }

@@ -12,7 +12,7 @@
   "schema_version": "1.0.0",
   "sha256": "25a8725f6ece70c8d8299108a5d1ada05ec64ea61c18e8be54c5298014a7c04f",
   "source_commit": "fb48e7f15bc8846bdb14acfa80ec7e7e9cf242c4",
-  "source_repo": "bc-calc (local suite folder /home/claude/bc-suite/bc-calc; planned public URL https://github.com/ASM-21/bc-calc)",
+  "source_repo": "bc-calc (local suite folder; planned public URL https://github.com/ASM-21/bc-calc)",
   "tag": "v0.1.0",
   "tag_object": "a278ddc233fc212603efd5c044fd3f9ce671089c"
 }
