@@ -1,3 +1,109 @@
+# Delta audit 3: d4e3bb8..HEAD, before going public
+
+Independent audit of the two commits after delta audit 2's head d4e3bb8: e22c9a9 (fill with the next best, no-name allow-lists, owned mode, JSON credit, late-only blocks, held-out benchmark plumbing, schemas 0.5.0, site data rebuilt) and a7da6c1 (D-59 addendum, D-71 to D-77, docs). They follow Andrew's decisions of 2026-11-26 (E-1, E-10) and the orchestrator's defaults (E-8, E-9, E-11, E-12). Run on 2026-11-27 (UTC) by a Claude Code subagent that did not build or audit this repo; every "done" and "passes" was treated as unverified, and docs/DECISIONS.md was read after the checks. Plus a public-readiness sweep of the whole repo. Scratch work is in the audit's scratch folder outside the repo (`audit3-bc-counters/`): `scripts/hand.py` (a hand ranking from the zip rows), `scripts/rederive3.py`, `scripts/stages_hand.py`, `scripts/check_units.py`, `scripts/tool_scan.py`, `scripts/site_check.cjs`, outputs in `out/`.
+
+## Summary
+
+**Verdict: push public after the held-out read.** The fixes below are committed; nothing in d4e3bb8..HEAD is wrong in what a player sees. The fill rule, the no-name block, the mode line, the late-only block and the JSON credit do what D-59 and D-71 to D-74 say, in Python, JavaScript, the CLI, JSON and the site, and 29 of 29 re-derived outputs match a hand ranking built from the zip rows. The defects were in public-readiness (build-machine paths, a quick start a stranger could not run, a stale launch checklist), one stale sentence in HOW_IT_WORKS and two statements in the decision log. The held-out benchmark set is still empty, as it should be until the wiki pages are read; the launch gates in docs/LAUNCH_CHECKLIST.md (published bc-dataset and bc-calc, site data rebuilt from them, the wheel rebuilt) still apply.
+
+| Severity | Found | Fixed here | Left open |
+|---|---|---|---|
+| blocker | 0 | 0 | 0 |
+| major | 0 | 0 | 0 |
+| minor | 6 | 5 | 1 |
+
+## Checks and results
+
+| Check | Result |
+|---|---|
+| Fresh clone of a7da6c1: `make verify`, `CI=true make verify`, `make ship-check` | all pass: ruff clean, 419 passed, 3 skipped (two bc-template-only ship-check tests, the dev-zip test), node 6 pass, schemas 13 and 108 files, data dictionary current, claims 105 markers and 13 caveats, 6 examples, site offline, social preview; "ship-check: ok, ready to ship". With `BC_DATASET_RELEASE_ZIP` set to the en zip, the dev-zip test passes |
+| site/data against the four f48d1eb zips | `tools/build_site_data.py --check` with all four: 87 of 87 files current. Against d4e3bb8, every stage profile in every region is identical except the new `no_named_unit_allowed` warning (en 27, kr 27, tw 22, jp 0) |
+| Unit profiles by hand | hp and damage at every tier (7,361 tiers), traits, crowd control, cost, range, target traits, deployable flag and name of all 1,230 scored en forms match the hand implementation from the zip rows |
+| Fill with the next best (D-71) | Every lineup of every ranked stage in all four regions, both modes (tool scan): no lineup holds a unit twice; over-limit slots always come after the within-limit ones. en: 29 stages short in each mode, exactly the stages whose rules leave fewer than 10 eligible named, scored units (hand count from the zips), each lineup holding all of them; 674 (own everything) and 1,464 (typical) slots over the limit, as D-71 says. Each over-limit pick in the re-derived sample is the highest gain (score plus coverage bonus) among all cats left. The over mark is in JSON (`over_role_limit`, required by the schema), the CLI (a line under the slot) and the site (the slot summary and its first lines); the weak point counts the slots. Without the fallback the Python tests, the parity test and the JS test fail |
+| No-name allow-lists (D-72) | By hand from the zips: 27 en stages leave no named deployable unit (RC-078, RC-179 to RC-182, RC-203); 22 are blocked by it alone; en ranked stages 2,879 (hand and tool, also the README table). The allow-lists are 249 to 256, 434 and 567 (RC-078), 626 to 628, and 701 to 704; none has an en name |
+| Owned mode (D-73) | The "Cats:" line is the third line of every CLI text result, `owned.mode` is in every JSON result (schema enum, required), and the site prints the line after the heading, also for a result opened from a shared link (the link carries the mode). Saved results are the JSON (`--json`); the site has no save |
+| Late-only blocks (D-59 addendum, E-11) | 0 stages in any region have an alien or starred enemy only in late filler (hand); no stage's warnings changed except D-72's. `test_late_only_alien_still_blocks_the_stage` fails without the change |
+| JSON credit (D-74) | `data_credit` equals fieryhenry's sentence as bc-dataset D-57 records it, required and `const` in the schema, in every result (CLI JSON and the site's result object) |
+| Held-out benchmark (D-75) | The empty file prints "0 stage(s) listed; nothing to compare yet" and the claim producer gives "not scored yet: the held-out file lists 0 stages" in README, ACCURACY and BENCHMARKS; nothing is invented. A SYNTHETIC held-out file is scored in three modes with chance levels; a file repeating the first set stops the tool with exit 2. First set: typical 9 of 91 (RA-036-03 gains one recommended cat, every other stage unchanged against d4e3bb8), own everything 1, typical plus Uber Rare 1 |
+| Site, headless Chromium, 360 and 1280 px, light and dark | RH-008-00 with the typical collection (keyboard only: search, Tab, Enter, arrow key to the mode, Enter): the mode line and 4 slots marked "(over the role limit)" at 16 px, contrast 14.1 to 17.4; opening a slot by keyboard shows "Over the role limit: ..." among its first lines; 3 px focus outline on every control and on the slot summary; no horizontal scroll with RH-008-00, with RC-179-00 (the new warning, no lineup) or before; a shared link reruns with the mode line and 12 marks; 23 requests, all to the page's own origin; no console errors |
+| Commit identities | all 56 commits up to a7da6c1, and the audit's: Andrew Morrissey, 77601626+ASM-21@users.noreply.github.com |
+| Public text | non-affiliation sentence verbatim in README, NOTICE and the site footer; docs/TAKEDOWN.md plain and reachable from the README; fieryhenry's credit in README, NOTICE, the site footer (both links), the CLI's last line and JSON; no secrets, personal data beyond the identity block, or employer. Build-machine paths: d3-1 |
+
+## Re-derived outputs
+
+Seed **20261127**, `scripts/rederive3.py`: the ranked en stages shuffled with the seed; the first five whose lineup 1 holds over-limit slots in each mode, RH-008-00 (D-71's test stage), three of the 22 no-name stages and two of the 29 short stages drawn with the same generator. The hand side reads only the f48d1eb en zip's CSV rows (stages, spawns, enemies and their abilities, maps, restrictions, unit groups, units, form stats and abilities, names) and implements bc-calc's documented rules (level multiplier 0.8 plus each level's growth over 100, round half up, treasure factor 2.5 truncated, Strong 1.5, Massive 3, Insane 5 truncated after each, Metal hits 1) and HOW_IT_WORKS steps 2 to 4 and 6 (late filler, threat shares, the five score parts against the fixed references, the role rule, fill with the next best, alternatives, lineup values, the blocks). The only tool-side input is bc-calc's per-form `scored` flag. For each ranked stage it compares lineup 1 slot by slot with the over flags, the three lineups' members and over flags, lineup 1's value, the weak points, no repeated unit, and that every over-limit pick had the highest gain left; then one over-limit slot's tier, roles, reasons and numbers.
+
+**Result: 29 of 29 match.** (`*` marks a slot over the role limit.)
+
+| # | Output | Hand result | Match |
+|---|---|---|---|
+| 1 | RA-060-08, own everything, lineup 1 | 731/1, 275/2, 437/2, 468/2, 614/1, 673/0, 92/2, 685/1, 1/2, 188/2*; value 7.958 | yes |
+| 2 | RA-060-08 slot 10, 188/2 Savior Mystica CC | hp 25500, damage 40083.64, cost 3800, range 690 over 100%, anti-black | yes |
+| 3 | RA-063-05, own everything | 333/1, 844/1, 437/2, 505/2, 466/1, 673/0, 92/2, 1/2, 700/1, 462/2*; 8.664 | yes |
+| 4 | RA-063-05 slot 10, 462/2 Metafilibuster | hp 34000, damage 33984.39, cost 2500, range 575 over 100% | yes |
+| 5 | RS-327-05, own everything | 318/1, 439/2, 711/1, 721/1, 13/0, 343/0, 141/0, 138/2, 604/0*, 183/2*; 16.613 | yes |
+| 6 | RS-327-05 slot 10, 183/2 Cat Kart P | hp 6630, damage 3.00 (metal), cost 340, range 320 over 100% | yes |
+| 7 | RS-210-02, own everything | 844/1, 34/2, 711/1, 731/1, 35/2, 437/2, 343/0, 120/1, 673/0, 168/1*; 10.335 | yes |
+| 8 | RS-210-02 slot 10, 168/1 Asilan Pasalan | hp 18700, damage 5660.00, cost 3000, range 750 over 100% | yes |
+| 9 | RA-057-12, own everything | 731/1, 861/1, 326/1, 844/1, 517/0, 120/1, 581/0, 673/0, 437/2*, 439/2*; 11.033 | yes |
+| 10 | RA-057-12 slot 10, 439/2 Almighty Chronos | hp 51000, damage 39081.00, cost 2700, range 450 over 100% | yes |
+| 11 | RA-060-08, typical | 151/2, 437/2, 127/2, 834/1, 92/2, 685/1, 1/2, 656/0, 343/0*, 679/0*; 7.221 | yes |
+| 12 | RA-060-08 slot 9, 343/0 Slug Jockey Cat | hp 10200, damage 1020.00, cost 420, range 210 over 98.5% | yes |
+| 13 | RA-046-08, typical | 442/2, 437/2, 35/2, 141/0, 239/1, 343/0, 120/1, 462/2*, 122/2*, 172/2*; 10.128 | yes |
+| 14 | RA-046-08 slot 10, 172/2 Schoolbus Nyandam | hp 27200, damage 23460.00, cost 2900, range 551 over 100% | yes |
+| 15 | RA-063-05, typical | 442/2, 437/2, 462/2, 343/0, 92/2, 1/2, 700/1, 716/1, 35/2*, 120/1*; 7.868 | yes |
+| 16 | RA-063-05 slot 10, 120/1 Healer CC | hp 3060, damage 16.99, cost 200, range 160 over 100% | yes |
+| 17 | RS-327-05, typical | 13/0, 604/0, 183/2, 191/2, 343/0, 141/0, 689/0, 172/2, 132/1*, 10/1*; 14.371 | yes |
+| 18 | RS-327-05 slot 10, 10/1 Drunken Master Cat | hp 15300, damage 3.00, cost 1500, range 300 over 100% | yes |
+| 19 | RS-210-02, typical | 678/0, 35/2, 437/2, 141/0, 239/1, 343/0, 120/1, 689/0*, 172/2*, 39/2*; 9.742 | yes |
+| 20 | RS-210-02 slot 10, 39/2 iCat | hp 20400, damage 6630.00, cost 550, range 180 over 82.6% | yes |
+| 21 | RH-008-00, typical (6 cats at d4e3bb8, value 5.936) | 545/2, 343/0, 437/2, 141/0, 120/1, 581/0, 689/0*, 329/2*, 808/1*, 35/2*; 9.872 | yes |
+| 22 | RH-008-00 slot 8, 329/2 Easter Egg Cat | hp 6460, damage 566.32, cost 380, range 250 over 100% | yes |
+| 23 | RC-203-02 (E-8) | not ranked: `no_named_unit_allowed` only, 0 eligible named units; no lineup | yes |
+| 24 | RC-203-01 (E-8) | same | yes |
+| 25 | RC-181-01 (E-8) | same | yes |
+| 26 | RS-331-01, typical (short) | 651/0, 696/0, 650/0, 735/0, 652/0*: the stage's 5 eligible units; "Only 5 of 10" | yes |
+| 27 | RS-331-01 slot 5, 652/0 Chalkboard Eraser Cat | hp 4250, damage 35.00, cost 100, range 110 over 33.3% | yes |
+| 28 | RS-332-00, typical (short) | 735/0, 696/0, 651/0, 650/0, 652/0*; 3.879 | yes |
+| 29 | RS-332-00 slot 5, 652/0 Chalkboard Eraser Cat | range 110 over 86.4% | yes |
+
+## Findings
+
+### Minor
+
+**d3-1. Build-machine paths in tracked files. Fixed in 41890fd.** docs/inputs/bc-dataset/PROVENANCE.json named the four dev-only zips by absolute scratch paths; docs/inputs/bc-calc/PROVENANCE.json and vendor/bc-calc/PROVENANCE.json named the local suite folder by path; RECON, STAGE1_REPORT and three earlier sections of this file named scratch folders by path (in this file only those paths changed). bc-calc, bc-dataset and bc-changes had already removed theirs. Now file names and "a scratch folder outside the repo". Tests: tests/test_public_ready.py `test_no_tracked_file_names_a_path_or_session_of_the_build_machine`, `test_dev_only_zips_are_named_by_file_name_only` (both failed before). Git history keeps the old paths (Andrew's decision of 2026-11-26).
+
+**d3-2. The README quick start failed for a stranger. Fixed in 7d232cd.** It said "`uv sync` once" and then `python -m bc_counters ...`; in a fresh clone that runs the person's own Python: "No module named bc_counters". No clone command was given, and the install section's example used `--data site/data`, which a pip install does not bring. Now a setup block (clone, cd, uv sync, activate; Windows and `uv run` named) and a line saying a pip install passes a release zip with `--dataset` (checked: 18 s for RR-000-00 with the en zip). Test: `test_readme_quick_start_sets_up_the_environment_before_the_first_command` (failed before).
+
+**d3-3. docs/LAUNCH_CHECKLIST.md did not match the state. Fixed in 54eb204.** Item 4 still said delta audit 2 "lists E-1 and E-8 to E-12 as open" and did not name the held-out set. Test: `test_launch_checklist_matches_the_audit_state` (failed before).
+
+**d3-4. HOW_IT_WORKS named the wrong trait in the worked example. Fixed in 38d10f3.** "Its large bonus against traitless enemies, which are most of this stage's threat": on RS-000-00 the threat is floating 67 percent and traitless 33, and Dawnbringer Izanagi's bonus is against floating (459000 against 91800, the README's own reasons). Written for the Stage 2 example (Dark Lord Zeus) and left when the example changed; outside d4e3bb8..HEAD, found by the sweep. Trait and share are now claim markers. Test: `test_worked_example_names_the_trait_the_first_pick_covers` (failed before).
+
+**d3-5. Two statements in the decision log. Fixed in c8e65a6 (correction lines).** D-71: "Lineup values ... are unchanged" holds for the rule, not for the values of lineups that were short (RH-008-00 typical: 5.936 to 9.872). D-72: RC-078's allow-list is 249 to 256, 434 and 567, not 249 to 254. Tests pin the corrected statements (docs only; they pass before and after).
+
+**d3-6. The held-out sample cannot be reproduced from the repo. Open.** D-75, BENCHMARKS and the held-out file name the seed (20261126) and the population ("en stages the tool ranks, not in the first set") but not the drawing method or the 20 drawn stage IDs, so nobody can check that the entries are the seeded draw and not a choice made after seeing results, which is the point of a held-out set. Recommendation, before the wiki read: commit the 20 drawn stage IDs (or the draw: population order, generator, sample size) and a test that every held-out entry is one of them. Not fixed here: the draw belongs to whoever reads the pages, and a second draw here could disagree with it.
+
+Observations, not findings: an alternative lineup that leaves out a unit of lineup 1 on a stage with exactly 10 eligible units says "Only 9 of 10 slots could be filled from your cats" (the left-out cat counts as unavailable; worded so before d4e3bb8); the `no_named_unit_allowed` message assumes the cause is names, and a stage that allowed only named summon-only cats would get the same text (0 stages in any region); jp has 51 short first lineups per mode (not claimed anywhere); the claims tool warns that the `example-weak-points` and `golden-schema-json` producers are unused (before d4e3bb8 too).
+
+## Fixes made in this delta audit
+
+| Commit | Finding | Test |
+|---|---|---|
+| 41890fd | d3-1 | tests/test_public_ready.py `test_no_tracked_file_names_a_path_or_session_of_the_build_machine`, `test_dev_only_zips_are_named_by_file_name_only` |
+| 7d232cd | d3-2 | tests/test_public_ready.py `test_readme_quick_start_sets_up_the_environment_before_the_first_command` |
+| 54eb204 | d3-3 | tests/test_public_ready.py `test_launch_checklist_matches_the_audit_state` |
+| 38d10f3 | d3-4 | tests/test_contracts.py `test_worked_example_names_the_trait_the_first_pick_covers` |
+| c8e65a6 | d3-5 | tests/test_model.py `test_role_cap_then_fill_with_the_next_best`, `test_allow_lists_with_no_named_unit_in_the_real_data` |
+
+No ranking, score, site data file or benchmark number changed. `make verify` (also with CI=true) and `make ship-check` pass from a fresh clone of the head that adds this report.
+
+## Open items
+
+- E-10: the 20 held-out entries stay open until the wiki read (benchmarks/held_out_stages.yml); then `make claims`, and only then cite the typical-collection comparison as more than in-sample. Do d3-6 first.
+- d3-6: commit the held-out draw before reading the pages.
+- Unchanged from earlier audits and D-77: A-6, A-7, H-8, B-5 to B-8, B-10, and the launch gates (published bc-dataset and bc-calc, site data rebuilt from them, the wheel from bc-calc's final tag, the v0.1.0 tag the README's pip line names).
+- Needs a person: everything under "Needs a browser or a human" in delta audit 2 below, and a look at RH-008-00's filled lineup against its wiki page (D-71 now fills it with four over-limit cats).
+
 # Delta audit 2: 8141947..HEAD (live data)
 
 Independent audit of the commits after the last audited head 8141947 (d2e3a4b, 75db059, 91fe829, f777050, aab0679, 786d354, 376114b, 310e2e2, d5ff207): close calls between different cats only, typical-collection mode, the late filler rule, the wiki golden cases and 20-stage benchmark, Andrew's answers on D-59 to D-61, and the rebuild on bc-dataset f48d1eb (en, kr, tw 15.6.1, jp 15.7.2; D-65 to D-70). Run on 2026-11-25 and 2026-11-26 (UTC) by a Claude Code subagent that did not build or audit this repo. Every "done", "verified", "matches" and "passes" was treated as unverified; docs/DECISIONS.md and docs/PROGRESS.md were read only after the checks. The earlier audit text follows this section unchanged.
