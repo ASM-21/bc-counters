@@ -212,6 +212,11 @@ def test_role_cap_then_fill_with_the_next_best(tmp_path):
     off = rank(b, w=dict(W, max_same_role=10))["lineups"][0]
     assert len(off["slots"]) == 8 and not any(s["over_role_limit"] for s in off["slots"])
     assert not any("over the role limit" in w for w in off["weak_points"])
+    # The value of a filled lineup counts its over-the-limit cats (delta audit 3: D-71 said
+    # lineup values are unchanged; the rule is, the values of filled lineups are not).
+    four = rank(b, [{"unit_id": u, "form": 0} for u in range(cap)])["lineups"][0]
+    assert len(four["slots"]) == cap and lineup["score"] == pytest.approx(off["score"])
+    assert lineup["score"] == pytest.approx(four["score"] * 8 / cap)
 
 
 def test_allow_group_keeps_only_listed_units(tmp_path):
@@ -283,9 +288,9 @@ def test_allow_list_with_no_named_unit_is_not_ranked(tmp_path):
 
 
 def test_allow_lists_with_no_named_unit_in_the_real_data():
-    """In en 15.6.1, 27 stages allow only units with no en name: RC-078 (units 249 to 254,
-    already not ranked for its crowns), RC-179 to RC-182 (units 626 to 628) and RC-203
-    (units 701 to 704). The last 22 are the ones delta audit 2 found ranked with no
+    """In en 15.6.1, 27 stages allow only units with no en name: RC-078 (units 249 to 256,
+    434 and 567; already not ranked for its crowns), RC-179 to RC-182 (units 626 to 628) and
+    RC-203 (units 701 to 704). The last 22 are the ones delta audit 2 found ranked with no
     possible lineup (E-8); jp names those units and ranks the stages."""
     import json as _json
 
@@ -300,6 +305,15 @@ def test_allow_lists_with_no_named_unit_in_the_real_data():
             and not set(p["warnings"]) - {"no_named_unit_allowed"} & BLOCKING_WARNINGS]
     assert (len(flagged), len(only)) == (27, 22)
     assert all(not p["rankable"] for p in profiles if p["stage_id"] in flagged)
+    allowed = {}
+    for p in profiles:
+        if p["stage_id"] in flagged:
+            ids = tuple(u for g in p["restrictions"]["unit_groups"] if g["list_type"] == "allow"
+                        for u in g["unit_ids"])
+            allowed.setdefault(p["stage_id"].rsplit("-", 1)[0], set()).add(ids)
+    assert allowed == {"RC-078": {(249, 250, 251, 252, 253, 254, 255, 256, 434, 567)},
+                       **{f: {(626, 627, 628)} for f in ("RC-179", "RC-180", "RC-181", "RC-182")},
+                       "RC-203": {(701, 702, 703, 704)}}  # delta audit 3: D-72 said 249 to 254
     jp = service.from_site_data(data, "jp")
     assert "no_named_unit_allowed" not in jp.stages["RC-179-00"]["warnings"]
 
