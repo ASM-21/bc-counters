@@ -68,3 +68,12 @@ def test_readme_quick_start_sets_up_the_environment_before_the_first_command():
     install = readme.split("## Install and usage", 1)[1].split("\n## ", 1)[0]
     assert -1 < install.find("pass a bc-dataset release zip with `--dataset`") \
         < install.find("$ python -m bc_counters ")
+
+
+def test_launch_checklist_matches_the_audit_state():
+    """Delta audit 3, d3-3: the launch checklist still listed delta audit 2's E-1 and E-8 to
+    E-12 as open after D-71 to D-75 changed them, and did not name the held-out set, the one
+    benchmark item left before announcing."""
+    text = (ROOT / "docs" / "LAUNCH_CHECKLIST.md").read_text(encoding="utf-8")
+    assert "lists E-1 and E-8 to E-12 as open" not in text
+    assert "Delta audit 3" in text and "benchmarks/held_out_stages.yml" in text
