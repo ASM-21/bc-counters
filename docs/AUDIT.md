@@ -81,7 +81,7 @@ Seed **20261127**, `scripts/rederive3.py`: the ranked en stages shuffled with th
 
 **d3-5. Two statements in the decision log. Fixed in c8e65a6 (correction lines).** D-71: "Lineup values ... are unchanged" holds for the rule, not for the values of lineups that were short (RH-008-00 typical: 5.936 to 9.872). D-72: RC-078's allow-list is 249 to 256, 434 and 567, not 249 to 254. Tests pin the corrected statements (docs only; they pass before and after).
 
-**d3-6. The held-out sample cannot be reproduced from the repo. Open.** D-75, BENCHMARKS and the held-out file name the seed (20261126) and the population ("en stages the tool ranks, not in the first set") but not the drawing method or the 20 drawn stage IDs, so nobody can check that the entries are the seeded draw and not a choice made after seeing results, which is the point of a held-out set. Recommendation, before the wiki read: commit the 20 drawn stage IDs (or the draw: population order, generator, sample size) and a test that every held-out entry is one of them. Not fixed here: the draw belongs to whoever reads the pages, and a second draw here could disagree with it.
+**d3-6. The held-out sample cannot be reproduced from the repo. Resolved after this audit (DECISIONS D-78; see "Post-audit changes" below).** D-75, BENCHMARKS and the held-out file name the seed (20261126) and the population ("en stages the tool ranks, not in the first set") but not the drawing method or the 20 drawn stage IDs, so nobody can check that the entries are the seeded draw and not a choice made after seeing results, which is the point of a held-out set. Recommendation, before the wiki read: commit the 20 drawn stage IDs (or the draw: population order, generator, sample size) and a test that every held-out entry is one of them. Not fixed here: the draw belongs to whoever reads the pages, and a second draw here could disagree with it.
 
 Observations, not findings: an alternative lineup that leaves out a unit of lineup 1 on a stage with exactly 10 eligible units says "Only 9 of 10 slots could be filled from your cats" (the left-out cat counts as unavailable; worded so before d4e3bb8); the `no_named_unit_allowed` message assumes the cause is names, and a stage that allowed only named summon-only cats would get the same text (0 stages in any region); jp has 51 short first lineups per mode (not claimed anywhere); the claims tool warns that the `example-weak-points` and `golden-schema-json` producers are unused (before d4e3bb8 too).
 
@@ -103,6 +103,16 @@ No ranking, score, site data file or benchmark number changed. `make verify` (al
 - d3-6: commit the held-out draw before reading the pages.
 - Unchanged from earlier audits and D-77: A-6, A-7, H-8, B-5 to B-8, B-10, and the launch gates (published bc-dataset and bc-calc, site data rebuilt from them, the wheel from bc-calc's final tag, the v0.1.0 tag the README's pip line names).
 - Needs a person: everything under "Needs a browser or a human" in delta audit 2 below, and a look at RH-008-00's filled lineup against its wiki page (D-71 now fills it with four over-limit cats).
+
+## Post-audit changes
+
+After delta audit 3. Its last audited head is a0a90cb (the commit that added the report above). Not audited: the commit below was made by the build session on the orchestrator's request of 2026-11-27, before the wiki read.
+
+| Finding | Decision | Change | Commit |
+|---|---|---|---|
+| d3-6 | Pre-register the held-out set (orchestrator, for Andrew) | benchmarks/held_out_candidates.yml: the 80 candidates drawn with seed 20261126 (reproduced 80 of 80 from the committed stage index), the draw and selection rules in words, the index's sha256, and an empty `skipped` list; schema held_out_candidates.schema.json; `tools/benchmark.py` gains `draw_candidates`, `--write-candidates` (writes once) and a gate that refuses held-out entries outside the draw or out of order; tests for the fresh draw, the order rules and the gate; README, ACCURACY and BENCHMARKS say the set is fixed and not read yet (D-78) | the commit that adds this table |
+
+Open after this: E-10 (the wiki read of the candidates, then `make claims`), and the items listed above. A delta audit should check that the candidates equal a fresh draw, that the gate refuses an out-of-order or foreign entry, and, after the read, that every candidate before the last entry is either an entry or a recorded skip with a reason the page supports.
 
 # Delta audit 2: 8141947..HEAD (live data)
 

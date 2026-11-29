@@ -9,6 +9,10 @@ Breaking changes to outputs or schemas happen only in major versions.
 
 ### Changed
 
+- The held-out benchmark stages are pre-registered (D-78):
+  benchmarks/held_out_candidates.yml holds the 80 candidates drawn with seed
+  20261126 and the rule that picks the first 20 to read; the benchmark refuses
+  held-out entries that do not follow it.
 - Fill with the next best (D-71): when every cat left is over the role limit
   (`max_same_role`), the remaining slots take the best cats left and say "Over the
   role limit"; JSON slots gain `over_role_limit`. In en, short first lineups fall

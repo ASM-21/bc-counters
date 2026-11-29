@@ -124,6 +124,40 @@ tests/golden/*.yml: one human observation, in the game or on a wiki revision, th
 | `region` | string | yes | no | none | Region of the game or wiki page checked. | `"en"` |
 | `schema_version` | string | yes | no | none | Version of this file's schema, SemVer. The schema's default is the current version. | `"0.5.0"` |
 
+## Benchmark: held-out candidates
+
+File: `schemas/held_out_candidates.schema.json`
+
+benchmarks/held_out_candidates.yml: the pre-registered draw for the held-out benchmark set (docs/DECISIONS.md D-78). The held-out set is the first held_out_size candidates, in this order, that pass the selection rule; every candidate the read passes over is recorded under skipped with its reason.
+
+| Field | Type | Required | Nullable | Unit | Description | Example |
+|---|---|---|---|---|---|---|
+| `candidate_count` | integer | yes | no | none | Candidates drawn. | `80` |
+| `candidates` | array | yes | no | none | The drawn stages, in draw order. | `[]` |
+| `candidates[].enemy_base_hp` | integer | yes | no | none | Enemy base hit points (bc-dataset stages.enemy_base_hp); the page must show the same. | `400000` |
+| `candidates[].max_enemies` | integer | yes | no | none | Most enemies on the field (bc-dataset stages.max_enemies); recorded, not part of the match. | `10` |
+| `candidates[].stage_id` | string | yes | no | none | Stage ID as bc-dataset builds it: <family>-<map>-<stage> from the raw file name (suite contract). | `"RS-000-00"` |
+| `candidates[].stage_name` | string | yes | no | none | The stage's name in the region's data; the wiki page is looked up by it. | `"Ancient Ruins (Insane)"` |
+| `candidates[].stage_width` | integer | yes | no | none | Stage width in game distance units (bc-dataset stages.stage_width); the page must show the same. | `4400` |
+| `draw_rule` | string | yes | no | none | How the candidates were drawn, in words (tools/benchmark.py draw_candidates does the same). | `"..."` |
+| `drawn_by` | string | yes | no | none | Who drew it. | `"suite orchestrator"` |
+| `drawn_on` | string | yes | no | none | Date of the draw, YYYY-MM-DD. | `"2026-11-26"` |
+| `held_out_size` | integer | yes | no | none | Stages the held-out set takes. | `20` |
+| `region` | string | yes | no | none | Region code (suite contract): en, jp, kr or tw. | `"en"` |
+| `schema_version` | string | yes | no | none | Version of this file's schema, SemVer. The schema's default is the current version. | `"0.5.0"` |
+| `seed` | integer | yes | no | none | Seed of random.Random for the shuffle. | `20261126` |
+| `selection_rule` | string | yes | no | none | Which candidates enter the held-out set, in words. | `"..."` |
+| `skipped` | array | yes | no | none | Candidates the read passed over, with the reason. | `[]` |
+| `skipped[].checked_on` | string | yes | no | none | Date, YYYY-MM-DD. | `"2026-11-27"` |
+| `skipped[].reason` | string | yes | no | none | no_page: no wiki page found by the stage's name; no_match: the page's base hit points or width differ; no_strategy_section: the page has no Strategy section; no_cat_link: the Strategy section links no cat page. | `"no_page"` |
+| `skipped[].stage_id` | string | yes | no | none | Stage ID as bc-dataset builds it: <family>-<map>-<stage> from the raw file name (suite contract). | `"RS-000-00"` |
+| `skipped[].wiki_url` | string or null | yes | yes | none | Permanent revision link of the page read, or null when there is no page. | `null` |
+| `source` | object | yes | no | none | The stage index the candidates were drawn from. | `{"stage_index": "site/data/en/stage_index.json"}` |
+| `source.dataset_commit` | string | yes | no | none | bc-dataset commit of the data behind it. | `"f48d1eb15a9b31b4af2dedf1e703b78dd962b180"` |
+| `source.game_version` | string | yes | no | none | Game version of that data. | `"14.7.0"` |
+| `source.stage_index` | string | yes | no | none | Path of the stage index in this repo. | `"site/data/en/stage_index.json"` |
+| `source.stage_index_sha256` | string | yes | no | none | sha256 of that file when the candidates were drawn. | `"00000000000000000000000000000000000000000000000000000000...` |
+
 ## Lineup result
 
 File: `schemas/lineup_result.schema.json`

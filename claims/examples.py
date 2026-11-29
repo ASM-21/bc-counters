@@ -186,7 +186,12 @@ def heldout_summary() -> str:
     own, typ, uber = (bench("held-out", m) for m in ("own-everything", "typical",
                                                        "typical-plus-uber"))
     if not typ["stages"]:
-        return "not scored yet: the held-out file lists 0 stages"
+        from tools import benchmark as tool
+        cands = tool.load_candidates()
+        return (f"fixed in advance but not read yet: {len(cands['candidates'])} candidate stages "
+                f"drawn with seed {cands['seed']} before any page was read "
+                "(benchmarks/held_out_candidates.yml); the set will be the first "
+                f"{cands['held_out_size']} of them, in that order, that pass the selection rule")
     return (f"on {typ['stages']} stages ({typ['ranked']} ranked), the typical collection "
             f"puts {typ['matched']} of {typ['recommended']} recommended cats in lineup 1 "
             f"(chance about {typ['chance']:.1f}), every form owned {own['matched']} "
@@ -274,6 +279,8 @@ CLAIMS = {
     "benchmark-uber-chance": lambda: f"{bench('first', 'typical-plus-uber')['chance']:.1f}",
     "benchmark-heldout-stage-count": lambda: str(bench("held-out", "typical")["stages"]),
     "benchmark-heldout-summary": heldout_summary,
+    "benchmark-heldout-candidate-count": lambda: str(len(__import__(
+        "tools.benchmark", fromlist=["load_candidates"]).load_candidates()["candidates"])),
     "typical-pool-units": lambda: str(typical_pool()[0]),
     "typical-chance-baseline": lambda: f"{typical_pool()[1]:.1f}",
     "golden-schema-json": lambda: json.dumps(sorted(load_yaml(

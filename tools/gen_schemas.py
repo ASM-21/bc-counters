@@ -744,6 +744,73 @@ def benchmark() -> dict[str, Any]:
          "stages": array("The curated stages.", [[]], stage)})
 
 
+def held_out_candidates() -> dict[str, Any]:
+    candidate = obj(
+        "One drawn stage, with the stage facts its wiki page must match.",
+        [{"stage_id": "RS-152-02", "enemy_base_hp": 400000}],
+        {"stage_id": stage_id_field(),
+         "stage_name": field("string", "The stage's name in the region's data; the wiki page "
+                             "is looked up by it.", ["Ancient Ruins (Insane)"]),
+         "enemy_base_hp": field("integer", "Enemy base hit points (bc-dataset "
+                                "stages.enemy_base_hp); the page must show the same.",
+                                [400000], minimum=0),
+         "stage_width": field("integer", "Stage width in game distance units (bc-dataset "
+                              "stages.stage_width); the page must show the same.", [4400],
+                              minimum=0),
+         "max_enemies": field("integer", "Most enemies on the field (bc-dataset "
+                              "stages.max_enemies); recorded, not part of the match.", [10],
+                              minimum=0)})
+    skipped = obj(
+        "A candidate the read passed over, with the reason.",
+        [{"stage_id": "RS-152-02", "reason": "no_page"}],
+        {"stage_id": stage_id_field(),
+         "reason": field("string", "no_page: no wiki page found by the stage's name; "
+                         "no_match: the page's base hit points or width differ; "
+                         "no_strategy_section: the page has no Strategy section; "
+                         "no_cat_link: the Strategy section links no cat page.", ["no_page"],
+                         enum=["no_page", "no_match", "no_strategy_section", "no_cat_link"]),
+         "wiki_url": field(["string", "null"], "Permanent revision link of the page read, or "
+                           "null when there is no page.", [None],
+                           pattern="^https://battlecats\\.miraheze\\.org/w/index\\.php\\?"
+                           ".*oldid=[0-9]+"),
+         "checked_on": field("string", "Date, YYYY-MM-DD.", ["2026-11-27"],
+                             pattern=DATE_PATTERN)})
+    source = obj(
+        "The stage index the candidates were drawn from.",
+        [{"stage_index": "site/data/en/stage_index.json"}],
+        {"stage_index": field("string", "Path of the stage index in this repo.",
+                              ["site/data/en/stage_index.json"]),
+         "stage_index_sha256": field("string", "sha256 of that file when the candidates were "
+                                     "drawn.", ["0" * 64], pattern=SHA256_PATTERN),
+         "dataset_commit": field("string", "bc-dataset commit of the data behind it.",
+                                 ["f48d1eb15a9b31b4af2dedf1e703b78dd962b180"],
+                                 pattern="^[0-9a-f]{40}$"),
+         "game_version": game_version_field("Game version of that data.")})
+    return base_doc(
+        "Benchmark: held-out candidates",
+        "benchmarks/held_out_candidates.yml: the pre-registered draw for the held-out "
+        "benchmark set (docs/DECISIONS.md D-78). The held-out set is the first held_out_size "
+        "candidates, in this order, that pass the selection rule; every candidate the read "
+        "passes over is recorded under skipped with its reason.",
+        "held_out_candidates.schema.json",
+        {"schema_version": schema_version_field(),
+         "region": region_field(),
+         "seed": field("integer", "Seed of random.Random for the shuffle.", [20261126]),
+         "candidate_count": field("integer", "Candidates drawn.", [80], minimum=1),
+         "held_out_size": field("integer", "Stages the held-out set takes.", [20], minimum=1),
+         "drawn_on": field("string", "Date of the draw, YYYY-MM-DD.", ["2026-11-26"],
+                           pattern=DATE_PATTERN),
+         "drawn_by": field("string", "Who drew it.", ["suite orchestrator"], minLength=1),
+         "source": source,
+         "draw_rule": field("string", "How the candidates were drawn, in words "
+                            "(tools/benchmark.py draw_candidates does the same).", ["..."]),
+         "selection_rule": field("string", "Which candidates enter the held-out set, in "
+                                 "words.", ["..."]),
+         "candidates": array("The drawn stages, in draw order.", [[]], candidate),
+         "skipped": array("Candidates the read passed over, with the reason.", [[]],
+                          skipped)})
+
+
 def fixture_provenance() -> dict[str, Any]:
     table = obj(
         "One table of the fixture.", [{"copied": "subset", "rows": 11}],
@@ -912,6 +979,7 @@ SCHEMAS = {
     "weights.schema.json": weights,
     "golden_case.schema.json": golden_case,
     "benchmark.schema.json": benchmark,
+    "held_out_candidates.schema.json": held_out_candidates,
     "fixture_provenance.schema.json": fixture_provenance,
     "site_provenance.schema.json": site_provenance,
 }

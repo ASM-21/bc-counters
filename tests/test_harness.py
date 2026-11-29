@@ -240,7 +240,8 @@ def test_held_out_set_must_not_repeat_the_first_set(tmp_path, capsys):
     path = tmp_path / "SYNTHETIC_held_out.yml"
     path.write_text(json.dumps(doc))
     assert bench_tool.main(["--held-out", str(path)]) == 2
-    assert "en RS-000-00" in capsys.readouterr().err
+    assert "RS-000-00" in capsys.readouterr().err
+    assert bench_tool.overlap_stages(bench_tool.load(bench_tool.FILE), doc) == ["en RS-000-00"]
 
 
 def test_empty_held_out_set_says_nothing_to_compare_yet(capsys):
@@ -251,3 +252,72 @@ def test_empty_held_out_set_says_nothing_to_compare_yet(capsys):
         assert bench_tool.report("held-out set", doc, ROOT / "site" / "data", False) == [
             "benchmark held-out set: 0 stage(s) listed; nothing to compare yet "
             "(docs/BENCHMARKS.md)"]
+
+
+
+# The held-out draw is pre-registered (D-78, delta audit 3 d3-6) -----------------------
+
+def test_held_out_candidates_equal_a_fresh_draw():
+    """The committed candidates are the draw of D-78 from the committed stage index: the
+    en stages in file order that are rankable and named, without the first set, shuffled
+    with random.Random(20261126), the first 80, with the stage facts the page must match."""
+    import hashlib
+
+    from tools import benchmark as bench_tool
+    cands = bench_tool.load_candidates()
+    assert (cands["seed"], cands["candidate_count"], cands["held_out_size"]) == (20261126, 80, 20)
+    assert (cands["draw_rule"], cands["selection_rule"]) == (bench_tool.DRAW_RULE,
+                                                             bench_tool.SELECTION_RULE)
+    index = ROOT / cands["source"]["stage_index"]
+    if hashlib.sha256(index.read_bytes()).hexdigest() != cands["source"]["stage_index_sha256"]:
+        pytest.skip("the stage index changed since the draw; the committed list is the draw "
+                    "(git history holds the index it was drawn from)")
+    fresh = bench_tool.candidates_from_data(ROOT / "site" / "data",
+                                            bench_tool.load(bench_tool.FILE))
+    assert fresh["source"] == cands["source"]
+    assert fresh["candidates"] == cands["candidates"]
+    first = {e["stage_id"] for e in bench_tool.load(bench_tool.FILE)["stages"]}
+    assert not first & {c["stage_id"] for c in cands["candidates"]}
+
+
+def test_held_out_entries_can_only_come_from_the_candidates_in_order():
+    from tools import benchmark as bench_tool
+    cands = bench_tool.load_candidates()
+    order = [c["stage_id"] for c in cands["candidates"]]
+    assert bench_tool.preregistration_problems(bench_tool.load(bench_tool.HELD_OUT), cands) == []
+
+    def held(*ids, region="en"):
+        return {"stages": [{"stage_id": i, "region": region} for i in ids]}
+
+    def with_skips(*skips):
+        return dict(cands, skipped=[{"stage_id": s, "reason": "no_page", "wiki_url": None,
+                                     "checked_on": "2026-11-27"} for s in skips])
+    ok = bench_tool.preregistration_problems
+    assert ok(held(order[0], order[1]), cands) == []
+    assert ok(held(order[0], order[2]), with_skips(order[1])) == []
+    assert "comes before" in ok(held(order[0], order[2]), cands)[0]  # order[1] not recorded
+    assert "not one of the pre-registered" in ok(held("RS-000-00"), cands)[0]
+    assert "both an entry and recorded as skipped" in ok(held(order[0]), with_skips(order[0]))[0]
+    assert "the candidates are en" in ok(held(order[0], region="jp"), cands)[0]
+    full = held(*order[:20])
+    assert ok(full, cands) == []
+    assert "skipped after the set was full" in ok(full, with_skips(order[30]))[0]
+    assert "entries; the set holds 20" in ok(held(*order[:21]), cands)[0]
+
+
+def test_benchmark_stops_when_the_held_out_file_breaks_the_draw(tmp_path, capsys):
+    from tools import benchmark as bench_tool
+    order = [c["stage_id"] for c in bench_tool.load_candidates()["candidates"]]
+    doc = bench_tool.load(HELD_OUT_FIXTURE)
+    doc["stages"][0]["stage_id"] = order[2]  # skips order[0] and order[1] unrecorded
+    path = tmp_path / "SYNTHETIC_held_out.yml"
+    path.write_text(json.dumps(doc))
+    assert bench_tool.main(["--held-out", str(path)]) == 2
+    assert "does not follow its pre-registered candidates" in capsys.readouterr().err
+
+
+def test_candidates_are_never_redrawn(capsys):
+    from tools import benchmark as bench_tool
+    assert bench_tool.main(["--write-candidates", "--drawn-on", "2026-11-26",
+                            "--drawn-by", "SYNTHETIC"]) == 2
+    assert "never redrawn" in capsys.readouterr().err

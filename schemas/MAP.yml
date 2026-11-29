@@ -10,7 +10,9 @@
 "fixtures/*/PROVENANCE.json": schemas/fixture_provenance.schema.json
 "config/weights.yml": schemas/weights.schema.json
 "config/summon_units.yml": schemas/summon_units.schema.json
-"benchmarks/*.yml": schemas/benchmark.schema.json
+"benchmarks/known_stages.yml": schemas/benchmark.schema.json
+"benchmarks/held_out_stages.yml": schemas/benchmark.schema.json
+"benchmarks/held_out_candidates.yml": schemas/held_out_candidates.schema.json
 "tests/fixtures/benchmark/*.yml": schemas/benchmark.schema.json
 "tests/golden/*.yml": schemas/golden_case.schema.json
 "tests/fixtures/golden/*.yml": schemas/golden_case.schema.json

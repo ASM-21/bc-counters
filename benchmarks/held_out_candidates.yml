@@ -1,0 +1,432 @@
+# Benchmark, held-out candidates (docs/DECISIONS.md D-78; schema
+# schemas/held_out_candidates.schema.json). The pre-registered draw for
+# benchmarks/held_out_stages.yml, fixed before any wiki page is read, so the read cannot
+# pick stages to suit the tool. Written once by `python tools/benchmark.py
+# --write-candidates`; after that only `skipped` grows, one record per candidate the
+# read passes over. A test checks the list against a fresh draw from the committed
+# stage index, and the benchmark stops if the held-out file breaks the order.
+schema_version: 0.5.0
+region: en
+seed: 20261126
+candidate_count: 80
+held_out_size: 20
+drawn_on: '2026-11-26'
+drawn_by: suite orchestrator
+source:
+  stage_index: site/data/en/stage_index.json
+  stage_index_sha256: 12b4f29534dec1d85eb0328ffa373cf105345e03b8a57d881b704121ee8e864a
+  dataset_commit: f48d1eb15a9b31b4af2dedf1e703b78dd962b180
+  game_version: 15.6.1
+draw_rule: The stages of site/data/en/stage_index.json, in its file order, that the tool ranks
+  at the default weights (rankable) and that have a name, leaving out the 20 stages of benchmarks/known_stages.yml;
+  shuffled with Python's random.Random(20261126).shuffle; the first 80 (tools/benchmark.py
+  draw_candidates).
+selection_rule: Read the candidates in this order. A candidate enters the held-out set when
+  its wiki stage page is found by the stage's name, the page's enemy base hit points and stage
+  width equal enemy_base_hp and stage_width here, and the page has a Strategy section that
+  links at least one cat page. The set is the first 20 that pass; the read stops there. Every
+  candidate passed over before that is recorded under skipped with its reason (no_page, no_match,
+  no_strategy_section, no_cat_link). The recommended cats are the cat pages linked in the
+  Strategy section only, mapped to unit IDs as in the first 20 (benchmarks/known_stages.yml).
+candidates:
+- stage_id: RS-152-02
+  stage_name: Ancient Ruins (Insane)
+  enemy_base_hp: 400000
+  stage_width: 4400
+  max_enemies: 10
+- stage_id: RA-042-04
+  stage_name: Bloodthirsty Lv.5
+  enemy_base_hp: 60000
+  stage_width: 4000
+  max_enemies: 6
+- stage_id: RA-062-08
+  stage_name: Up All Night
+  enemy_base_hp: 100000
+  stage_width: 4700
+  max_enemies: 15
+- stage_id: RA-013-00
+  stage_name: Choco Chaos Lv.1
+  enemy_base_hp: 30000
+  stage_width: 4200
+  max_enemies: 10
+- stage_id: RC-208-01
+  stage_name: Grow Up, Shinji
+  enemy_base_hp: 1200000
+  stage_width: 6000
+  max_enemies: 20
+- stage_id: RA-071-00
+  stage_name: Awaking on a Beach
+  enemy_base_hp: 1500
+  stage_width: 3600
+  max_enemies: 20
+- stage_id: RC-137-06
+  stage_name: Invincible Fist
+  enemy_base_hp: 400000
+  stage_width: 4800
+  max_enemies: 10
+- stage_id: RA-067-06
+  stage_name: Intro to Raft-Making
+  enemy_base_hp: 300000
+  stage_width: 4800
+  max_enemies: 20
+- stage_id: EX-071-04
+  stage_name: Doge's Rebellion
+  enemy_base_hp: 300000
+  stage_width: 5400
+  max_enemies: 12
+- stage_id: RS-363-00
+  stage_name: 11 Years of Fun!
+  enemy_base_hp: 1100
+  stage_width: 4500
+  max_enemies: 5
+- stage_id: RA-037-11
+  stage_name: Blessing Lv.12
+  enemy_base_hp: 1100000
+  stage_width: 4800
+  max_enemies: 10
+- stage_id: RND-033-03
+  stage_name: Snackable Shirts
+  enemy_base_hp: 2000000
+  stage_width: 5000
+  max_enemies: 20
+- stage_id: RA-081-04
+  stage_name: No Price High Enough
+  enemy_base_hp: 250000
+  stage_width: 4700
+  max_enemies: 20
+- stage_id: RCA-026-08
+  stage_name: Delusional Heartbeat Lv.9
+  enemy_base_hp: 1300000
+  stage_width: 5800
+  max_enemies: 12
+- stage_id: RA-063-07
+  stage_name: Year of the Dragon Lv.8
+  enemy_base_hp: 552024
+  stage_width: 4000
+  max_enemies: 20
+- stage_id: RCA-017-19
+  stage_name: Oniwaban Group Lv.MAX
+  enemy_base_hp: 1200000
+  stage_width: 5800
+  max_enemies: 20
+- stage_id: RC-112-00
+  stage_name: VS CHUN-LI (Easy)
+  enemy_base_hp: 20000
+  stage_width: 4400
+  max_enemies: 20
+- stage_id: RA-057-03
+  stage_name: 2014 Part 1
+  enemy_base_hp: 20000
+  stage_width: 5000
+  max_enemies: 10
+- stage_id: L-000-74
+  stage_name: Underground B75F
+  enemy_base_hp: 800000
+  stage_width: 5000
+  max_enemies: 30
+- stage_id: RND-027-05
+  stage_name: Drag-Inn
+  enemy_base_hp: 2000000
+  stage_width: 5600
+  max_enemies: 20
+- stage_id: RA-037-14
+  stage_name: Blessing Lv.15
+  enemy_base_hp: 1250000
+  stage_width: 4800
+  max_enemies: 10
+- stage_id: RA-021-07
+  stage_name: Houseguests Lv.8
+  enemy_base_hp: 375000
+  stage_width: 4500
+  max_enemies: 8
+- stage_id: RV-002-04
+  stage_name: Floor 5
+  enemy_base_hp: 150000
+  stage_width: 4600
+  max_enemies: 30
+- stage_id: RS-336-00
+  stage_name: Mutation Lv.1
+  enemy_base_hp: 10000
+  stage_width: 4200
+  max_enemies: 15
+- stage_id: EX-054-00
+  stage_name: No Plan A (Deadly)
+  enemy_base_hp: 750000
+  stage_width: 6000
+  max_enemies: 12
+- stage_id: RS-005-00
+  stage_name: Sweet XP (Easy)
+  enemy_base_hp: 20000
+  stage_width: 4000
+  max_enemies: 7
+- stage_id: RS-217-00
+  stage_name: The Pure Land (Merciless)
+  enemy_base_hp: 1200000
+  stage_width: 5800
+  max_enemies: 8
+- stage_id: RS-344-00
+  stage_name: 8/29 Journal, Drills, Printout
+  enemy_base_hp: 160000
+  stage_width: 4600
+  max_enemies: 10
+- stage_id: RA-006-13
+  stage_name: On Mighty Wings Lv14
+  enemy_base_hp: 420000
+  stage_width: 4000
+  max_enemies: 20
+- stage_id: RS-096-00
+  stage_name: Oncoming Storm (Insane)
+  enemy_base_hp: 900000
+  stage_width: 4000
+  max_enemies: 10
+- stage_id: RC-156-00
+  stage_name: VS BLANKA (Easy)
+  enemy_base_hp: 40000
+  stage_width: 6000
+  max_enemies: 20
+- stage_id: RS-365-03
+  stage_name: Collectively 2nd Place
+  enemy_base_hp: 5000
+  stage_width: 5500
+  max_enemies: 15
+- stage_id: RCA-015-08
+  stage_name: MISSION 9
+  enemy_base_hp: 1020000
+  stage_width: 4500
+  max_enemies: 15
+- stage_id: RC-093-01
+  stage_name: Devils & Angels
+  enemy_base_hp: 30000
+  stage_width: 5000
+  max_enemies: 12
+- stage_id: RH-017-00
+  stage_name: Frontier Shrine (Merciless)
+  enemy_base_hp: 960000
+  stage_width: 5500
+  max_enemies: 12
+- stage_id: RS-388-02
+  stage_name: Taka Domain
+  enemy_base_hp: 100000
+  stage_width: 4000
+  max_enemies: 10
+- stage_id: RS-212-00
+  stage_name: Vanguard (Hard)
+  enemy_base_hp: 50000
+  stage_width: 6000
+  max_enemies: 1
+- stage_id: RCA-003-07
+  stage_name: Heaven's Gate Lv.8
+  enemy_base_hp: 600000
+  stage_width: 5000
+  max_enemies: 12
+- stage_id: RND-034-01
+  stage_name: Pipette of Passion
+  enemy_base_hp: 1500000
+  stage_width: 6000
+  max_enemies: 20
+- stage_id: RS-265-00
+  stage_name: Frozen Wisdom
+  enemy_base_hp: 200000
+  stage_width: 4000
+  max_enemies: 20
+- stage_id: RS-080-00
+  stage_name: Grats! 3 Years!!
+  enemy_base_hp: 2000
+  stage_width: 6000
+  max_enemies: 4
+- stage_id: RA-025-09
+  stage_name: Sports Day Lv.10
+  enemy_base_hp: 300000
+  stage_width: 5000
+  max_enemies: 10
+- stage_id: RA-042-00
+  stage_name: Bloodthirsty Lv.1
+  enemy_base_hp: 3000
+  stage_width: 5000
+  max_enemies: 2
+- stage_id: RV-010-25
+  stage_name: Floor 26
+  enemy_base_hp: 680000
+  stage_width: 5500
+  max_enemies: 10
+- stage_id: RCA-017-01
+  stage_name: Oniwaban Group Lv.2
+  enemy_base_hp: 120000
+  stage_width: 5000
+  max_enemies: 15
+- stage_id: RV-000-23
+  stage_name: Floor 24
+  enemy_base_hp: 710000
+  stage_width: 5300
+  max_enemies: 13
+- stage_id: RS-167-01
+  stage_name: Long Line at Cerberus
+  enemy_base_hp: 300000
+  stage_width: 5000
+  max_enemies: 30
+- stage_id: RA-043-00
+  stage_name: Be Bare Lv.1
+  enemy_base_hp: 75000
+  stage_width: 4500
+  max_enemies: 8
+- stage_id: RS-131-00
+  stage_name: Tiny Will (Deadly)
+  enemy_base_hp: 1000000
+  stage_width: 3200
+  max_enemies: 8
+- stage_id: RS-324-00
+  stage_name: 10 Years of Fun!
+  enemy_base_hp: 1000
+  stage_width: 4500
+  max_enemies: 5
+- stage_id: RB-010-00
+  stage_name: Refined Palate (Insane)
+  enemy_base_hp: 770000
+  stage_width: 4000
+  max_enemies: 12
+- stage_id: RQ-000-16
+  stage_name: Primeval Wood Area 17
+  enemy_base_hp: 920000
+  stage_width: 5100
+  max_enemies: 20
+- stage_id: RCA-012-05
+  stage_name: 'Showdown! : Part 6'
+  enemy_base_hp: 250000
+  stage_width: 4500
+  max_enemies: 9
+- stage_id: RS-392-01
+  stage_name: Memories of Summer
+  enemy_base_hp: 30000
+  stage_width: 4800
+  max_enemies: 7
+- stage_id: RA-038-18
+  stage_name: Wandering Lv.19
+  enemy_base_hp: 1450000
+  stage_width: 5700
+  max_enemies: 6
+- stage_id: RCA-026-01
+  stage_name: Delusional Heartbeat Lv.2
+  enemy_base_hp: 210000
+  stage_width: 5000
+  max_enemies: 15
+- stage_id: RA-008-19
+  stage_name: On Mighty Wings Lv60
+  enemy_base_hp: 1600000
+  stage_width: 6000
+  max_enemies: 20
+- stage_id: RS-138-00
+  stage_name: Tiny Fists (Deadly)
+  enemy_base_hp: 900000
+  stage_width: 5000
+  max_enemies: 10
+- stage_id: RS-003-02
+  stage_name: Sniper Cat (Hard)
+  enemy_base_hp: 160000
+  stage_width: 3600
+  max_enemies: 7
+- stage_id: RA-006-03
+  stage_name: On Mighty Wings Lv4
+  enemy_base_hp: 120000
+  stage_width: 4000
+  max_enemies: 20
+- stage_id: RS-153-00
+  stage_name: Value Ordeal (Normal)
+  enemy_base_hp: 100000
+  stage_width: 4500
+  max_enemies: 10
+- stage_id: RC-122-00
+  stage_name: VS KEN (Easy)
+  enemy_base_hp: 25000
+  stage_width: 4500
+  max_enemies: 15
+- stage_id: RA-045-13
+  stage_name: Pity Gift Lv.14
+  enemy_base_hp: 750000
+  stage_width: 4200
+  max_enemies: 10
+- stage_id: EX-061-02
+  stage_name: '1600m Relay: Second Fastest'
+  enemy_base_hp: 750000
+  stage_width: 5500
+  max_enemies: 15
+- stage_id: RC-109-03
+  stage_name: BONUS STAGE
+  enemy_base_hp: 2500000
+  stage_width: 5000
+  max_enemies: 1
+- stage_id: L-000-69
+  stage_name: Underground B70F
+  enemy_base_hp: 800000
+  stage_width: 5500
+  max_enemies: 35
+- stage_id: RS-274-00
+  stage_name: Aku's Murmur (Insane)
+  enemy_base_hp: 600000
+  stage_width: 4000
+  max_enemies: 10
+- stage_id: EX-038-00
+  stage_name: 'Last Round: Dawn  (Merciless)'
+  enemy_base_hp: 990000
+  stage_width: 5300
+  max_enemies: 12
+- stage_id: RB-002-00
+  stage_name: Red Passions (Hard)
+  enemy_base_hp: 180000
+  stage_width: 4200
+  max_enemies: 9
+- stage_id: RCA-023-15
+  stage_name: Chaos Control Lv.16
+  enemy_base_hp: 920000
+  stage_width: 4800
+  max_enemies: 20
+- stage_id: EX-079-00
+  stage_name: Memories of Spring, Pg. 3
+  enemy_base_hp: 5000
+  stage_width: 3600
+  max_enemies: 7
+- stage_id: RS-164-04
+  stage_name: Slimy Stallions
+  enemy_base_hp: 400000
+  stage_width: 4600
+  max_enemies: 10
+- stage_id: RS-419-03
+  stage_name: Surprisingly 2nd
+  enemy_base_hp: 5000
+  stage_width: 5500
+  max_enemies: 15
+- stage_id: EX-070-03
+  stage_name: Doge's Rebellion
+  enemy_base_hp: 1800
+  stage_width: 4200
+  max_enemies: 7
+- stage_id: RB-020-00
+  stage_name: Attack on W-Cyclone (Expert)
+  enemy_base_hp: 400000
+  stage_width: 6000
+  max_enemies: 10
+- stage_id: RA-057-10
+  stage_name: 2017 Part 2
+  enemy_base_hp: 120000
+  stage_width: 3800
+  max_enemies: 10
+- stage_id: G-002-00
+  stage_name: Rank-Up Test 1
+  enemy_base_hp: 60000
+  stage_width: 5400
+  max_enemies: 20
+- stage_id: RND-023-04
+  stage_name: No Sleeping In
+  enemy_base_hp: 1800000
+  stage_width: 4500
+  max_enemies: 50
+- stage_id: RC-116-00
+  stage_name: VS ZANGIEF (Easy)
+  enemy_base_hp: 30000
+  stage_width: 4400
+  max_enemies: 20
+- stage_id: RA-056-02
+  stage_name: Parade Lv.3
+  enemy_base_hp: 230000
+  stage_width: 5000
+  max_enemies: 15
+skipped: []
