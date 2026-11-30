@@ -181,6 +181,26 @@ def typical_pool() -> tuple[int, float]:
     return s["pool"], s["chance"]
 
 
+@functools.cache
+def heldout_stages_hit(mode: str) -> int:
+    """Held-out stages whose lineup 1 holds at least one recommended cat (D-79)."""
+    from tools import benchmark as tool
+    return sum(1 for _, r in tool.run(tool.load(tool.HELD_OUT), DATA, mode) if r.matched)
+
+
+@functools.cache
+def heldout_reading() -> dict:
+    """Counts of the held-out reading (D-79): candidates read, skips by reason, and the
+    recommended cats on the three stages with the longest lists."""
+    from tools import benchmark as tool
+    cands = tool.load_candidates()
+    held = tool.load(tool.HELD_OUT)
+    reasons = [s["reason"] for s in cands["skipped"]]
+    lengths = sorted((len(e["recommended"]) for e in held["stages"]), reverse=True)
+    return {"read": len(held["stages"]) + len(reasons), "skipped": len(reasons),
+            **{r: reasons.count(r) for r in tool.SKIP_REASONS}, "top3": sum(lengths[:3])}
+
+
 def heldout_summary() -> str:
     """The held-out set's result in one phrase, or that it is not scored yet (D-75)."""
     own, typ, uber = (bench("held-out", m) for m in ("own-everything", "typical",
@@ -279,6 +299,43 @@ CLAIMS = {
     "benchmark-uber-chance": lambda: f"{bench('first', 'typical-plus-uber')['chance']:.1f}",
     "benchmark-heldout-stage-count": lambda: str(bench("held-out", "typical")["stages"]),
     "benchmark-heldout-summary": heldout_summary,
+    "benchmark-heldout-recommended": lambda: str(bench("held-out", "typical")["recommended"]),
+    "benchmark-heldout-ranked": lambda: str(bench("held-out", "typical")["ranked"]),
+    "benchmark-heldout-typical-matched": lambda: str(bench("held-out", "typical")["matched"]),
+    "benchmark-heldout-typical-share-pct": lambda: str(round(
+        100 * bench("held-out", "typical")["share"])),
+    "benchmark-heldout-typical-chance": lambda: f"{bench('held-out', 'typical')['chance']:.1f}",
+    "benchmark-heldout-typical-scored": lambda: str(
+        bench("held-out", "typical")["scored_recommended"]),
+    "benchmark-heldout-typical-not-in": lambda: str(bench("held-out", "typical")["not_in"]),
+    "benchmark-heldout-typical-median-percentile": lambda: str(round(
+        bench("held-out", "typical")["median_pct"])),
+    "benchmark-heldout-typical-stages-hit": lambda: str(heldout_stages_hit("typical")),
+    "benchmark-heldout-own-matched": lambda: str(bench("held-out", "own-everything")["matched"]),
+    "benchmark-heldout-own-share-pct": lambda: str(round(
+        100 * bench("held-out", "own-everything")["share"])),
+    "benchmark-heldout-own-chance": lambda: f"{bench('held-out', 'own-everything')['chance']:.1f}",
+    "benchmark-heldout-own-scored": lambda: str(
+        bench("held-out", "own-everything")["scored_recommended"]),
+    "benchmark-heldout-own-not-in": lambda: str(bench("held-out", "own-everything")["not_in"]),
+    "benchmark-heldout-own-median-percentile": lambda: str(round(
+        bench("held-out", "own-everything")["median_pct"])),
+    "benchmark-heldout-own-stages-hit": lambda: str(heldout_stages_hit("own-everything")),
+    "benchmark-heldout-uber-matched": lambda: str(
+        bench("held-out", "typical-plus-uber")["matched"]),
+    "benchmark-heldout-uber-share-pct": lambda: str(round(
+        100 * bench("held-out", "typical-plus-uber")["share"])),
+    "benchmark-heldout-uber-chance": lambda: (
+        f"{bench('held-out', 'typical-plus-uber')['chance']:.1f}"),
+    "benchmark-heldout-uber-median-percentile": lambda: str(round(
+        bench("held-out", "typical-plus-uber")["median_pct"])),
+    "benchmark-heldout-uber-stages-hit": lambda: str(heldout_stages_hit("typical-plus-uber")),
+    "benchmark-heldout-read-count": lambda: str(heldout_reading()["read"]),
+    "benchmark-heldout-skipped-count": lambda: str(heldout_reading()["skipped"]),
+    "benchmark-heldout-skip-no-page": lambda: str(heldout_reading()["no_page"]),
+    "benchmark-heldout-skip-no-cat-link": lambda: str(heldout_reading()["no_cat_link"]),
+    "benchmark-heldout-skip-no-match": lambda: str(heldout_reading()["no_match"]),
+    "benchmark-heldout-top3-recommended": lambda: str(heldout_reading()["top3"]),
     "benchmark-heldout-candidate-count": lambda: str(len(__import__(
         "tools.benchmark", fromlist=["load_candidates"]).load_candidates()["candidates"])),
     "typical-pool-units": lambda: str(typical_pool()[0]),
