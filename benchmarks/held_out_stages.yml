@@ -1,13 +1,323 @@
-# Benchmark, held-out set (docs/DECISIONS.md D-75; schemas/benchmark.schema.json; the
-# same format as benchmarks/known_stages.yml). Stages that played no part in defining the
-# typical collection (D-63): a seeded sample (seed 20261126) of en stages the tool ranks
-# that are not in known_stages.yml. Each entry gives the stage, a permanent wiki revision
+# Benchmark, held-out set (docs/DECISIONS.md D-75, D-78, D-79; schemas/benchmark.schema.json;
+# the same format as benchmarks/known_stages.yml). Stages that played no part in defining
+# the typical collection (D-63), taken in order from the pre-registered candidates of
+# benchmarks/held_out_candidates.yml. Each entry gives the stage, a permanent wiki revision
 # link (with oldid) and the bc-dataset unit IDs of the cats linked in the page's Strategy
 # section. Entries come from people reading the wiki; the tool never adds or guesses one,
 # and never copies wiki text (the wiki's text is CC BY-SA 4.0).
 #
-# Empty until the wiki pages are read. `python tools/benchmark.py` scores this set
-# separately from the first 20 stages and stops if a stage is in both files.
+# Written by `python tools/held_out_read.py --write` from the reading of 2026-11-30
+# (benchmarks/captures/2026-11-30-heldout-read.json; who read it and how: benchmarks/captures/README.md).
+# The comment after `recommended:` gives the en names of the units, from the data.
+# `python tools/benchmark.py` scores this set separately from the first 20 stages.
+
 schema_version: "0.5.0"
 top_k: 10
-stages: []
+stages:
+  - stage_id: RS-152-02
+    region: en
+    game_version: "15.6.1"
+    wiki_url: "https://battlecats.miraheze.org/w/index.php?title=Ancient_Ruins_(Insane)&oldid=480235"
+    recommended:   # Mer-Cat, Salon Cat, Figure Skating Cats, Bishop Cat, Shaman Cat, Kotatsu Cat
+      - unit_id: 149
+      - unit_id: 41
+      - unit_id: 152
+      - unit_id: 50
+      - unit_id: 52
+      - unit_id: 33
+    checked_by: "orchestrator (strategy-section links, Andrew's Chrome)"
+    checked_on: "2026-11-30"
+    notes: "recommended = the cats linked in the page's Strategy section, as the reading records them (benchmarks/captures/); page title to first-form name and rarity to unit_id through bc-dataset en 15.6.1 names; base hit points and width matched by the reader, not rechecked here; not a person's judgment of the best cats."
+  - stage_id: RA-062-08
+    region: en
+    game_version: "15.6.1"
+    wiki_url: "https://battlecats.miraheze.org/w/index.php?title=Up_All_Night&oldid=508763"
+    recommended:   # Axe Cat, Ninja Cat
+      - unit_id: 2
+      - unit_id: 18
+    checked_by: "orchestrator (strategy-section links, Andrew's Chrome)"
+    checked_on: "2026-11-30"
+    notes: "recommended = the cats linked in the page's Strategy section, as the reading records them (benchmarks/captures/); page title to first-form name and rarity to unit_id through bc-dataset en 15.6.1 names; base hit points and width matched by the reader, not rechecked here; not a person's judgment of the best cats."
+  - stage_id: RC-208-01
+    region: en
+    game_version: "15.6.1"
+    wiki_url: "https://battlecats.miraheze.org/w/index.php?title=Grow_Up,_Shinji&oldid=514019"
+    recommended:   # Stone Cat, Slime Cat, Ancient Egg: N003, Sumo Cat, Hip Hop Cat, Swimmer Cat, Weightlifter Cat, Food Stall Cat, Ancient Egg: N101, Ancient Egg: N004, Ancient Egg: N005, Cats in a Box, Kung Fu Cat, Elder Mask Doron, Bahamut Cat, Master of Logic Newtone, Issun Boshi, Blanka, Sanada Yukimura, Thunder Jack, Lesser Demon Cat, D'arktanyan, Tecoluga
+      - unit_id: 581
+      - unit_id: 527
+      - unit_id: 669
+      - unit_id: 21
+      - unit_id: 32
+      - unit_id: 36
+      - unit_id: 151
+      - unit_id: 303
+      - unit_id: 658
+      - unit_id: 685
+      - unit_id: 700
+      - unit_id: 14
+      - unit_id: 10
+      - unit_id: 613
+      - unit_id: 25
+      - unit_id: 801
+      - unit_id: 692
+      - unit_id: 515
+      - unit_id: 71
+      - unit_id: 698
+      - unit_id: 44
+      - unit_id: 441
+      - unit_id: 170
+    checked_by: "orchestrator (strategy-section links, Andrew's Chrome)"
+    checked_on: "2026-11-30"
+    notes: "recommended = the cats linked in the page's Strategy section, as the reading records them (benchmarks/captures/); page title to first-form name and rarity to unit_id through bc-dataset en 15.6.1 names; base hit points and width matched by the reader, not rechecked here; not a person's judgment of the best cats."
+  - stage_id: RND-033-03
+    region: en
+    game_version: "15.6.1"
+    wiki_url: "https://battlecats.miraheze.org/w/index.php?title=Snackable_Shirts&oldid=503567"
+    recommended:   # Bahamut Cat, Ancient Egg: N005, Hip Hop Cat, Flower Cat, Cats in a Box, Ancient Egg: N107, Teacher BearCat
+      - unit_id: 25
+      - unit_id: 700
+      - unit_id: 32
+      - unit_id: 127
+      - unit_id: 14
+      - unit_id: 697
+      - unit_id: 531
+    checked_by: "orchestrator (strategy-section links, Andrew's Chrome)"
+    checked_on: "2026-11-30"
+    notes: "recommended = the cats linked in the page's Strategy section, as the reading records them (benchmarks/captures/); page title to first-form name and rarity to unit_id through bc-dataset en 15.6.1 names; base hit points and width matched by the reader, not rechecked here; not a person's judgment of the best cats."
+  - stage_id: RA-057-03
+    region: en
+    game_version: "15.6.1"
+    wiki_url: "https://battlecats.miraheze.org/w/index.php?title=2014_Part_1&oldid=439906"
+    recommended:   # Swimmer Cat
+      - unit_id: 36
+    checked_by: "orchestrator (strategy-section links, Andrew's Chrome)"
+    checked_on: "2026-11-30"
+    notes: "recommended = the cats linked in the page's Strategy section, as the reading records them (benchmarks/captures/); page title to first-form name and rarity to unit_id through bc-dataset en 15.6.1 names; base hit points and width matched by the reader, not rechecked here; not a person's judgment of the best cats."
+  - stage_id: RND-027-05
+    region: en
+    game_version: "15.6.1"
+    wiki_url: "https://battlecats.miraheze.org/w/index.php?title=Drag-Inn&oldid=460856"
+    recommended:   # Master of Mind Soractes, Bahamut Cat, Phantom Cat, Rocker Cat, Ancient Egg: N005
+      - unit_id: 728
+      - unit_id: 25
+      - unit_id: 545
+      - unit_id: 148
+      - unit_id: 700
+    checked_by: "orchestrator (strategy-section links, Andrew's Chrome)"
+    checked_on: "2026-11-30"
+    notes: "recommended = the cats linked in the page's Strategy section, as the reading records them (benchmarks/captures/); page title to first-form name and rarity to unit_id through bc-dataset en 15.6.1 names; base hit points and width matched by the reader, not rechecked here; not a person's judgment of the best cats."
+  - stage_id: EX-054-00
+    region: en
+    game_version: "15.6.1"
+    wiki_url: "https://battlecats.miraheze.org/w/index.php?title=No_Plan_A_(Deadly)&oldid=513239"
+    recommended:   # Bahamut Cat, Express Cat, Rocker Cat, Food Stall Cat, Crazed Cow Cat, Curling Cat, Hip Hop Cat, A Gift of Cats, Juliet Cat, Swimmer Cat, Ancient Egg: N101, Kalisa, Urashima Taro, Thunder God Zeus, Kasa Jizo, Ushiwakamaru, Sarukani, Sanada Yukimura, Juvens, Thunder Jack, Sonic, Iz the Dancer, Netherworld Nymph Lunacia, Issun Boshi, Li'l Valkyrie
+      - unit_id: 25
+      - unit_id: 284
+      - unit_id: 148
+      - unit_id: 303
+      - unit_id: 95
+      - unit_id: 324
+      - unit_id: 32
+      - unit_id: 244
+      - unit_id: 150
+      - unit_id: 36
+      - unit_id: 658
+      - unit_id: 159
+      - unit_id: 134
+      - unit_id: 257
+      - unit_id: 137
+      - unit_id: 451
+      - unit_id: 322
+      - unit_id: 71
+      - unit_id: 187
+      - unit_id: 698
+      - unit_id: 803
+      - unit_id: 641
+      - unit_id: 787
+      - unit_id: 692
+      - unit_id: 435
+    checked_by: "orchestrator (strategy-section links, Andrew's Chrome)"
+    checked_on: "2026-11-30"
+    notes: "recommended = the cats linked in the page's Strategy section, as the reading records them (benchmarks/captures/); page title to first-form name and rarity to unit_id through bc-dataset en 15.6.1 names; base hit points and width matched by the reader, not rechecked here; not a person's judgment of the best cats."
+  - stage_id: RS-217-00
+    region: en
+    game_version: "15.6.1"
+    wiki_url: "https://battlecats.miraheze.org/w/index.php?title=The_Pure_Land_(Merciless)&oldid=520680"
+    recommended:   # Sushi Cat, Li'l Gau, Stone Cat, Nerd Cat, Sniper the Recruit, Express Cat, Cats in a Box, Teacher BearCat, Weightlifter Cat, Cutter Cat, Crazed Fish Cat, Fish Cat, Fortune Teller Cat, Bahamut Cat, Rei Ayanami (???), Sanada Yukimura, Maeda Keiji, Urashima Taro, Musashi Miyamoto, Daybreaker Izanagi, Kasa Jizo, Cat Machine, Mighty Sphinx Korps
+      - unit_id: 61
+      - unit_id: 67
+      - unit_id: 581
+      - unit_id: 35
+      - unit_id: 239
+      - unit_id: 284
+      - unit_id: 14
+      - unit_id: 531
+      - unit_id: 151
+      - unit_id: 445
+      - unit_id: 97
+      - unit_id: 6
+      - unit_id: 51
+      - unit_id: 25
+      - unit_id: 491
+      - unit_id: 71
+      - unit_id: 72
+      - unit_id: 134
+      - unit_id: 448
+      - unit_id: 731
+      - unit_id: 137
+      - unit_id: 43
+      - unit_id: 715
+    checked_by: "orchestrator (strategy-section links, Andrew's Chrome)"
+    checked_on: "2026-11-30"
+    notes: "recommended = the cats linked in the page's Strategy section, as the reading records them (benchmarks/captures/); page title to first-form name and rarity to unit_id through bc-dataset en 15.6.1 names; base hit points and width matched by the reader, not rechecked here; not a person's judgment of the best cats."
+  - stage_id: RS-096-00
+    region: en
+    game_version: "15.6.1"
+    wiki_url: "https://battlecats.miraheze.org/w/index.php?title=Oncoming_Storm_(Insane)&oldid=519488"
+    recommended:   # Kotatsu Cat, Mummy Sumo, Titan Cat, Crazed Titan Cat, Brainwashed Titan Cat, Kai, Baby Cat, Balaluga, Crazed Tank Cat, Tecoluga, The Grateful Crane
+      - unit_id: 33
+      - unit_id: 773
+      - unit_id: 8
+      - unit_id: 99
+      - unit_id: 694
+      - unit_id: 106
+      - unit_id: 59
+      - unit_id: 171
+      - unit_id: 92
+      - unit_id: 170
+      - unit_id: 135
+    checked_by: "orchestrator (strategy-section links, Andrew's Chrome)"
+    checked_on: "2026-11-30"
+    notes: "recommended = the cats linked in the page's Strategy section, as the reading records them (benchmarks/captures/); page title to first-form name and rarity to unit_id through bc-dataset en 15.6.1 names; base hit points and width matched by the reader, not rechecked here; not a person's judgment of the best cats."
+  - stage_id: RS-212-00
+    region: en
+    game_version: "15.6.1"
+    wiki_url: "https://battlecats.miraheze.org/w/index.php?title=Vanguard_(Hard)&oldid=225807"
+    recommended:   # Bahamut Cat, Surfer Cat
+      - unit_id: 25
+      - unit_id: 199
+    checked_by: "orchestrator (strategy-section links, Andrew's Chrome)"
+    checked_on: "2026-11-30"
+    notes: "recommended = the cats linked in the page's Strategy section, as the reading records them (benchmarks/captures/); page title to first-form name and rarity to unit_id through bc-dataset en 15.6.1 names; base hit points and width matched by the reader, not rechecked here; not a person's judgment of the best cats."
+  - stage_id: RND-034-01
+    region: en
+    game_version: "15.6.1"
+    wiki_url: "https://battlecats.miraheze.org/w/index.php?title=Pipette_of_Passion&oldid=501276"
+    recommended:   # Maize Cat, Paperboy Cat
+      - unit_id: 718
+      - unit_id: 851
+    checked_by: "orchestrator (strategy-section links, Andrew's Chrome)"
+    checked_on: "2026-11-30"
+    notes: "recommended = the cats linked in the page's Strategy section, as the reading records them (benchmarks/captures/); page title to first-form name and rarity to unit_id through bc-dataset en 15.6.1 names; base hit points and width matched by the reader, not rechecked here; not a person's judgment of the best cats."
+  - stage_id: RS-265-00
+    region: en
+    game_version: "15.6.1"
+    wiki_url: "https://battlecats.miraheze.org/w/index.php?title=Frozen_Wisdom&oldid=439532"
+    recommended:   # Rocker Cat
+      - unit_id: 148
+    checked_by: "orchestrator (strategy-section links, Andrew's Chrome)"
+    checked_on: "2026-11-30"
+    notes: "recommended = the cats linked in the page's Strategy section, as the reading records them (benchmarks/captures/); page title to first-form name and rarity to unit_id through bc-dataset en 15.6.1 names; base hit points and width matched by the reader, not rechecked here; not a person's judgment of the best cats."
+  - stage_id: RS-080-00
+    region: en
+    game_version: "15.6.1"
+    wiki_url: "https://battlecats.miraheze.org/w/index.php?title=Grats!_3_Years!!&oldid=440065"
+    recommended:   # Cow Cat, Crazed Cow Cat, Catornado
+      - unit_id: 4
+      - unit_id: 95
+      - unit_id: 267
+    checked_by: "orchestrator (strategy-section links, Andrew's Chrome)"
+    checked_on: "2026-11-30"
+    notes: "recommended = the cats linked in the page's Strategy section, as the reading records them (benchmarks/captures/); page title to first-form name and rarity to unit_id through bc-dataset en 15.6.1 names; base hit points and width matched by the reader, not rechecked here; not a person's judgment of the best cats."
+  - stage_id: RS-167-01
+    region: en
+    game_version: "15.6.1"
+    wiki_url: "https://battlecats.miraheze.org/w/index.php?title=Long_Line_at_Cerberus&oldid=433454"
+    recommended:   # Apple Cat, Hip Hop Cat, Bahamut Cat, Rocker Cat
+      - unit_id: 39
+      - unit_id: 32
+      - unit_id: 25
+      - unit_id: 148
+    checked_by: "orchestrator (strategy-section links, Andrew's Chrome)"
+    checked_on: "2026-11-30"
+    notes: "recommended = the cats linked in the page's Strategy section, as the reading records them (benchmarks/captures/); page title to first-form name and rarity to unit_id through bc-dataset en 15.6.1 names; base hit points and width matched by the reader, not rechecked here; not a person's judgment of the best cats."
+  - stage_id: RS-131-00
+    region: en
+    game_version: "15.6.1"
+    wiki_url: "https://battlecats.miraheze.org/w/index.php?title=Tiny_Will_(Deadly)&oldid=506318"
+    recommended:   # Ururun Wolf, Cat God the Great, Ancient Egg: N001, Cats in a Box, Filibuster Cat X, Rocker Cat
+      - unit_id: 130
+      - unit_id: 437
+      - unit_id: 656
+      - unit_id: 14
+      - unit_id: 462
+      - unit_id: 148
+    checked_by: "orchestrator (strategy-section links, Andrew's Chrome)"
+    checked_on: "2026-11-30"
+    notes: "recommended = the cats linked in the page's Strategy section, as the reading records them (benchmarks/captures/); page title to first-form name and rarity to unit_id through bc-dataset en 15.6.1 names; base hit points and width matched by the reader, not rechecked here; not a person's judgment of the best cats."
+  - stage_id: RB-010-00
+    region: en
+    game_version: "15.6.1"
+    wiki_url: "https://battlecats.miraheze.org/w/index.php?title=Refined_Palate_(Insane)&oldid=446072"
+    recommended:   # Flower Cat, Weightlifter Cat
+      - unit_id: 127
+      - unit_id: 151
+    checked_by: "orchestrator (strategy-section links, Andrew's Chrome)"
+    checked_on: "2026-11-30"
+    notes: "recommended = the cats linked in the page's Strategy section, as the reading records them (benchmarks/captures/); page title to first-form name and rarity to unit_id through bc-dataset en 15.6.1 names; base hit points and width matched by the reader, not rechecked here; not a person's judgment of the best cats."
+  - stage_id: RQ-000-16
+    region: en
+    game_version: "15.6.1"
+    wiki_url: "https://battlecats.miraheze.org/w/index.php?title=Primeval_Wood_Area_17&oldid=519946"
+    recommended:   # Food Stall Cat, Juliet Cat, Bahamut Cat, Kalisa, Lesser Demon Cat
+      - unit_id: 303
+      - unit_id: 150
+      - unit_id: 25
+      - unit_id: 159
+      - unit_id: 44
+    checked_by: "orchestrator (strategy-section links, Andrew's Chrome)"
+    checked_on: "2026-11-30"
+    notes: "recommended = the cats linked in the page's Strategy section, as the reading records them (benchmarks/captures/); page title to first-form name and rarity to unit_id through bc-dataset en 15.6.1 names; base hit points and width matched by the reader, not rechecked here; not a person's judgment of the best cats."
+  - stage_id: RS-138-00
+    region: en
+    game_version: "15.6.1"
+    wiki_url: "https://battlecats.miraheze.org/w/index.php?title=Tiny_Fists_(Deadly)&oldid=494740"
+    recommended:   # Rocker Cat, Ancient Egg: N001, Kung Fu Cat, Mightycat, Curling Cat, Miyamoku Musashi, Bahamut Cat, Li'l Cat, Glass Cat, Lone Cat and Kitten, Jagando Jr., Fedora Cat, Goggles Cat
+      - unit_id: 148
+      - unit_id: 656
+      - unit_id: 10
+      - unit_id: 507
+      - unit_id: 324
+      - unit_id: 323
+      - unit_id: 25
+      - unit_id: 209
+      - unit_id: 382
+      - unit_id: 442
+      - unit_id: 622
+      - unit_id: 832
+      - unit_id: 834
+    checked_by: "orchestrator (strategy-section links, Andrew's Chrome)"
+    checked_on: "2026-11-30"
+    notes: "recommended = the cats linked in the page's Strategy section, as the reading records them (benchmarks/captures/); page title to first-form name and rarity to unit_id through bc-dataset en 15.6.1 names; base hit points and width matched by the reader, not rechecked here; not a person's judgment of the best cats."
+  - stage_id: RS-003-02
+    region: en
+    game_version: "15.6.1"
+    wiki_url: "https://battlecats.miraheze.org/w/index.php?title=Sniper_Cat_(Hard)&oldid=433167"
+    recommended:   # Titan Cat, Fish Cat, Swimmer Cat, Shaman Cat
+      - unit_id: 8
+      - unit_id: 6
+      - unit_id: 36
+      - unit_id: 52
+    checked_by: "orchestrator (strategy-section links, Andrew's Chrome)"
+    checked_on: "2026-11-30"
+    notes: "recommended = the cats linked in the page's Strategy section, as the reading records them (benchmarks/captures/); page title to first-form name and rarity to unit_id through bc-dataset en 15.6.1 names; base hit points and width matched by the reader, not rechecked here; not a person's judgment of the best cats."
+  - stage_id: RS-153-00
+    region: en
+    game_version: "15.6.1"
+    wiki_url: "https://battlecats.miraheze.org/w/index.php?title=Value_Ordeal_(Normal)&oldid=264820"
+    recommended:   # Tank Cat, Salon Cat
+      - unit_id: 1
+      - unit_id: 41
+    checked_by: "orchestrator (strategy-section links, Andrew's Chrome)"
+    checked_on: "2026-11-30"
+    notes: "recommended = the cats linked in the page's Strategy section, as the reading records them (benchmarks/captures/); page title to first-form name and rarity to unit_id through bc-dataset en 15.6.1 names; base hit points and width matched by the reader, not rechecked here; not a person's judgment of the best cats."

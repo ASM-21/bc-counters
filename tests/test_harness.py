@@ -282,9 +282,13 @@ def test_held_out_candidates_equal_a_fresh_draw():
 
 def test_held_out_entries_can_only_come_from_the_candidates_in_order():
     from tools import benchmark as bench_tool
-    cands = bench_tool.load_candidates()
+    committed = bench_tool.load_candidates()
+    assert bench_tool.preregistration_problems(bench_tool.load(bench_tool.HELD_OUT),
+                                               committed) == []
+    # The order rules on the draw with no skips recorded (the committed skips are the
+    # 2026-11-30 reading, D-79; test_held_out_read.py checks them).
+    cands = dict(committed, skipped=[])
     order = [c["stage_id"] for c in cands["candidates"]]
-    assert bench_tool.preregistration_problems(bench_tool.load(bench_tool.HELD_OUT), cands) == []
 
     def held(*ids, region="en"):
         return {"stages": [{"stage_id": i, "region": region} for i in ids]}
@@ -309,7 +313,7 @@ def test_benchmark_stops_when_the_held_out_file_breaks_the_draw(tmp_path, capsys
     from tools import benchmark as bench_tool
     order = [c["stage_id"] for c in bench_tool.load_candidates()["candidates"]]
     doc = bench_tool.load(HELD_OUT_FIXTURE)
-    doc["stages"][0]["stage_id"] = order[2]  # skips order[0] and order[1] unrecorded
+    doc["stages"] = [dict(doc["stages"][0], stage_id=order[2])]  # order[0] left unrecorded
     path = tmp_path / "SYNTHETIC_held_out.yml"
     path.write_text(json.dumps(doc))
     assert bench_tool.main(["--held-out", str(path)]) == 2

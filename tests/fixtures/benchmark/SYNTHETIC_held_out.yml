@@ -1,7 +1,7 @@
 # SYNTHETIC: tests the held-out benchmark plumbing only (tools/benchmark.py, D-75).
-# Not a wiki reading: the stage IDs are the first two pre-registered candidates
-# (benchmarks/held_out_candidates.yml, D-78), the recommended lists are made up (unit 0 is
-# the Cat; unit 9999 does not exist).
+# Not a wiki reading: the stage IDs are the first two candidates that entered the held-out
+# set (benchmarks/held_out_candidates.yml, D-78, D-79; the one between them is recorded as
+# skipped), the recommended lists are made up (unit 0 is the Cat; unit 9999 does not exist).
 schema_version: "0.5.0"
 top_k: 10
 stages:
@@ -14,7 +14,7 @@ stages:
       - unit_id: 9999
     checked_by: SYNTHETIC
     checked_on: "2000-01-01"
-  - stage_id: RA-042-04
+  - stage_id: RA-062-08
     region: en
     game_version: "15.6.1"
     wiki_url: https://battlecats.miraheze.org/w/index.php?title=SYNTHETIC&oldid=2
