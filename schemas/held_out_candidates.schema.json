@@ -185,6 +185,14 @@
             "type": "string",
             "x-unit": null
           },
+          "note": {
+            "description": "Optional: what the reading did not record, or anything else a later check needs to know about this skip.",
+            "examples": [
+              ""
+            ],
+            "type": "string",
+            "x-unit": null
+          },
           "reason": {
             "description": "no_page: no wiki page found by the stage's name; no_match: the page's base hit points or width differ; no_strategy_section: the page has no Strategy section; no_cat_link: the Strategy section links no cat page.",
             "enum": [
@@ -209,7 +217,7 @@
             "x-unit": null
           },
           "wiki_url": {
-            "description": "Permanent revision link of the page read, or null when there is no page.",
+            "description": "Permanent revision link of the page read, or null when there is no page, or when the reading did not record the page's revision (note then says so).",
             "examples": [
               null
             ],

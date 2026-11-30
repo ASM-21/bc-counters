@@ -149,9 +149,10 @@ benchmarks/held_out_candidates.yml: the pre-registered draw for the held-out ben
 | `selection_rule` | string | yes | no | none | Which candidates enter the held-out set, in words. | `"..."` |
 | `skipped` | array | yes | no | none | Candidates the read passed over, with the reason. | `[]` |
 | `skipped[].checked_on` | string | yes | no | none | Date, YYYY-MM-DD. | `"2026-11-27"` |
+| `skipped[].note` | string | no | no | none | Optional: what the reading did not record, or anything else a later check needs to know about this skip. | `""` |
 | `skipped[].reason` | string | yes | no | none | no_page: no wiki page found by the stage's name; no_match: the page's base hit points or width differ; no_strategy_section: the page has no Strategy section; no_cat_link: the Strategy section links no cat page. | `"no_page"` |
 | `skipped[].stage_id` | string | yes | no | none | Stage ID as bc-dataset builds it: <family>-<map>-<stage> from the raw file name (suite contract). | `"RS-000-00"` |
-| `skipped[].wiki_url` | string or null | yes | yes | none | Permanent revision link of the page read, or null when there is no page. | `null` |
+| `skipped[].wiki_url` | string or null | yes | yes | none | Permanent revision link of the page read, or null when there is no page, or when the reading did not record the page's revision (note then says so). | `null` |
 | `source` | object | yes | no | none | The stage index the candidates were drawn from. | `{"stage_index": "site/data/en/stage_index.json"}` |
 | `source.dataset_commit` | string | yes | no | none | bc-dataset commit of the data behind it. | `"f48d1eb15a9b31b4af2dedf1e703b78dd962b180"` |
 | `source.game_version` | string | yes | no | none | Game version of that data. | `"14.7.0"` |

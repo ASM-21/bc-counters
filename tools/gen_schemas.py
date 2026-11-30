@@ -770,11 +770,15 @@ def held_out_candidates() -> dict[str, Any]:
                          "no_cat_link: the Strategy section links no cat page.", ["no_page"],
                          enum=["no_page", "no_match", "no_strategy_section", "no_cat_link"]),
          "wiki_url": field(["string", "null"], "Permanent revision link of the page read, or "
-                           "null when there is no page.", [None],
+                           "null when there is no page, or when the reading did not record "
+                           "the page's revision (note then says so).", [None],
                            pattern="^https://battlecats\\.miraheze\\.org/w/index\\.php\\?"
                            ".*oldid=[0-9]+"),
          "checked_on": field("string", "Date, YYYY-MM-DD.", ["2026-11-27"],
-                             pattern=DATE_PATTERN)})
+                             pattern=DATE_PATTERN),
+         "note": field("string", "Optional: what the reading did not record, or anything else "
+                       "a later check needs to know about this skip.", [""])},
+        required=["stage_id", "reason", "wiki_url", "checked_on"])
     source = obj(
         "The stage index the candidates were drawn from.",
         [{"stage_index": "site/data/en/stage_index.json"}],
