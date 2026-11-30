@@ -106,13 +106,16 @@ No ranking, score, site data file or benchmark number changed. `make verify` (al
 
 ## Post-audit changes
 
-After delta audit 3. Its last audited head is a0a90cb (the commit that added the report above). Not audited: the commit below was made by the build session on the orchestrator's request of 2026-11-27, before the wiki read.
+After delta audit 3. Its last audited head is a0a90cb (the commit that added the report above). Not audited: the commits below were made by the build session on the orchestrator's requests of 2026-11-27 (before the wiki read) and 2026-11-30 (the read and the wiki checks).
 
 | Finding | Decision | Change | Commit |
 |---|---|---|---|
 | d3-6 | Pre-register the held-out set (orchestrator, for Andrew) | benchmarks/held_out_candidates.yml: the 80 candidates drawn with seed 20261126 (reproduced 80 of 80 from the committed stage index), the draw and selection rules in words, the index's sha256, and an empty `skipped` list; schema held_out_candidates.schema.json; `tools/benchmark.py` gains `draw_candidates`, `--write-candidates` (writes once) and a gate that refuses held-out entries outside the draw or out of order; tests for the fresh draw, the order rules and the gate; README, ACCURACY and BENCHMARKS say the set is fixed and not read yet (D-78) | the commit that adds this table |
 
-Open after this: E-10 (the wiki read of the candidates, then `make claims`), and the items listed above. A delta audit should check that the candidates equal a fresh draw, that the gate refuses an out-of-order or foreign entry, and, after the read, that every candidate before the last entry is either an entry or a recorded skip with a reason the page supports.
+| E-10 | The wiki read of the candidates (orchestrator, 2026-11-30) | benchmarks/held_out_stages.yml: 20 entries; benchmarks/held_out_candidates.yml: 41 skips; the reading copied into benchmarks/captures/ with its provenance; `tools/held_out_read.py` derives both and checks them (tests/test_held_out_read.py); skip records may carry a `note` (RA-067-06 has no recorded revision); `make claims` fills the held-out result; BENCHMARKS says what it shows and does not (D-79) | the commits from 28db0f3 to the one that adds this row |
+| HUMAN_VERIFICATION 11, 12; delta audit 2 "Needs a browser" items 2 and 3 | Record the wiki checks of 2026-11-30 as evidence (orchestrator) | docs/inputs/WIKI_CHECKS_2026-11-30.md; HUMAN_VERIFICATION steps 11 and 12, ACCURACY source column, OQ-17 and new OQ-20 (RS-343-00: page 1 crown, data 2); no data or ranking change (D-80) | the commit that adds this row |
+
+Open after this: OQ-20 (RS-343-00's crowns, in game), the RA-067-06 revision the reading did not record, and the items listed above. A delta audit should check that the candidates equal a fresh draw, that the gate refuses an out-of-order or foreign entry, and that every candidate before the last entry is either an entry or a recorded skip with a reason the page supports: from this sandbox only the copied reading could be checked against the candidate list (it agrees in full), not the pages themselves.
 
 # Delta audit 2: 8141947..HEAD (live data)
 

@@ -40,12 +40,12 @@ The README counts these rows.
 | Enemy abilities and immunities | source | single-source | bc-dataset `enemy_abilities` |
 | Unit abilities and their chance | source | single-source | bc-dataset `unit_form_abilities` |
 | Map link: which stages have restrictions and crowns | derived | single-source | bc-dataset D-44 and D-67 (battlecatsinfo alone; <!-- claim:site-linked-family-count -->10<!-- /claim --> of <!-- claim:site-family-count -->18<!-- /claim --> families since RND was added) |
-| Crown count of a map | source | single-source | bc-dataset `stage_maps.star_count` (value and map link each rest on one source) |
+| Crown count of a map | source | single-source | bc-dataset `stage_maps.star_count` (value and map link each rest on one source). Wiki check of 2026-11-30 (D-80): three changed maps agree (RS-380, RC-087, RND-005); RS-343 does not (page 1, data 2; open, OQ-20) |
 | Lineup size: 2 rows of 5 | source | cross-checked\* | BCU `battle/LineUp.java` line 27 (`Form[2][5]`) and Battle Cats Wiki revisions (Underground_Labyrinth 510178: 10 units; Cat_Combo 516958: top row of 5); golden cases G0006, G0007; the wiki is not shown to be independent of BCU (D-62) |
 | One form of a unit per lineup | source | single-source | BCU `battle/LineUp.java` lines 165 to 175 |
 | Freeze, slow and knockback reach only enemies with a target trait of the cat | source | single-source | BCU `battle/entity/Entity.java` processProcs and traitCompatible, lines 1889 to 1891 and 2341 to 2353 (Stage 3 audit) |
-| Summon-only unit 825 | derived | single-source | BCU rule only; battlecatsinfo is silent |
-| Summon-only units added since 14.7.0 (838, 839, 855, 860, 875; jp also 876) | derived | single-source | battlecatsinfo `cat.tsv` marks them, and every form has a stored cost of 0 in bc-dataset (a consistency check); their summoners are UNKNOWN (D-66) |
+| Summon-only unit 825 | derived | single-source | BCU rule only; battlecatsinfo is silent; the wiki's Cat Release Order (oldid 514398) calls it Summon 17 (2026-11-09, HUMAN_VERIFICATION step 6), recorded as evidence, status unchanged |
+| Summon-only units added since 14.7.0 (838, 839, 855, 860, 875; jp also 876) | derived | single-source | battlecatsinfo `cat.tsv` marks them, and every form has a stored cost of 0 in bc-dataset (a consistency check); their summoners are UNKNOWN (D-66). The wiki's Cat Release Order (oldid 514398) also calls all six summons (2026-11-30, D-80); recorded as evidence, status unchanged |
 | Stage family labels | source | single-source | bc-dataset `stage_families` (battlecatsinfo's community labels) |
 | Stage and unit names | source | single-source | bc-dataset `names` |
 | Ranking score and selection | modeled | modeled | docs/HOW_IT_WORKS.md |

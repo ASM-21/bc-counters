@@ -9,6 +9,19 @@ Breaking changes to outputs or schemas happen only in major versions.
 
 ### Changed
 
+- The held-out benchmark set is filled (D-79) from the wiki reading of
+  2026-11-30, copied into benchmarks/captures/ with its provenance: 20 entries,
+  and 41 candidates recorded as skipped with their reasons. `tools/held_out_read.py`
+  derives both from the reading and checks the committed files against it.
+  Held-out result: the typical collection puts 14 of 147 recommended cats in
+  lineup 1 (chance about 3.2), every form owned 10 (2.7), typical plus Uber Rare
+  10 (2.7). Every mode beats chance; the typical collection's lead is small, so
+  it is not shown to be the reason. README, ACCURACY and BENCHMARKS say so.
+  Held-out skip records may carry a `note` (schema unchanged otherwise).
+- Wiki checks of 2026-11-30 recorded as evidence (D-80): the six newer summon
+  units are summons on the wiki; three changed maps show the crowns the data
+  has; RS-343-00 does not (page 1, data 2), an open question for an in-game look
+  (OQ-20). No ranking change.
 - The held-out benchmark stages are pre-registered (D-78):
   benchmarks/held_out_candidates.yml holds the 80 candidates drawn with seed
   20261126 and the rule that picks the first 20 to read; the benchmark refuses
