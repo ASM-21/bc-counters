@@ -3,6 +3,21 @@ Status: STAGE 3 COMPLETE
 
 Session handoff state (CLAUDE.md section 0).
 
+## Held-out read and wiki checks (2026-11-30), not audited
+
+Nothing in this section has been audited. The last audited head is a0a90cb (delta audit 3); the commits after it (bb48e01, 28db0f3, 651fb76, beb01fc, 50b85bc and the commit that adds this section) are listed in docs/AUDIT.md, "Post-audit changes" in the delta audit 3 section.
+
+- Held-out benchmark set filled (E-10; docs/DECISIONS.md D-79) from the suite orchestrator's wiki reading of 2026-11-30, copied byte for byte into benchmarks/captures/ with a provenance note. `tools/held_out_read.py` derived 20 entries (benchmarks/held_out_stages.yml) and 41 skips (benchmarks/held_out_candidates.yml: 27 no_page, 13 no_cat_link, 1 no_match) from the first 61 candidates in draw order; the reading and the candidate list agree at every candidate, and each of the 147 cat page titles matched exactly one unit by first-form name and rarity. Gap: RA-067-06 (no_match) has no recorded page revision, so its link is null with a note.
+- Result (`make claims`): typical 14 of 147 recommended cats in lineup 1 (chance about 3.2), own everything 10 (2.7), typical plus Uber Rare 10 (2.7); all 20 stages ranked. Every mode beats chance; the typical collection's lead is small (first set: 9, 1, 1 of 91), so the held-out set does not show the typical collection is the reason. README, ACCURACY and BENCHMARKS say what it shows and does not.
+- Wiki checks of 2026-11-30 recorded as evidence (D-80; docs/inputs/WIKI_CHECKS_2026-11-30.md): the six newer summon units are summons on the wiki (no list change, statuses unchanged); crowns agree on RS-380-00, RC-087-00 and RND-005-02; RS-343-00's page shows 1 crown, the data 2: open as OQ-20 for an in-game look. No ranking logic, weight or site data changed.
+- Checks: `make verify` (also with CI=true) and `make ship-check` pass, run with bc-calc from the vendored wheel unpacked on PYTHONPATH (no install).
+
+Not verified from here: the wiki pages themselves (no wiki access from this sandbox), the base hit points and width each page showed (the reading records only the outcome), and the RA-067-06 page.
+
+Next: a delta audit of a0a90cb..HEAD (the held-out entries and skips against the pages, D-78's checks, the new tool and claims); the RA-067-06 revision from the reader; OQ-20 in game; then the launch checklist.
+
+Prompt to resume: "Read CLAUDE.md, docs/SPEC.md, docs/PROGRESS.md, docs/DECISIONS.md (D-78 to D-80) and the top section of docs/AUDIT.md. Run a delta audit of a0a90cb..HEAD as a session that did not build it: check that the held-out candidates equal a fresh draw, that benchmarks/held_out_stages.yml and the skip list equal benchmarks/captures/2026-11-30-heldout-read.json (python tools/held_out_read.py), that every entry's cats are the Strategy-section links of its revision and every skip's reason is what its page supports (where the wiki can be read), and that the held-out claims in README, ACCURACY and BENCHMARKS do not overclaim. Do not push."
+
 ## Stage 3 (audit), 2026-11-04
 
 The independent audit ran on 2026-11-03 and 2026-11-04 (UTC) and is in docs/AUDIT.md. Verdict: ship after the listed fixes, as v0.x beta, once the launch gates in docs/LAUNCH_CHECKLIST.md are done. Findings: 0 blocker, 7 major (3 fixed, 4 open), 11 minor (4 fixed, 7 open). Fix commits: 6c3134c, 58ad00f, 454bbb4, 0f4b4d3, f6d6389, ed7c6a3. `make verify` (also with CI=true) and `make ship-check` pass from a fresh clone of ed7c6a3.
@@ -46,7 +61,7 @@ Delta audit 3 (2026-11-27), of d4e3bb8..a7da6c1 before going public, is the top 
 
 Held-out draw pre-registered (2026-11-27, D-78; delta audit 3 d3-6): benchmarks/held_out_candidates.yml holds the 80 candidates the orchestrator drew with seed 20261126, reproduced 80 of 80 here from the committed stage index (rankable, named, not in the first set, file order, `random.Random(20261126).shuffle`), with the selection rule and an empty skip list; the benchmark refuses held-out entries that break the order. Commit after delta audit 3's head a0a90cb, not yet audited: the commit that adds this paragraph (also in docs/AUDIT.md, "Post-audit changes" in the delta audit 3 section).
 
-Next: the wiki read of the candidates in order (docs/HUMAN_VERIFICATION.md step 3): entries into benchmarks/held_out_stages.yml, skips with reasons into benchmarks/held_out_candidates.yml, then `make claims`; then the human checks and the launch checklist.
+Next (done 2026-11-30, see the top section): the wiki read of the candidates in order (docs/HUMAN_VERIFICATION.md step 3): entries into benchmarks/held_out_stages.yml, skips with reasons into benchmarks/held_out_candidates.yml, then `make claims`; then the human checks and the launch checklist.
 
 Prompt to resume: "Read CLAUDE.md, docs/SPEC.md, docs/PROGRESS.md, docs/DECISIONS.md (D-75, D-78) and the top section of docs/AUDIT.md. Add the held-out benchmark entries from the orchestrator's wiki readings: candidates in the order of benchmarks/held_out_candidates.yml, each either an entry in benchmarks/held_out_stages.yml (the Strategy section's cat links only) or a `skipped` record with its reason, stopping at 20 entries. Never invent an entry. Then run `make claims` and `make verify`, and update docs/BENCHMARKS.md's held-out paragraph with what the result shows and does not show. Do not push."
 
