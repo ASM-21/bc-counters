@@ -3,9 +3,21 @@ Status: STAGE 3 COMPLETE
 
 Session handoff state (CLAUDE.md section 0).
 
-## Held-out read and wiki checks (2026-11-30), not audited
+## Delta audit 4 (2026-12-01), bb48e01..f496ac1
 
-Nothing in this section has been audited. The last audited head is a0a90cb (delta audit 3); the commits after it (bb48e01, 28db0f3, 651fb76, beb01fc, 50b85bc and the commit that adds this section) are listed in docs/AUDIT.md, "Post-audit changes" in the delta audit 3 section.
+Independent delta audit of the held-out read, top section of docs/AUDIT.md. Verdict: ship as v0.x beta after d4-1 is decided. Findings: 0 blocker, 0 major, 2 minor (both open), 4 info. No code defect, so no fix commit.
+
+- Checked: `make verify` and `make ship-check` pass in the tree and in a fresh clone of f496ac1 (441 passed, 3 skipped). The capture equals the suite original byte for byte (sha256 f1c7d563...256ff). An independent script rebuilt all 20 entries and 41 skips from the capture and the pre-registered order with nothing invented; all 20 entries read by hand against unit names. Every held-out number in README, ACCURACY, BENCHMARKS, D-79 and this file follows from the code. The headline holds under every variation tried (stop point, leave one out, chance method, title matching).
+- d4-1 (minor, open, Andrew): a list of the 10 cats the first set's pages link most often, with no stage information, holds 26 of the 147 held-out recommended cats, against the tool's 14, 10 and 10. The docs say no stronger baseline was tested; now one has been. Recommended before going public: add it to the benchmark with a claim and say so in README and BENCHMARKS.
+- d4-2 (minor, open, browser): the page facts behind the set (27 no_page, 13 no_cat_link, the hit point and width matches, the cat links) cannot be checked from this sandbox; spot-check a few revision links and get RA-067-06's revision from the reader.
+
+Next: Andrew's decision on d4-1; d4-2 and OQ-20 by a person; then the launch checklist.
+
+Prompt to resume: "Read CLAUDE.md, docs/SPEC.md, docs/PROGRESS.md and the top section of docs/AUDIT.md (delta audit 4). Act on Andrew's decision on d4-1 (popularity baseline in tools/benchmark.py with claims, and the README and BENCHMARKS wording), record any d4-2 page spot-checks as evidence, run make verify and make ship-check, and update PROGRESS. Do not push."
+
+## Held-out read and wiki checks (2026-11-30), audited in delta audit 4
+
+Written before the audit; delta audit 4 (above) checked every statement here and found them accurate. The last audited head before it was a0a90cb (delta audit 3); the commits after it (bb48e01, 28db0f3, 651fb76, beb01fc, 50b85bc and the commit that adds this section) are listed in docs/AUDIT.md, "Post-audit changes" in the delta audit 3 section.
 
 - Held-out benchmark set filled (E-10; docs/DECISIONS.md D-79) from the suite orchestrator's wiki reading of 2026-11-30, copied byte for byte into benchmarks/captures/ with a provenance note. `tools/held_out_read.py` derived 20 entries (benchmarks/held_out_stages.yml) and 41 skips (benchmarks/held_out_candidates.yml: 27 no_page, 13 no_cat_link, 1 no_match) from the first 61 candidates in draw order; the reading and the candidate list agree at every candidate, and each of the 147 cat page titles matched exactly one unit by first-form name and rarity. Gap: RA-067-06 (no_match) has no recorded page revision, so its link is null with a note.
 - Result (`make claims`): typical 14 of 147 recommended cats in lineup 1 (chance about 3.2), own everything 10 (2.7), typical plus Uber Rare 10 (2.7); all 20 stages ranked. Every mode beats chance; the typical collection's lead is small (first set: 9, 1, 1 of 91), so the held-out set does not show the typical collection is the reason. README, ACCURACY and BENCHMARKS say what it shows and does not.

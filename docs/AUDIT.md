@@ -1,3 +1,71 @@
+# Delta audit 4: bb48e01..HEAD (the held-out read)
+
+Independent audit, 2026-12-01, by a session that did not build the repo, of the five commits after bb48e01: 28db0f3 (copy the 2026-11-30 readings; skip records may carry a note), 651fb76 (fill the held-out set, `tools/held_out_read.py`), beb01fc (score it, claims and docs), 50b85bc (wiki checks as evidence, D-79, D-80) and f496ac1 (PROGRESS). Every "done", "verified" and "agrees" in those commits was treated as unverified and rechecked from the inputs. No network was used; the wiki pages themselves could not be read.
+
+## Summary
+
+**Verdict: ship as v0.x beta after the listed fix d4-1 (a wording and claims change that needs Andrew's or the orchestrator's decision).** The held-out set and its skip list are exactly what the 2026-11-30 reading and the pre-registered rule give, the capture is the original byte for byte, and every held-out number in README, ACCURACY, BENCHMARKS, CHANGELOG, D-79 and PROGRESS follows from the code. The headline ("every mode beats chance; the typical collection leads by only a few cats; this shows the scoring leans the way the pages do, not that the lineups are good") holds under every variation tried. What it leaves out: a list of the cats the wiki links most often, with no stage information at all, recovers about twice as many of the held-out cats as any mode of the tool (d4-1).
+
+| Severity | Found | Fixed here | Left open |
+|---|---|---|---|
+| blocker | 0 | 0 | 0 |
+| major | 0 | 0 | 0 |
+| minor | 2 | 0 | 2 |
+| info | 4 | 0 | 4 |
+
+No code defect was found, so no fix commit was made; the only commit of this audit adds this section and updates docs/PROGRESS.md.
+
+## Checks and results
+
+| Check | Result |
+|---|---|
+| `make verify` and `make ship-check` (with PYTHONPATH=src and a Python that has the vendored bc-calc wheel), in the working tree and in a fresh clone of f496ac1 | all pass: ruff clean, 441 passed, 3 skipped, node 6 pass, schemas 14 and 109 files, data dictionary current, claims 146 markers and 13 caveats (two unused producers, warnings only, as before), 6 examples, site offline, social preview; "ship-check: ok, ready to ship" |
+| (c) Capture identical to the original | `cmp` of benchmarks/captures/2026-11-30-heldout-read.json against the suite orchestrator's original captures/2026-11-30-heldout-read.json: identical; both sha256 f1c7d563...256ff, as benchmarks/captures/README.md states; the suite folder's git log shows 6f0603d as the commit of that file. docs/inputs/WIKI_CHECKS_2026-11-30.md is also identical to the suite's 2026-11-30-wiki-checks.md |
+| Candidates untouched | benchmarks/held_out_candidates.yml up to `skipped:` is byte-identical to bb48e01; only the `skipped` list grew |
+| (a) Order | Own script (no repo tool imported, no randomness, so no seed): the 61 records cover exactly candidates 1 to 61 of the committed order, each once; the passed and skipped lists are each in draw order; the 20th pass is candidate 61, the last one read; nothing past it is recorded |
+| (b) Entries and skips | The same script rebuilt every entry and skip from the capture alone: held_out_stages.yml's 20 entries equal the 20 passes in order; every page title equals the stage name in the candidates file; each of the 147 cat titles maps to exactly one unit by first-form name and rarity (split at the last `_(`, a different parser from the tool's regex), and no title's name also matches another unit or form; every `wiki_url` equals the title and revision encoded; every skip's reason, link (null when the record has no page) and date equal the capture. 27 no_page, 13 no_cat_link, 1 no_match, 0 no_strategy_section. Nothing is invented: the only text not in the capture is the fixed `checked_by`, `notes` and RA-067-06's note, all of which say what they are |
+| Hand re-derivation, 20 of 20 entries | Each entry printed with the en first-form name and rarity code of every unit ID and read against the capture's titles (for example RS-152-02: 149 Mer-Cat 2, 41 Salon Cat 2, 152 Figure Skating Cats 3, 50 Bishop Cat 2, 52 Shaman Cat 2, 33 Kotatsu Cat 3; RS-217-00 includes 491 Rei Ayanami (???) 3 and 67 Li'l Gau 2; RS-138-00 includes 622 Jagando Jr. 1; RS-153-00: 1 Tank Cat 0, 41 Salon Cat 2). All match |
+| (d) Numbers | Own overlap and chance arithmetic over the engine's lineups (the ranking engine is the thing under test and was not reimplemented): own everything 10 of 147, typical 14, typical plus Uber 10; stages with at least one 7, 9, 8; chance 2.71, 3.19, 2.70; recommended units scored 122, 94, 119 (not 25, 53, 28); median rank top 39.1, 25.1, 39.5 percent; three longest lists 25 + 23 + 23 = 71. All equal the docs. D-79's tail probabilities checked exactly (per-stage hypergeometric, convolved): P(>= 14) = 2.4e-6 typical, P(>= 10) = 3.3e-4 for the other two |
+| Commit identities | all five commits: author and committer Andrew Morrissey, 77601626+ASM-21@users.noreply.github.com |
+| Legal and content | No binary or asset in the delta. The capture holds page titles, revision numbers and cat page titles only; WIKI_CHECKS_2026-11-30.md holds short facts (crown counts, "Summon 18 ... Spirit of ...", version numbers, "Japanese exclusive") and jp stage names, no prose. No wiki text in the benchmark files |
+| D-79, D-80, PROGRESS | Each statement checked: counts, order, mapping, encoding of `&`, the RA-067-06 gap, the results and their reading, the tail probabilities; star_count 2 and the multi_crown warning for RS-343-00, RS-380-00, RC-087-00 and RND-005-02 in site data; 838, 839, 855, 860 and 875 in config/summon_units.yml. PROGRESS's "not audited" and its open items are accurate. D-79's "the same mapping as the first set" was not rechecked (the first set stores no titles) |
+
+## Trying to break the headline claim
+
+Script: the engine's lineup 1 per stage and mode, with my own counting. Seed 4 for the bootstrap and the null simulation.
+
+| Analyst choice | Variation | Result | Changes the conclusion? |
+|---|---|---|---|
+| Stop at 20 | First 10, 15, 19 entries | typical 7, 10, 14; own 5, 7, 10; uber 5, 7, 10 | No: same order, all above chance |
+| Any single stage | Leave one stage out, each of 20 | typical still leads both other modes every time | No |
+| Lead of typical over own everything | Bootstrap over stages, 5,000 resamples | typical ahead in 87% | Consistent with the docs: 20 stages cannot separate the modes |
+| Chance method | Random 10 from the units the model can field on that stage (restrictions applied) instead of all scored units | 3.04, 3.33, 3.03 (was 2.71, 3.19, 2.70); simulated tail P <= 0.0005 in every mode | No |
+| Skip reasons | RA-067-06 (no_match, no recorded page) passed instead | RS-153-00 would leave the set; it holds 0 hits in every mode, so the result moves only by RA-067-06's unknown list | Not checkable; small |
+| Skip reasons | The 27 no_page and 13 no_cat_link calls | Not checkable from here; they decide which stages are in the set | Unknown (d4-2) |
+| Title to unit matching | Any-form name match, other parser | identical IDs | No |
+| Duplicate stage names | Same name, base hit points and width elsewhere in the index | EX-054-00 (3 others), RS-217-00, RS-096-00, RB-010-00 (1 each): profiles identical, none in the first set | No (d4-i2) |
+| Baseline | The 10 cats linked most often on the first set's pages, restricted to those the model can field on the stage | 26 of 147 in every mode; leave-one-out counts from the held-out pages themselves: 27 to 28 | **Yes, for how the result reads** (d4-1) |
+
+## Findings
+
+**d4-1, minor, open (needs a decision).** A fixed list of commonly linked cats beats every mode of the tool on the held-out set. Evidence: ranking units by how many first-set pages link them (benchmarks/known_stages.yml, which played no part in the held-out pages), dropping units the model cannot field on the stage, and taking the first 10, gives 26 of the 147 held-out recommended cats in "lineup 1", against the tool's 14 (typical), 10 and 10. BENCHMARKS says plainly that "no stronger baseline ... has been tested", which was true and is honest, and the headline only claims the scoring leans the way the pages do. But a reader who sees "beats chance, several times the chance level" will likely take the tool to be adding stage-specific value; on this benchmark it recovers about half what a stage-blind popularity list does. Reproduce: for each held-out entry, the eligible set is `{c["unit"]["unit_id"] for c in model._candidates(...)[0]}` with the benchmark's settings and mode; rank first-set link counts (ties by unit ID), keep eligible units, take 10, count recommended IDs among them. Not fixed: adding a baseline is a new benchmark mode with new claims (scope), and how to word it is Andrew's call. Recommended before going public: add the popularity baseline to tools/benchmark.py with a claim, and say in README and BENCHMARKS that the tool's lineup 1 recovers fewer wiki-linked cats than a list of the most commonly linked ones.
+
+**d4-2, minor, open (needs a human with a browser).** The held-out composition rests on page facts the repo cannot check: 27 no_page and 13 no_cat_link calls, the base hit points and width match of every pass (the reading records the outcome only), and each Strategy section's cat links. The reading is internally consistent and the tool refuses any disagreement with the candidate list, but nobody has compared it with the pages. Two candidates hint at the name rule's limits: RA-067-06 "Intro to Raft-Making" and RS-392-01 "Memories of Summer" each share their name with another stage of different hit points or width, so the page found may be the other stage's (RA-067-06 is no_match, consistent with that; RS-392-01 is no_cat_link, where no_match may be the truer reason; either way the stage is skipped, so the set does not change). Suggested: open five revision links at random (with a recorded seed) from the entries and five no_page candidates by name, compare, and record the result; and get RA-067-06's title and revision from the reader.
+
+**d4-i1, info.** tools/held_out_read.py says TITLE_SAFE holds the characters MediaWiki's wfUrlencode leaves unencoded, and includes `'`; MediaWiki percent-encodes `'` as %27. No committed stage link contains an apostrophe, and either form opens the same page, so nothing changes.
+
+**d4-i2, info.** The draw population counts reruns of one stage as separate stages (EX-054-00 has three identical copies elsewhere), so such stages are more likely to be drawn. No copy is in the first set, so the held-out property holds.
+
+**d4-i3, info.** The skip-record invariant "null link with a page found means a note says why" is stated in the schema description but not enforced by the schema or `preregistration_problems`; for this reading it is enforced by `held_out_read.py`'s equality check (a hand edit of the skips fails `make verify`).
+
+**d4-i4, info.** `test_a_reading_is_written_once` runs `--write` against the committed files and relies on the guard to refuse; if the guard broke, the test would rewrite the working tree before failing. Harmless today.
+
+## Needs a human
+
+1. d4-1: decide whether to add the popularity baseline and how the README should word the benchmark (Andrew).
+2. d4-2: spot-check the reading against the pages; ask the reader for RA-067-06's title and revision.
+3. OQ-20 (RS-343-00 crowns, in game), unchanged by this audit.
+
 # Delta audit 3: d4e3bb8..HEAD, before going public
 
 Independent audit of the two commits after delta audit 2's head d4e3bb8: e22c9a9 (fill with the next best, no-name allow-lists, owned mode, JSON credit, late-only blocks, held-out benchmark plumbing, schemas 0.5.0, site data rebuilt) and a7da6c1 (D-59 addendum, D-71 to D-77, docs). They follow Andrew's decisions of 2026-11-26 (E-1, E-10) and the orchestrator's defaults (E-8, E-9, E-11, E-12). Run on 2026-11-27 (UTC) by a Claude Code subagent that did not build or audit this repo; every "done" and "passes" was treated as unverified, and docs/DECISIONS.md was read after the checks. Plus a public-readiness sweep of the whole repo. Scratch work is in the audit's scratch folder outside the repo (`audit3-bc-counters/`): `scripts/hand.py` (a hand ranking from the zip rows), `scripts/rederive3.py`, `scripts/stages_hand.py`, `scripts/check_units.py`, `scripts/tool_scan.py`, `scripts/site_check.cjs`, outputs in `out/`.
