@@ -9,6 +9,10 @@ Breaking changes to outputs or schemas happen only in major versions.
 
 ### Changed
 
+- The benchmark reports a stage-blind popularity baseline on the held-out set
+  (D-81): the 10 cats the first set links most that the mode can field hold 26
+  of 147 recommended cats, more than the tool's lineup 1 in every mode (14, 10,
+  10). README and BENCHMARKS now say so plainly.
 - The held-out benchmark set is filled (D-79) from the wiki reading of
   2026-11-30, copied into benchmarks/captures/ with its provenance: 20 entries,
   and 41 candidates recorded as skipped with their reasons. `tools/held_out_read.py`

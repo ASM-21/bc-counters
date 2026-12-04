@@ -219,6 +219,13 @@ def heldout_summary() -> str:
             f"{uber['matched']} (chance {uber['chance']:.1f})")
 
 
+@functools.cache
+def heldout_popularity(mode: str) -> int:
+    """The stage-blind popularity baseline on the held-out set (D-81, audit d4-1)."""
+    from tools import benchmark as tool
+    return tool.popularity_baseline(tool.load(tool.FILE), tool.load(tool.HELD_OUT), DATA, mode)
+
+
 def summon_count() -> str:
     doc = load_yaml((ROOT / "config" / "summon_units.yml").read_text(encoding="utf-8"))
     return str(len(doc["regions"]["en"]["unit_ids"]))
@@ -299,6 +306,9 @@ CLAIMS = {
     "benchmark-uber-chance": lambda: f"{bench('first', 'typical-plus-uber')['chance']:.1f}",
     "benchmark-heldout-stage-count": lambda: str(bench("held-out", "typical")["stages"]),
     "benchmark-heldout-summary": heldout_summary,
+    "benchmark-heldout-popularity-typical": lambda: str(heldout_popularity("typical")),
+    "benchmark-heldout-popularity-own": lambda: str(heldout_popularity("own-everything")),
+    "benchmark-heldout-popularity-uber": lambda: str(heldout_popularity("typical-plus-uber")),
     "benchmark-heldout-recommended": lambda: str(bench("held-out", "typical")["recommended"]),
     "benchmark-heldout-ranked": lambda: str(bench("held-out", "typical")["ranked"]),
     "benchmark-heldout-typical-matched": lambda: str(bench("held-out", "typical")["matched"]),

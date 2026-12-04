@@ -325,3 +325,30 @@ def test_candidates_are_never_redrawn(capsys):
     assert bench_tool.main(["--write-candidates", "--drawn-on", "2026-11-26",
                             "--drawn-by", "SYNTHETIC"]) == 2
     assert "never redrawn" in capsys.readouterr().err
+
+
+def test_popularity_baseline_on_the_held_out_set(capsys):
+    """D-81 (delta audit 4, d4-1): the stage-blind baseline orders units by first-set link
+    counts, keeps only units the mode can field, takes top_k, and is printed for the
+    held-out set only."""
+    from tools import benchmark as bench_tool
+    first = {"stages": [
+        {"recommended": [{"unit_id": 5}, {"unit_id": 3}, {"unit_id": 3}]},
+        {"recommended": [{"unit_id": 5}, {"unit_id": 9}]},
+        {"recommended": [{"unit_id": 9}, {"unit_id": 2}]},
+    ]}
+    # 5 and 9 are linked on two stages, 3 and 2 on one (a repeat on one stage counts once).
+    assert bench_tool.popularity_order(first) == [5, 9, 2, 3]
+    data = ROOT / "site" / "data"
+    real_first = bench_tool.load(bench_tool.FILE)
+    held = bench_tool.load(bench_tool.HELD_OUT)
+    for mode in ("own-everything", "typical", "typical-plus-uber"):
+        n = bench_tool.popularity_baseline(real_first, held, data, mode)
+        s = bench_tool.summary(held, data, mode)
+        assert 0 <= n <= s["recommended"]
+        assert n > s["matched"]  # the finding D-81 states
+    assert bench_tool.main([]) == 0
+    out = capsys.readouterr().out.splitlines()
+    assert not [x for x in out if x.startswith("benchmark first set") and "popularity" in x]
+    assert len([x for x in out if x.startswith("benchmark held-out set")
+                and "popularity baseline" in x]) == 3

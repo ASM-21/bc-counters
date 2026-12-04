@@ -297,6 +297,38 @@ def preregistration_problems(held: dict, cands: dict) -> list[str]:
     return problems
 
 
+def popularity_order(first: dict) -> list[int]:
+    """Unit IDs ordered by how many first-set stages link them (most first, ties by unit ID).
+    The first set played no part in the held-out pages, so this list is stage-blind there
+    (delta audit 4, d4-1; D-80)."""
+    counts: dict[int, int] = {}
+    for entry in first["stages"]:
+        for uid in {r["unit_id"] for r in entry["recommended"]}:
+            counts[uid] = counts.get(uid, 0) + 1
+    return sorted(counts, key=lambda u: (-counts[u], u))
+
+
+def popularity_baseline(first: dict, doc: dict, data_dir: Path, mode: str) -> int:
+    """Recommended units the stage-blind popularity list puts in its top_k on each stage of
+    doc: the most-linked units of the first set that the mode can field on that stage (the
+    candidates the model scores), first top_k of them, summed over the stages (D-80)."""
+    values, _, _ = weights.load()
+    owned_mode, forms = MODES[mode]
+    order = popularity_order(first)
+    matched = 0
+    for entry in doc["stages"]:
+        b = _bundle(data_dir, entry["region"])
+        stage = b.stages[entry["stage_id"]]
+        shares = model.threat_shares(stage, b.enemies, values)
+        cands, *_ = model._candidates(stage, b.enemies, shares, b.units, forms(b),
+                                      dict(SETTINGS, owned_mode=owned_mode), values, [])
+        eligible = {c["unit"]["unit_id"] for c in cands}
+        picked = [u for u in order if u in eligible][:doc["top_k"]]
+        wanted = {r["unit_id"] for r in entry["recommended"]}
+        matched += len(wanted & set(picked))
+    return matched
+
+
 def overlap_stages(first: dict, held: dict) -> list[str]:
     """Stages listed in both sets (the held-out set must not repeat the first set)."""
     a = {(e["region"], e["stage_id"]) for e in first["stages"]}
@@ -304,7 +336,8 @@ def overlap_stages(first: dict, held: dict) -> list[str]:
                                          for e in held["stages"]} & a)
 
 
-def report(name: str, doc: dict, data_dir: Path, verbose: bool) -> list[str]:
+def report(name: str, doc: dict, data_dir: Path, verbose: bool,
+           first: dict | None = None) -> list[str]:
     if not doc["stages"]:
         return [f"benchmark {name}: 0 stage(s) listed; nothing to compare yet "
                 "(docs/BENCHMARKS.md)"]
@@ -320,6 +353,11 @@ def report(name: str, doc: dict, data_dir: Path, verbose: bool) -> list[str]:
                      f"ranked: {s['matched']} of {s['recommended']} recommended unit(s) in "
                      f"the top {doc['top_k']} ({round(100 * s['share'])}%); chance about "
                      f"{s['chance']:.1f} from {CHANCE_PICKS} random of {s['pool']} scored units")
+        if first is not None:
+            pop = popularity_baseline(first, doc, data_dir, mode)
+            lines.append(f"benchmark {name}, {mode}: popularity baseline, the {doc['top_k']} "
+                         f"cats the first set links most that the mode can field: {pop} of "
+                         f"{s['recommended']}")
         if s["median_pct"] is not None:
             lines.append(f"benchmark {name}, {mode}: recommended units in the owned set and "
                          f"scored: {s['scored_recommended']}, median rank in the top "
@@ -409,7 +447,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     try:
         for name, doc in (("first set", first), ("held-out set", held)):
-            for line in report(name, doc, args.data, args.verbose):
+            base = first if doc is held else None
+            for line in report(name, doc, args.data, args.verbose, first=base):
                 print(line)
     except BcCountersError as exc:
         print(f"benchmark: {exc}", file=sys.stderr)
