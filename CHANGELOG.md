@@ -7,6 +7,12 @@ Breaking changes to outputs or schemas happen only in major versions.
 
 ## [Unreleased]
 
+### Fixed
+
+- Accessibility: text boxes and drop-down menus now have borders with at least
+  3:1 contrast in light and dark mode (WCAG 2.1 1.4.11), so they can be found on
+  the page by people with low vision; the borders were about 1.5:1.
+
 ### Changed
 
 - The benchmark reports a stage-blind popularity baseline on the held-out set
