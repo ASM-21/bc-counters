@@ -37,7 +37,9 @@ INPUTS = ROOT / "docs" / "inputs" / "bc-dataset" / "PROVENANCE.json"
 
 
 def known_zip(path: Path) -> dict:
-    """The bc-dataset commit of a dev-only zip listed in docs/inputs (matched by sha256)."""
+    """Where a zip listed in docs/inputs came from (matched by sha256): a published release
+    by its tag (the commit that built it is not in LATEST.json, so it is null, as in
+    tools/refresh.py), a dev-only zip by bc-dataset's commit."""
     import hashlib
     import json
     path = Path(path)
@@ -45,6 +47,9 @@ def known_zip(path: Path) -> dict:
         return {}
     prov = json.loads(INPUTS.read_text(encoding="utf-8"))
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    for tag, asset in prov.get("release_assets", {}).items():
+        if asset["sha256"] == digest:
+            return {"dataset_commit": None, "dataset_tag": tag}
     for asset in prov.get("release_assets_dev_only", {}).values():
         if asset["sha256"] == digest:
             return {"dataset_commit": prov["source_commit"], "dataset_tag": prov.get("tag")}
