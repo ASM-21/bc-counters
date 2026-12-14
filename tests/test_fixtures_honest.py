@@ -30,8 +30,8 @@ def test_real_fixture_dataset_commit_matches_inputs():
     prov = json.loads((FIXTURE / "PROVENANCE.json").read_text(encoding="utf-8"))
     inputs = json.loads((ROOT / "docs/inputs/bc-dataset/PROVENANCE.json").read_text())
     assert prov["dataset_commit"] == inputs["source_commit"]
-    dev_zip = inputs["release_assets_dev_only"]["en-15.6.1"]
-    assert prov["release_zip"]["sha256"] == dev_zip["sha256"]
+    assets = inputs["release_assets" if prov["dataset_published"] else "release_assets_dev_only"]
+    assert prov["release_zip"]["sha256"] == assets["en-15.6.1"]["sha256"]
     assert sorted(prov["selection"]["stage_ids"]) == StageData.open(FIXTURE).stage_ids()
 
 
@@ -73,7 +73,8 @@ def test_notice_names_the_bc_dataset_commit_behind_fixture_and_site_data():
     fixture = json.loads((FIXTURE / "PROVENANCE.json").read_text(encoding="utf-8"))
     site = json.loads((ROOT / "site" / "data" / "PROVENANCE.json").read_text(encoding="utf-8"))
     commits = {fixture["dataset_commit"]} | {
-        r["bc_dataset"]["dataset_commit"] for r in site["regions"].values()}
+        r["bc_dataset"]["dataset_commit"] or r["bc_dataset"]["dataset_tag"]
+        for r in site["regions"].values()}
     for commit in commits:
         assert commit in notice, commit
 

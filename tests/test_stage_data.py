@@ -1,5 +1,6 @@
 """The stage-table loader reads real data and fails closed on anything else (CLAUDE.md A7)."""
 
+import json
 import os
 import shutil
 import zipfile
@@ -37,7 +38,9 @@ def test_real_fixture_loads_as_partial():
     assert data.unit_name(0, 0) == "Cat"
     block = data.inputs_block()
     assert block["partial"] is True
-    assert block["dataset_commit"] == "f48d1eb15a9b31b4af2dedf1e703b78dd962b180"
+    # The fixture names the bc-dataset commit its inputs were copied from.
+    inputs = json.loads((ROOT / "docs/inputs/bc-dataset/PROVENANCE.json").read_text("utf-8"))
+    assert block["dataset_commit"] == inputs["source_commit"]
 
 
 def test_every_spawned_enemy_is_known():

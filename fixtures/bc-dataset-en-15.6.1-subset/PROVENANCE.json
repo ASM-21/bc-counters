@@ -1,21 +1,21 @@
 {
   "cut_by": "tools/cut_dataset_fixture.py",
-  "dataset_commit": "f48d1eb15a9b31b4af2dedf1e703b78dd962b180",
-  "dataset_published": false,
+  "dataset_commit": "820541ef1ca6b5c6749b348c658c3d84694ea63a",
+  "dataset_published": true,
   "dataset_repo": "https://github.com/ASM-21/bc-dataset",
   "game_version": "15.6.1",
   "kind": "bc-dataset-subset",
   "notes": [
-    "Real data, a small subset of an unpublished, dev-only bc-dataset release zip (docs/DECISIONS.md D-7). Not synthetic.",
+    "Real data, a small subset of the published bc-dataset release en-15.6.1. Not synthetic.",
     "The full zip is not committed. Its tables are hash-checked against its own _versions table when the fixture is cut.",
     "Game data is the property of PONOS; facts only, no assets (CLAUDE.md section 3).",
     "Data credit: game data sourced from BCData (https://git.battlecatsmodding.org/fieryhenry/BCData) which is hosted by fieryhenry (https://codeberg.org/fieryhenry)."
   ],
   "region": "en",
   "release_zip": {
-    "bytes": 47114478,
+    "bytes": 47125483,
     "name": "bc-dataset-en-15.6.1.zip",
-    "sha256": "a6381d9708fe148616b3896231fb56d1cb60f94b3558a102f5153f6bb33e4c82"
+    "sha256": "052404213c35ed2e7490ec780d6cc4d01babef9737d214dfb059ad4fdb9ac670"
   },
   "schema_version": "0.5.0",
   "selection": {
@@ -73,16 +73,16 @@
     "_columns": {
       "copied": "whole",
       "release_rows": 200,
-      "release_sha256": "5e1ac3625f41fcd31f24af83a0e71114320f9be3cc9dd78253845984ab9968b9",
+      "release_sha256": "3697638de404d420b8b5708002cba5cacce7dd990c44a0e2485e35fb09469a66",
       "rows": 200,
-      "sha256": "5e1ac3625f41fcd31f24af83a0e71114320f9be3cc9dd78253845984ab9968b9"
+      "sha256": "3697638de404d420b8b5708002cba5cacce7dd990c44a0e2485e35fb09469a66"
     },
     "_versions": {
       "copied": "whole",
       "release_rows": 16,
-      "release_sha256": "4ffc221be030bf280fee203e8abaeb5505f9c0784a8a080d95779e140de4b5ba",
+      "release_sha256": "094313332697978a9c1ed4331912bae62f10ab2882b2503584ce238b3b040641",
       "rows": 16,
-      "sha256": "4ffc221be030bf280fee203e8abaeb5505f9c0784a8a080d95779e140de4b5ba"
+      "sha256": "094313332697978a9c1ed4331912bae62f10ab2882b2503584ce238b3b040641"
     },
     "enemies": {
       "copied": "subset",

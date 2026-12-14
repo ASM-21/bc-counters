@@ -17,7 +17,7 @@ Who to coordinate with first: the maintainers of the upstream projects this tool
 
 Items added during Stage 2 (each is a human task; nothing is posted by an AI session):
 
-1. Rebuild `site/data/` from published bc-dataset releases, not the dev-only snapshot it holds now: `python tools/build_site_data.py --dataset <release zip>` for each region, then check that `site/data/PROVENANCE.json` names a tag and has `"partial": false` (docs/MAINTAINING.md, caveat fixture-partial).
+1. Done 2026-12-14: `site/data/` is rebuilt from the four published bc-dataset releases. How it was done, for the next time: `python tools/build_site_data.py --dataset <release zip>` for each region, then check that `site/data/PROVENANCE.json` names a tag and has `"partial": false` (docs/MAINTAINING.md, caveat fixture-partial).
 2. Replace the vendored bc-calc wheel with the public tag (it was not rebuilt when the bc-dataset inputs moved to the live data on 2026-11-19; it is rebuilt from bc-calc's final tag here, docs/DECISIONS.md D-65): in pyproject.toml set `[tool.uv.sources] bc-calc = { git = "https://github.com/ASM-21/bc-calc", tag = "v0.1.0" }`, run `uv lock`, delete `vendor/bc-calc/`, and run `make verify`. This needs bc-calc to be public first (docs/DECISIONS.md D-24).
 3. Open a friendly issue on Ishidad/Battle-Cats-CompaNyan (https://github.com/Ishidad/Battle-Cats-CompaNyan), whose Party Planner also recommends a party for a stage, so the two tools can link to each other (Andrew's decision 2 of 2026-11-02). Draft, to be posted by Andrew only:
 
