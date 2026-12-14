@@ -52,9 +52,9 @@ def bc_calc_note() -> str | None:
         return None
     prov = json.loads(VENDORED_BC_CALC.read_text(encoding="utf-8"))
     return (f"bc-calc {BC_CALC['version']} is the vendored wheel vendor/bc-calc/{prov['file']} "
-            f"(sha256 {prov['sha256'][:12]}...), built from bc-calc's local tag {prov['tag']} at "
-            f"{prov['source_commit'][:7]}; it was not rebuilt with this data. It is rebuilt from "
-            "bc-calc's final tag at launch (docs/LAUNCH_CHECKLIST.md; docs/DECISIONS.md D-65).")
+            f"(sha256 {prov['sha256'][:12]}...), built from bc-calc's tag {prov['tag']} at "
+            f"{prov['source_commit'][:7]}. Once bc-calc is public, bc-counters installs that tag "
+            "from GitHub instead (docs/LAUNCH_CHECKLIST.md; docs/DECISIONS.md D-24, D-65).")
 
 
 def inputs(data: StageData) -> dict[str, Any]:

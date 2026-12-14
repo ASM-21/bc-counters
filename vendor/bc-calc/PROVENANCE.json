@@ -1,18 +1,18 @@
 {
   "built_by": "uv build --wheel (uv 0.11.32, build backend hatchling 1.32.4) in a clean clone of the tag",
-  "built_utc": "2026-11-05T23:00:00Z",
+  "built_utc": "2026-12-14T20:50:00Z",
   "file": "bc_calc-0.1.0-py3-none-any.whl",
   "license": "Apache-2.0 (bc-calc's LICENSE and NOTICE are inside the wheel's dist-info)",
   "notes": [
-    "bc-calc is a sibling suite tool. It is not public yet, so its tag cannot be installed from GitHub. This wheel, built from the tag, is installed as a package (pyproject.toml [tool.uv.sources]); bc-counters never imports bc-calc from its folder (docs/DECISIONS.md D-24).",
-    "The build is reproducible: a second build on 2026-11-05 gave the same sha256.",
-    "At launch, replace this with { git = \"https://github.com/ASM-21/bc-calc\", tag = \"v0.1.0\" } and delete this folder (docs/LAUNCH_CHECKLIST.md).",
-    "Rebuilt on 2026-11-05 after the local annotated tag v0.1.0 was moved from 06d6b3c to fb48e7f (bc-calc's relabel, its D43; never published). The earlier wheel had sha256 c3d93d452adf43cb0b6cada2bdc4a18f1503c0e4de81b68f3cd96456d9eaab35."
+    "bc-calc is a sibling suite tool. It is still private, so its tag cannot be installed from GitHub in CI. This wheel, built from the tag, is installed as a package (pyproject.toml [tool.uv.sources]); bc-counters never imports bc-calc from its folder (docs/DECISIONS.md D-24).",
+    "Built on 2026-12-14 from bc-calc's published tag v0.1.0 (a lightweight tag on release/0.1 merge commit ceccc84, created with the v0.1.0 GitHub release). The build is reproducible: a second build gave the same sha256.",
+    "Replaces the 2026-11-05 wheel built from the never-published local tag at fb48e7f (sha256 25a8725f6ece70c8d8299108a5d1ada05ec64ea61c18e8be54c5298014a7c04f), which predated bc-calc's delta audit 3 and its move to bc-dataset's published inputs (docs/DECISIONS.md D-65).",
+    "Once bc-calc is public, replace this with { git = \"https://github.com/ASM-21/bc-calc\", tag = \"v0.1.0\" } and delete this folder (docs/LAUNCH_CHECKLIST.md)."
   ],
   "schema_version": "1.0.0",
-  "sha256": "25a8725f6ece70c8d8299108a5d1ada05ec64ea61c18e8be54c5298014a7c04f",
-  "source_commit": "fb48e7f15bc8846bdb14acfa80ec7e7e9cf242c4",
-  "source_repo": "bc-calc (local suite folder; planned public URL https://github.com/ASM-21/bc-calc)",
+  "sha256": "059280493fb10f12e4bb221c3936a14e772eb6f983c71870b581bb460a6ecfe6",
+  "source_commit": "ceccc84e2e71d7f0d4caef9ee36ca06a13d54a4c",
+  "source_repo": "https://github.com/ASM-21/bc-calc (private until launch step 9)",
   "tag": "v0.1.0",
-  "tag_object": "a278ddc233fc212603efd5c044fd3f9ce671089c"
+  "tag_object": null
 }
