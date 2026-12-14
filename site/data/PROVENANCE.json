@@ -92,7 +92,7 @@
     "version": "0.1.0"
   },
   "notes": [
-    "bc-calc 0.1.0 is the vendored wheel vendor/bc-calc/bc_calc-0.1.0-py3-none-any.whl (sha256 25a8725f6ece...), built from bc-calc's local tag v0.1.0 at fb48e7f; it was not rebuilt with this data. It is rebuilt from bc-calc's final tag at launch (docs/LAUNCH_CHECKLIST.md; docs/DECISIONS.md D-65).",
+    "bc-calc 0.1.0 is the vendored wheel vendor/bc-calc/bc_calc-0.1.0-py3-none-any.whl (sha256 059280493fb1...), built from bc-calc's tag v0.1.0 at ceccc84. Once bc-calc is public, bc-counters installs that tag from GitHub instead (docs/LAUNCH_CHECKLIST.md; docs/DECISIONS.md D-24, D-65).",
     "Data credit: game data sourced from BCData (https://git.battlecatsmodding.org/fieryhenry/BCData) which is hosted by fieryhenry (https://codeberg.org/fieryhenry)."
   ],
   "regions": {

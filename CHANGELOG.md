@@ -9,6 +9,10 @@ Breaking changes to outputs or schemas happen only in major versions.
 
 ### Changed
 
+- bc-calc is now the wheel built from its published v0.1.0 tag (release/0.1,
+  ceccc84) instead of a never-published local tag (fb48e7f). Every counter
+  pick and number on the site is unchanged; the site data's provenance note
+  names the real tag (D-80).
 - The site's stage, enemy and unit data now comes from bc-dataset's first
   published releases (en-15.6.1, jp-15.7.2, kr-15.6.1, tw-15.6.1) instead of
   unpublished dev-only zips. The game versions are the same as before, so no

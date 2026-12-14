@@ -19,7 +19,7 @@ name = "bc-calc"
 version = "0.1.0"
 source = { path = "vendor/bc-calc/bc_calc-0.1.0-py3-none-any.whl" }
 wheels = [
-    { filename = "bc_calc-0.1.0-py3-none-any.whl", hash = "sha256:25a8725f6ece70c8d8299108a5d1ada05ec64ea61c18e8be54c5298014a7c04f" },
+    { filename = "bc_calc-0.1.0-py3-none-any.whl", hash = "sha256:059280493fb10f12e4bb221c3936a14e772eb6f983c71870b581bb460a6ecfe6" },
 ]
 
 [[package]]
