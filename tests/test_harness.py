@@ -125,10 +125,15 @@ def test_committed_site_data_matches_its_provenance():
     assert set(prov["files_sha256"]) == files
     for path, digest in prov["files_sha256"].items():
         assert hashlib.sha256((data / path).read_bytes()).hexdigest() == digest, path
+    source = json.loads((ROOT / "docs/inputs/bc-dataset/PROVENANCE.json").read_text())
     for region, inputs in prov["regions"].items():
-        assert inputs["bc_dataset"]["region"] == region
-        assert inputs["bc_dataset"]["dataset_commit"] == json.loads(
-            (ROOT / "docs/inputs/bc-dataset/PROVENANCE.json").read_text())["source_commit"]
+        block = inputs["bc_dataset"]
+        assert block["region"] == region
+        if block["dataset_tag"]:  # a published release, named by its tag
+            assert source["published"] is True
+            assert block["dataset_tag"] == source["tag"][region]
+        else:  # a dev-only zip, named by bc-dataset's commit
+            assert block["dataset_commit"] == source["source_commit"]
 
 
 def test_fixture_build_matches_tool_output(tmp_path):

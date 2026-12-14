@@ -181,13 +181,16 @@ def cut(zip_path: Path) -> tuple[dict[str, bytes], dict]:
                      "sha256": digest, "release_rows": release_rows,
                      "release_sha256": release_sha}
     inputs = json.loads(INPUT_PROVENANCE.read_text(encoding="utf-8"))
+    zip_sha = hashlib.sha256(zip_bytes).hexdigest()
+    tag = next((t for t, a in inputs.get("release_assets", {}).items()
+                if a["sha256"] == zip_sha), None)
     provenance = {
         "schema_version": SCHEMA_VERSION,
         "kind": "bc-dataset-subset",
         "dataset_repo": "https://github.com/ASM-21/bc-dataset",
         "dataset_commit": inputs["source_commit"],
-        "dataset_published": False,
-        "release_zip": {"name": zip_path.name, "sha256": hashlib.sha256(zip_bytes).hexdigest(),
+        "dataset_published": tag is not None,
+        "release_zip": {"name": zip_path.name, "sha256": zip_sha,
                         "bytes": len(zip_bytes)},
         "region": first["region"],
         "game_version": first["game_version"],
@@ -209,8 +212,10 @@ def cut(zip_path: Path) -> tuple[dict[str, bytes], dict]:
         },
         "tables": tables,
         "notes": [
-            "Real data, a small subset of an unpublished, dev-only bc-dataset release zip "
-            "(docs/DECISIONS.md D-7). Not synthetic.",
+            (f"Real data, a small subset of the published bc-dataset release {tag}. "
+             "Not synthetic." if tag else
+             "Real data, a small subset of an unpublished, dev-only bc-dataset release zip "
+             "(docs/DECISIONS.md D-7). Not synthetic."),
             "The full zip is not committed. Its tables are hash-checked against its own "
             "_versions table when the fixture is cut.",
             "Game data is the property of PONOS; facts only, no assets "
