@@ -484,6 +484,7 @@ config/summon_units.yml: units another cat summons in battle, written by tools/s
 
 | Field | Type | Required | Nullable | Unit | Description | Example |
 |---|---|---|---|---|---|---|
+| `history` | object | no | no | none | Region code to its earlier lists, keyed by game version (kept when the list moves to a newer version, for data such as the test fixture that lags the live release; docs/DECISIONS.md D-82). | `{"en": {"15.6.1": {}}}` |
 | `regions` | object | yes | no | none | Region code to its list. | `{}` |
 | `schema_version` | string | yes | no | none | Version of this file's schema, SemVer. The schema's default is the current version. | `"0.5.0"` |
 | `$defs.entry.battlecatsinfo_commit` | string | yes | no | none | battlecatsinfo commit read. | `"4baf8c1b00000000000000000000000000000000"` |
@@ -493,6 +494,7 @@ config/summon_units.yml: units another cat summons in battle, written by tools/s
 | `$defs.entry.bcu_rule_only` | array | yes | no | none | The ones battlecatsinfo is silent about (single-source). | `[825]` |
 | `$defs.entry.both_readings` | array | yes | no | none | Of those, the ones battlecatsinfo also marks (a consistency check, not a second source). | `[729]` |
 | `$defs.entry.game_version` | string | yes | no | none | Game version the list was derived for. | `"14.7.0"` |
+| `$defs.entry.release_only` | array | yes | no | none | Units with no file in bcdata_folder, named by hand with --release-only, whose every form costs 0 in the bc-dataset release of game_version and about which battlecatsinfo is silent (single-source, pending a wiki check; their summoners are UNKNOWN; docs/DECISIONS.md D-82). | `[887]` |
 | `$defs.entry.summoned_by` | object | yes | no | none | Summoned unit ID to [unit_id, form] summoners. | `{"825": [[824, 0]]}` |
 | `$defs.entry.unit_ids` | array | yes | no | none | Summon-only unit IDs (BCU's rule). | `[729]` |
 

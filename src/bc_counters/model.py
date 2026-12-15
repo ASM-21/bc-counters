@@ -51,8 +51,9 @@ GLOBAL_NOT_MODELED = (
     "Summoning: units that only appear when another cat summons them are left out of "
     "lineups. The list is Battle Cats Ultimate's rule read on older game files (en, kr and "
     "tw 14.7.0, jp 15.0.0) and carried over, plus newer units that battlecatsinfo marks as "
-    "summoned and that cost 0 in this data; who summons those is unknown (docs/DECISIONS.md "
-    "D-66). The own-everything and typical modes also leave out forms with no name in this "
+    "summoned and that cost 0 in this data, and one newer unit (887) listed on its cost alone, "
+    "pending a wiki check; who summons those is unknown (docs/DECISIONS.md D-66, D-82). "
+    "The own-everything and typical modes also leave out forms with no name in this "
     "region, which may not be available there.",
 )
 ROLE_ORDER = ("damage", "frontline", "long range", "economy", "crowd control")

@@ -29,7 +29,7 @@ The benchmark ranks each stage three times, with three assumed collections; the 
 
 Chance levels: <!-- claim:benchmark-own-chance -->1.7<!-- /claim --> with every form owned, <!-- claim:typical-chance-baseline -->2.4<!-- /claim --> for the typical collection and <!-- claim:benchmark-uber-chance -->1.7<!-- /claim --> for the typical collection plus Uber Rare cats. <!-- claim:benchmark-ranked-stage-count -->19<!-- /claim --> of the stages are ranked; the other one gets a warning instead and holds no lineup.
 
-What the typical number shows: with a collection like the one the pages assume, lineup 1 holds about one recommended cat in ten, against about <!-- claim:typical-chance-baseline -->2.4<!-- /claim --> of 91 expected if 10 of the <!-- claim:typical-pool-units -->295<!-- /claim --> scored typical units were picked at random; and recommended cats sit high in the tool's scores (median in the top tenth to sixth). So the scoring leans the same way as the pages, more than chance, on these stages. With Uber Rare cats added, lineup 1 holds about as many recommended cats as chance would: the strong Uber Rare cats crowd out the common cats the pages name. And the typical collection was chosen after looking at this set, so the held-out set below is the fairer test.
+What the typical number shows: with a collection like the one the pages assume, lineup 1 holds about one recommended cat in ten, against about <!-- claim:typical-chance-baseline -->2.4<!-- /claim --> of 91 expected if 10 of the <!-- claim:typical-pool-units -->296<!-- /claim --> scored typical units were picked at random; and recommended cats sit high in the tool's scores (median in the top tenth to sixth). So the scoring leans the same way as the pages, more than chance, on these stages. With Uber Rare cats added, lineup 1 holds about as many recommended cats as chance would: the strong Uber Rare cats crowd out the common cats the pages name. And the typical collection was chosen after looking at this set, so the held-out set below is the fairer test.
 
 What changed with the live data (docs/DECISIONS.md D-69): on en 14.7.0 the typical mode held 9 of 91 and the own-everything mode 1. One stage, RND-005-02, now gets a warning instead of a ranking, because its map gained a link and has two crowns; it held the one recommended cat lost. On the 19 stages ranked with both data versions the result is unchanged (8 of 85 in the typical mode). Lineup 1 changed on 12 of 20 stages with every form owned and 8 of 20 in the typical mode, mostly through cats added since 14.7.0.
 
@@ -43,7 +43,7 @@ What changed with fill with the next best (docs/DECISIONS.md D-71, D-76): lineup
 |---|---|---|---|---|
 | own-everything | <!-- claim:benchmark-heldout-own-matched -->10<!-- /claim --> of <!-- claim:benchmark-heldout-recommended -->147<!-- /claim --> (<!-- claim:benchmark-heldout-own-share-pct -->7<!-- /claim -->%) | <!-- claim:benchmark-heldout-own-stages-hit -->7<!-- /claim --> | <!-- claim:benchmark-heldout-own-scored -->122<!-- /claim --> (<!-- claim:benchmark-heldout-own-not-in -->25<!-- /claim --> not scored) | top <!-- claim:benchmark-heldout-own-median-percentile -->39<!-- /claim -->% |
 | typical | <!-- claim:benchmark-heldout-typical-matched -->14<!-- /claim --> (<!-- claim:benchmark-heldout-typical-share-pct -->10<!-- /claim -->%) | <!-- claim:benchmark-heldout-typical-stages-hit -->9<!-- /claim --> | <!-- claim:benchmark-heldout-typical-scored -->94<!-- /claim --> (<!-- claim:benchmark-heldout-typical-not-in -->53<!-- /claim --> not scored or Uber and Legend Rare) | top <!-- claim:benchmark-heldout-typical-median-percentile -->25<!-- /claim -->% |
-| typical-plus-uber | <!-- claim:benchmark-heldout-uber-matched -->10<!-- /claim --> (<!-- claim:benchmark-heldout-uber-share-pct -->7<!-- /claim -->%) | <!-- claim:benchmark-heldout-uber-stages-hit -->8<!-- /claim --> | see the console output below | top <!-- claim:benchmark-heldout-uber-median-percentile -->40<!-- /claim -->% |
+| typical-plus-uber | <!-- claim:benchmark-heldout-uber-matched -->10<!-- /claim --> (<!-- claim:benchmark-heldout-uber-share-pct -->7<!-- /claim -->%) | <!-- claim:benchmark-heldout-uber-stages-hit -->8<!-- /claim --> | see the console output below | top <!-- claim:benchmark-heldout-uber-median-percentile -->39<!-- /claim -->% |
 
 Chance levels, as for the first set (recommended cats expected among 10 random distinct scored units of the mode, summed over the stages): <!-- claim:benchmark-heldout-own-chance -->2.7<!-- /claim --> with every form owned, <!-- claim:benchmark-heldout-typical-chance -->3.2<!-- /claim --> for the typical collection, <!-- claim:benchmark-heldout-uber-chance -->2.7<!-- /claim --> with Uber Rare cats added. All <!-- claim:benchmark-heldout-ranked -->20<!-- /claim --> stages are ranked.
 
@@ -53,19 +53,19 @@ What it does not show: that the lineups are good. Lineup 1 still misses about ni
 
 ```console example timeout=180
 $ python tools/benchmark.py
-benchmark first set, own-everything: 20 stage(s), 19 ranked: 1 of 91 recommended unit(s) in the top 10 (1%); chance about 1.7 from 10 random of 451 scored units
+benchmark first set, own-everything: 20 stage(s), 19 ranked: 1 of 91 recommended unit(s) in the top 10 (1%); chance about 1.7 from 10 random of 452 scored units
 benchmark first set, own-everything: recommended units in the owned set and scored: 75, median rank in the top 23% of scored units; 16 not scored or not in the set
-benchmark first set, typical: 20 stage(s), 19 ranked: 9 of 91 recommended unit(s) in the top 10 (10%); chance about 2.4 from 10 random of 295 scored units
+benchmark first set, typical: 20 stage(s), 19 ranked: 9 of 91 recommended unit(s) in the top 10 (10%); chance about 2.4 from 10 random of 296 scored units
 benchmark first set, typical: recommended units in the owned set and scored: 72, median rank in the top 13% of scored units; 19 not scored or not in the set
-benchmark first set, typical-plus-uber: 20 stage(s), 19 ranked: 1 of 91 recommended unit(s) in the top 10 (1%); chance about 1.7 from 10 random of 440 scored units
+benchmark first set, typical-plus-uber: 20 stage(s), 19 ranked: 1 of 91 recommended unit(s) in the top 10 (1%); chance about 1.7 from 10 random of 441 scored units
 benchmark first set, typical-plus-uber: recommended units in the owned set and scored: 75, median rank in the top 22% of scored units; 16 not scored or not in the set
-benchmark held-out set, own-everything: 20 stage(s), 20 ranked: 10 of 147 recommended unit(s) in the top 10 (7%); chance about 2.7 from 10 random of 451 scored units
+benchmark held-out set, own-everything: 20 stage(s), 20 ranked: 10 of 147 recommended unit(s) in the top 10 (7%); chance about 2.7 from 10 random of 452 scored units
 benchmark held-out set, own-everything: popularity baseline, the 10 cats the first set links most that the mode can field: 26 of 147
 benchmark held-out set, own-everything: recommended units in the owned set and scored: 122, median rank in the top 39% of scored units; 25 not scored or not in the set
-benchmark held-out set, typical: 20 stage(s), 20 ranked: 14 of 147 recommended unit(s) in the top 10 (10%); chance about 3.2 from 10 random of 295 scored units
+benchmark held-out set, typical: 20 stage(s), 20 ranked: 14 of 147 recommended unit(s) in the top 10 (10%); chance about 3.2 from 10 random of 296 scored units
 benchmark held-out set, typical: popularity baseline, the 10 cats the first set links most that the mode can field: 26 of 147
 benchmark held-out set, typical: recommended units in the owned set and scored: 94, median rank in the top 25% of scored units; 53 not scored or not in the set
-benchmark held-out set, typical-plus-uber: 20 stage(s), 20 ranked: 10 of 147 recommended unit(s) in the top 10 (7%); chance about 2.7 from 10 random of 440 scored units
+benchmark held-out set, typical-plus-uber: 20 stage(s), 20 ranked: 10 of 147 recommended unit(s) in the top 10 (7%); chance about 2.7 from 10 random of 441 scored units
 benchmark held-out set, typical-plus-uber: popularity baseline, the 10 cats the first set links most that the mode can field: 26 of 147
-benchmark held-out set, typical-plus-uber: recommended units in the owned set and scored: 119, median rank in the top 40% of scored units; 28 not scored or not in the set
+benchmark held-out set, typical-plus-uber: recommended units in the owned set and scored: 119, median rank in the top 39% of scored units; 28 not scored or not in the set
 ```

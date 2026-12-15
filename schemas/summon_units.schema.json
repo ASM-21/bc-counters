@@ -86,6 +86,20 @@
           "type": "string",
           "x-unit": null
         },
+        "release_only": {
+          "description": "Units with no file in bcdata_folder, named by hand with --release-only, whose every form costs 0 in the bc-dataset release of game_version and about which battlecatsinfo is silent (single-source, pending a wiki check; their summoners are UNKNOWN; docs/DECISIONS.md D-82).",
+          "examples": [
+            [
+              887
+            ]
+          ],
+          "items": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "type": "array",
+          "x-unit": null
+        },
         "summoned_by": {
           "additionalProperties": {
             "type": "array"
@@ -128,6 +142,7 @@
         "both_readings",
         "bcu_rule_only",
         "battlecatsinfo_only",
+        "release_only",
         "summoned_by"
       ],
       "type": "object",
@@ -139,6 +154,32 @@
   "additionalProperties": false,
   "description": "config/summon_units.yml: units another cat summons in battle, written by tools/summon_units.py (docs/DECISIONS.md D-40).",
   "properties": {
+    "history": {
+      "additionalProperties": {
+        "additionalProperties": {
+          "$ref": "#/$defs/entry"
+        },
+        "type": "object"
+      },
+      "description": "Region code to its earlier lists, keyed by game version (kept when the list moves to a newer version, for data such as the test fixture that lags the live release; docs/DECISIONS.md D-82).",
+      "examples": [
+        {
+          "en": {
+            "15.6.1": {}
+          }
+        }
+      ],
+      "propertyNames": {
+        "enum": [
+          "en",
+          "jp",
+          "kr",
+          "tw"
+        ]
+      },
+      "type": "object",
+      "x-unit": null
+    },
     "regions": {
       "additionalProperties": {
         "$ref": "#/$defs/entry"

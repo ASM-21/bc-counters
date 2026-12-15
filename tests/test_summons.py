@@ -67,7 +67,7 @@ def test_list_is_consistent():
     doc = summons.load()
     for region, entry in doc["regions"].items():
         assert sorted(entry["both_readings"] + entry["bcu_rule_only"]
-                      + entry["battlecatsinfo_only"]) == entry["unit_ids"]
+                      + entry["battlecatsinfo_only"] + entry["release_only"]) == entry["unit_ids"]
         assert sorted(int(k) for k in entry["summoned_by"]) == entry["unit_ids"], region
 
 
@@ -103,5 +103,28 @@ def test_every_result_names_both_readings_behind_the_summon_list():
 def test_newer_summons_are_listed_without_summoners():
     doc = summons.load()
     for region, entry in doc["regions"].items():
-        for unit in entry["battlecatsinfo_only"]:
+        for unit in entry["battlecatsinfo_only"] + entry["release_only"]:
             assert entry["summoned_by"][str(unit)] == [], region
+
+
+def test_release_only_needs_a_silent_battlecatsinfo(tmp_path, monkeypatch):
+    """D-82: --release-only lists a newer cost-0 unit battlecatsinfo is silent about, and
+    refuses one it gives another obtain text, one older than the folder, or one that costs."""
+    import tools.summon_units as su
+    monkeypatch.setattr(su, "OUT", tmp_path / "summon_units.yml")
+    monkeypatch.setattr(su, "git", lambda repo, *a, data=None: b"0" * 40 + b"\n")
+    monkeypatch.setattr(su, "bcu_reading", lambda repo, commit, folder: ({}, 10))
+    monkeypatch.setattr(su, "bcinfo_reading", lambda repo, commit: {12: "", 13: "gacha"})
+    monkeypatch.setattr(su, "release_costs", lambda path: ("en", "99.0.0",
+                                                           {4: [0], 12: [0], 13: [0], 14: [5]}))
+    base = ["--bcdata", "b", "--commit", "c", "--folder", "1.0.0en", "--bcinfo", "i",
+            "--bcinfo-commit", "c", "--region", "en", "--data", "d.zip"]
+    assert su.main(base) == 1  # 12 and 13 cost 0, battlecatsinfo does not mark them
+    for bad in ("13", "4", "14"):
+        assert su.main(base + ["--release-only", "12", "--release-only", bad]) == 1
+    assert su.main(base + ["--release-only", "12"]) == 1  # 13 still unexplained
+    monkeypatch.setattr(su, "release_costs", lambda path: ("en", "99.0.0", {4: [0], 12: [0]}))
+    assert su.main(base + ["--release-only", "12"]) == 0
+    import yaml
+    entry = yaml.safe_load(su.OUT.read_text(encoding="utf-8"))["regions"]["en"]
+    assert entry["release_only"] == [12] and entry["summoned_by"]["12"] == []

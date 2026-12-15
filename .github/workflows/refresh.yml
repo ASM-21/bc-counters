@@ -33,14 +33,16 @@ jobs:
           python-version: "3.12"
       - name: refresh site/data
         run: uv run --frozen python tools/refresh.py
+      - name: rewrite claims from the new data
+        run: uv run --frozen python tools/claims.py --write
       - name: verify
         run: make verify
       - name: commit if anything changed
         run: |
-          if [ -n "$(git status --porcelain site/data)" ]; then
+          if [ -n "$(git status --porcelain site/data docs/inputs/bc-dataset README.md docs)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add site/data
+            git add site/data docs/inputs/bc-dataset README.md docs
             git commit -m "Refresh site data from bc-dataset releases"
             git push
           else
