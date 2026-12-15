@@ -11,7 +11,9 @@ Steps, failing closed at each (CLAUDE.md A7):
 4. Gates: every file validates against its schema; per region, the stage count
    and the form count may not drop by more than --max-drop-pct; at most
    --max-changed-pct of the stage profiles may change unless --accept-large.
-5. Only if every gate passes, write the files that changed and remove stale ones.
+5. Only if every gate passes, write the files that changed and remove stale ones,
+   then copy docs/inputs/bc-dataset/ (samples, dictionary, tags) from the same
+   zips (tools/inputs_copy.py), so the inputs name the releases site/data uses.
 
 On failure it writes the failure key to --key-file and a report to --report, so
 the workflow can call tools/gh_issue.py (one issue per key), and keeps the last
@@ -32,6 +34,7 @@ import hashlib
 import json
 import sys
 import tempfile
+from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -43,6 +46,7 @@ from jsonschema import Draft202012Validator  # noqa: E402
 from bc_counters import weights  # noqa: E402
 from bc_counters.build import build  # noqa: E402
 from bc_counters.errors import BcCountersError  # noqa: E402
+from tools import inputs_copy  # noqa: E402
 from tools.polite_http import FetchError, PoliteClient  # noqa: E402
 from tools.stable_json import dumps, dumps_line, write_text_if_changed  # noqa: E402
 
@@ -121,12 +125,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--latest-url", default=LATEST_URL)
     parser.add_argument("--out", type=Path, default=OUT)
     parser.add_argument("--dry-run", action="store_true", help="check, write nothing")
+    parser.add_argument("--inputs", type=Path, default=None,
+                        help="docs/inputs/bc-dataset folder to update with site/data "
+                             "(default: that folder when --out is site/data, else none)")
     parser.add_argument("--max-drop-pct", type=float, default=10.0)
     parser.add_argument("--max-changed-pct", type=float, default=50.0)
     parser.add_argument("--accept-large", action="store_true")
     parser.add_argument("--key-file", type=Path, default=ROOT / ".cache" / "refresh-key.txt")
     parser.add_argument("--report", type=Path, default=ROOT / ".cache" / "refresh-report.md")
     args = parser.parse_args(argv)
+    if args.inputs is None and args.out.resolve() == OUT.resolve():
+        args.inputs = inputs_copy.INPUTS_DIR
 
     def fail(key: str, message: str) -> int:
         args.key_file.parent.mkdir(parents=True, exist_ok=True)
@@ -182,20 +191,27 @@ def main(argv: list[str] | None = None) -> int:
             return fail(exc.key, str(exc))
         except (BcCountersError, ValueError) as exc:
             return fail("refresh:build", str(exc))
-    if args.dry_run:
-        print(f"refresh: dry run: {len(files)} file(s) built and every gate passed")
-        return 0
-    stale = {p.relative_to(args.out).as_posix() for p in args.out.rglob("*.json")} - set(files)
-    for rel in stale:
-        (args.out / rel).unlink()
-    changed = len(stale)
-    for rel, text in sorted(files.items()):
-        path = args.out / rel
-        path.parent.mkdir(parents=True, exist_ok=True)
-        changed += write_text_if_changed(path, text)
+        if args.dry_run:
+            print(f"refresh: dry run: {len(files)} file(s) built and every gate passed")
+            return 0
+        stale = {p.relative_to(args.out).as_posix() for p in args.out.rglob("*.json")} - set(files)
+        for rel in stale:
+            (args.out / rel).unlink()
+        changed = len(stale)
+        for rel, text in sorted(files.items()):
+            path = args.out / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            changed += write_text_if_changed(path, text)
+        if args.inputs is not None:
+            # docs/inputs/bc-dataset/ names the releases site/data is built from; move it too.
+            sources = {r: Path(tmp) / e["asset_name"] for r, e in published.items()}
+            moved = inputs_copy.update_inputs(
+                sources, {r: e["tag"] for r, e in published.items()},
+                {r: e["asset_sha256"] for r, e in published.items()},
+                datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"), args.inputs)
+            print(f"refresh: docs/inputs/bc-dataset {'updated' if moved else 'unchanged'}")
     print(f"refresh: {changed} file(s) changed")
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())

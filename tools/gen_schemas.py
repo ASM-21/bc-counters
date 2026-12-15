@@ -959,6 +959,12 @@ def summon_units_schema() -> dict[str, Any]:
                      "marks as summoned and whose every form costs 0 in the bc-dataset release "
                      "of game_version (single-source; their summoners are UNKNOWN; "
                      "docs/DECISIONS.md D-66).", [[838]], {"minimum": 0, "type": "integer"}),
+                 "release_only": array(
+                     "Units with no file in bcdata_folder, named by hand with --release-only, "
+                     "whose every form costs 0 in the bc-dataset release of game_version and "
+                     "about which battlecatsinfo is silent (single-source, pending a wiki "
+                     "check; their summoners are UNKNOWN; docs/DECISIONS.md D-82).", [[887]],
+                     {"minimum": 0, "type": "integer"}),
                  "summoned_by": field("object", "Summoned unit ID to [unit_id, form] summoners.",
                                       [{"825": [[824, 0]]}],
                                       additionalProperties={"type": "array"})})
@@ -968,8 +974,15 @@ def summon_units_schema() -> dict[str, Any]:
         {"schema_version": schema_version_field(),
          "regions": field("object", "Region code to its list.", [{}],
                           additionalProperties={"$ref": "#/$defs/entry"},
+                          propertyNames={"enum": REGIONS}),
+         "history": field("object", "Region code to its earlier lists, keyed by game version "
+                          "(kept when the list moves to a newer version, for data such as the "
+                          "test fixture that lags the live release; docs/DECISIONS.md D-82).",
+                          [{"en": {"15.6.1": {}}}],
+                          additionalProperties={"type": "object", "additionalProperties":
+                                                {"$ref": "#/$defs/entry"}},
                           propertyNames={"enum": REGIONS})},
-        defs={"entry": entry})
+        defs={"entry": entry}, required=["schema_version", "regions"])
 
 
 SCHEMAS = {

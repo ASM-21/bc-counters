@@ -9,6 +9,22 @@ Breaking changes to outputs or schemas happen only in major versions.
 
 ### Changed
 
+- The site data now comes from bc-dataset's 16.x releases (en, kr and tw
+  16.0.0, jp 16.1.0). The summon-only list gains 876 in en, kr and tw and the
+  new unit 887 in every region; 887 rests on its release cost alone until a
+  wiki check (D-82). The test fixture stays on en-15.6.1; the list keeps each
+  region's earlier version under `history` for it.
+
+### Fixed
+
+- The weekly refresh could not land new releases: it stopped at the summon
+  gate on the new unit 887, it left docs/inputs/bc-dataset/ on the old
+  releases (so `make verify` would fail on the tag check), and it did not
+  rewrite claims before verifying. It now copies the inputs from the same
+  zips (tools/inputs_copy.py), rewrites claims, and commits both with the
+  data. The 2026-12-08 failure (issue #2) came from bc-dataset's releases
+  not being public yet.
+
 - bc-calc is now the wheel built from its published v0.1.0 tag (release/0.1,
   ceccc84) instead of a never-published local tag (fb48e7f). Every counter
   pick and number on the site is unchanged; the site data's provenance note

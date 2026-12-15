@@ -45,7 +45,8 @@ The README counts these rows.
 | One form of a unit per lineup | source | single-source | BCU `battle/LineUp.java` lines 165 to 175 |
 | Freeze, slow and knockback reach only enemies with a target trait of the cat | source | single-source | BCU `battle/entity/Entity.java` processProcs and traitCompatible, lines 1889 to 1891 and 2341 to 2353 (Stage 3 audit) |
 | Summon-only unit 825 | derived | single-source | BCU rule only; battlecatsinfo is silent; the wiki's Cat Release Order (oldid 514398) calls it Summon 17 (2026-11-09, HUMAN_VERIFICATION step 6), recorded as evidence, status unchanged |
-| Summon-only units added since 14.7.0 (838, 839, 855, 860, 875; jp also 876) | derived | single-source | battlecatsinfo `cat.tsv` marks them, and every form has a stored cost of 0 in bc-dataset (a consistency check); their summoners are UNKNOWN (D-66). The wiki's Cat Release Order (oldid 514398) also calls all six summons (2026-11-30, D-80); recorded as evidence, status unchanged |
+| Summon-only units added since 14.7.0 (838, 839, 855, 860, 875, 876) | derived | single-source | battlecatsinfo `cat.tsv` marks them, and every form has a stored cost of 0 in bc-dataset (a consistency check); their summoners are UNKNOWN (D-66). The wiki's Cat Release Order (oldid 514398) also calls all six summons (2026-11-30, D-80); recorded as evidence, status unchanged |
+| Summon-only unit 887 (new in 16.0.0) | derived | single-source | listed on bc-dataset's stored costs alone: its one form costs 0 and recharges in 0 frames with 100 hit points, the same profile as the spirit units 838 and 876; battlecatsinfo (4baf8c1b and its main of 2026-12-14) gives it no obtain text and no name, and the wiki could not be reached from the build environment. Its summoner is UNKNOWN (D-82). A wiki check is still open |
 | Stage family labels | source | single-source | bc-dataset `stage_families` (battlecatsinfo's community labels) |
 | Stage and unit names | source | single-source | bc-dataset `names` |
 | Ranking score and selection | modeled | modeled | docs/HOW_IT_WORKS.md |
@@ -78,7 +79,7 @@ None ships. Two open guesses are handled by leaving things out, not by using the
 ## Known limits
 
 The full list is in docs/LIMITATIONS.md. The largest:
-- In the own-everything example in the README, <!-- claim:example-not-scored -->865<!-- /claim --> forms are not scored because bc-calc refuses an ability they have; strong cats with waves, surges or killer abilities are therefore never suggested, only listed.
+- In the own-everything example in the README, <!-- claim:example-not-scored -->882<!-- /claim --> forms are not scored because bc-calc refuses an ability they have; strong cats with waves, surges or killer abilities are therefore never suggested, only listed.
 - Stages with aliens, starred enemies, time limits, several crowns or cost rules, or with half or more of the threat in witch, eva, colossus, behemoth or sage enemies, get a warning instead of a ranking.
 - The data is bc-dataset's copy of the newest game files in BCData (en, kr and tw 15.6.1, jp 15.7.2; docs/DECISIONS.md D-65). The wiki dates version 15.7 in the English game to 2026-10-27, so en, kr and tw can be a version behind the live game.
 - Enemy fields that bc-dataset does not read are invisible here: a villain trait and a delay ability that newer files hold, and new cells in unit files whose meaning is unknown. Enemies or cats with them are scored as if they lacked them (docs/DECISIONS.md D-70, OQ-19).

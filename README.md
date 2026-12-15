@@ -21,9 +21,9 @@ On Windows the last line is `.venv\Scripts\activate`; or skip it and put `uv run
 
 ```console example
 $ python -m bc_counters stage RS-000-00 --all --data site/data --region en
-RS-000-00 Rich Cat (Easy): en 15.6.1
+RS-000-00 Rich Cat (Easy): en 16.0.0
 Suggestions, not guarantees. This does not simulate the battle. Status: heuristic, basis: modeled, beta.
-Cats: assumed you own every deployable form with a name in this region (1926 forms; an assumption, not your collection).
+Cats: assumed you own every deployable form with a name in this region (1945 forms; an assumption, not your collection).
 
 Lineup 1 (score 9.205, close call: the next lineup is within the margin)
   row 1 slot 1: unit 731 form 1 Dawnbringer Izanagi [damage, long range, anti-trait]
@@ -34,7 +34,7 @@ Lineup 1 (score 9.205, close call: the next lineup is within the margin)
 
 ```console example
 $ python -m bc_counters stage RS-000-00 --owned tests/fixtures/owned/valid/SYNTHETIC_owned_two_forms.json --data site/data
-RS-000-00 Rich Cat (Easy): en 15.6.1
+RS-000-00 Rich Cat (Easy): en 16.0.0
 Suggestions, not guarantees. This does not simulate the battle. Status: heuristic, basis: modeled, beta.
 Cats: the 2 forms in your list.
 
@@ -46,7 +46,7 @@ Lineup 1 (score 0.292)
 
 ## Example output
 
-For <!-- claim:example-stage -->Rich Cat (Easy) (RS-000-00)<!-- /claim --> on <!-- claim:example-data -->en 15.6.1<!-- /claim -->, assuming every form is owned, at level 30 and the default weights, lineup 1 scores <!-- claim:example-score -->9.20<!-- /claim -->:
+For <!-- claim:example-stage -->Rich Cat (Easy) (RS-000-00)<!-- /claim --> on <!-- claim:example-data -->en 16.0.0<!-- /claim -->, assuming every form is owned, at level 30 and the default weights, lineup 1 scores <!-- claim:example-score -->9.20<!-- /claim -->:
 <!-- claim:example-lineup -->
 | Row | Slot | Cat | unit/form | Roles |
 |---|---|---|---|---|
@@ -71,7 +71,7 @@ The reasons shown for slot 1, <!-- claim:example-first-cat -->Dawnbringer Izanag
 - Stored cost 3000, recharge 133.3 s.
 - At least 7.3 s between attacks (a modeled lower bound).
 <!-- /claim -->
-Coverage of the stage's enemy traits: <!-- claim:example-coverage -->floating 67% (covered by Dawnbringer Izanagi, Ken); traitless 33% (covered by Diabolic Gao)<!-- /claim -->. In this mode <!-- claim:example-not-scored -->865<!-- /claim --> forms are listed as not scored, because bc-calc gives no number for an ability they have. Every result also lists its weak points, the closest single swaps, and what the model does not model. Near-ties are marked as close calls: here <!-- claim:example-close-call-lineups -->1<!-- /claim --> of the three lineups score within <!-- claim:close-call-default -->2.0<!-- /claim --> percent of the next one, and <!-- claim:example-close-call-slot-pct -->23<!-- /claim --> percent of slots had another cat within that margin (another form of the same cat never counts, because a lineup holds one form per cat; docs/DECISIONS.md D-57), so read the order below the first slots as a list of good options, not a strict ranking.
+Coverage of the stage's enemy traits: <!-- claim:example-coverage -->floating 67% (covered by Dawnbringer Izanagi, Ken); traitless 33% (covered by Diabolic Gao)<!-- /claim -->. In this mode <!-- claim:example-not-scored -->882<!-- /claim --> forms are listed as not scored, because bc-calc gives no number for an ability they have. Every result also lists its weak points, the closest single swaps, and what the model does not model. Near-ties are marked as close calls: here <!-- claim:example-close-call-lineups -->1<!-- /claim --> of the three lineups score within <!-- claim:close-call-default -->2.0<!-- /claim --> percent of the next one, and <!-- claim:example-close-call-slot-pct -->23<!-- /claim --> percent of slots had another cat within that margin (another form of the same cat never counts, because a lineup holds one form per cat; docs/DECISIONS.md D-57), so read the order below the first slots as a list of good options, not a strict ranking.
 
 ## What it is not
 
@@ -92,7 +92,7 @@ Statuses of the facts and rules it uses (details and sources in [docs/ACCURACY.m
 | verified-in-game | <!-- claim:accuracy-verified -->0<!-- /claim --> | Matches what a person saw in the game. |
 | cross-checked | <!-- claim:accuracy-cross-checked -->0<!-- /claim --> | Two independent sources agree. |
 | cross-checked\* | <!-- claim:accuracy-cross-checked-star -->2<!-- /claim --> | Two sources agree, but they have not been shown to be independent. |
-| single-source | <!-- claim:accuracy-single-source -->27<!-- /claim --> | One source so far. |
+| single-source | <!-- claim:accuracy-single-source -->28<!-- /claim --> | One source so far. |
 | unverified | <!-- claim:accuracy-unverified -->0<!-- /claim --> | No source; would ship disabled. |
 | modeled | <!-- claim:accuracy-modeled -->12<!-- /claim --> | A choice of the model (weights, wallet, treasures), not a game fact. |
 
@@ -100,10 +100,10 @@ The data is bc-dataset's copy of the newest game files in fieryhenry's BCData; t
 <!-- claim:region-table -->
 | Region | Game version | Stages | Ranked | Forms | Scored |
 |---|---|---|---|---|---|
-| en | 15.6.1 | 5473 | 2879 | 2155 | 1230 |
-| jp | 15.7.2 | 5506 | 2911 | 2153 | 1227 |
-| kr | 15.6.1 | 5473 | 2879 | 2157 | 1232 |
-| tw | 15.6.1 | 5473 | 2879 | 2154 | 1229 |
+| en | 16.0.0 | 5521 | 2892 | 2180 | 1234 |
+| jp | 16.1.0 | 5577 | 2950 | 2174 | 1232 |
+| kr | 16.0.0 | 5521 | 2892 | 2182 | 1236 |
+| tw | 16.0.0 | 5521 | 2892 | 2179 | 1233 |
 <!-- /claim -->
 ## Install and usage
 
@@ -120,9 +120,9 @@ Commands, each with `--help` and examples: `bc-counters stage` (rank lineups; `-
 
 ```console example
 $ python -m bc_counters stage RR-000-00 --all --data site/data
-RR-000-00 Crimson Trial: en 15.6.1
+RR-000-00 Crimson Trial: en 16.0.0
 Suggestions, not guarantees. This does not simulate the battle. Status: heuristic, basis: modeled, beta.
-Cats: assumed you own every deployable form with a name in this region (1926 forms; an assumption, not your collection).
+Cats: assumed you own every deployable form with a name in this region (1945 forms; an assumption, not your collection).
 warning: An enemy has no name in this region's name file.
 warning: This stage has a time limit; its triggers count damage, not percent. It is not ranked.
 ...
@@ -138,7 +138,7 @@ Every field of every file, with units: [docs/DATA_DICTIONARY.md](docs/DATA_DICTI
 
 **Why does my strongest uber say "not scored"?** It has an ability bc-calc does not model yet (for example waves, surges or a killer ability), and bc-calc gives no number rather than one that leaves it out. The result lists those cats with the ability names so you can judge them yourself.
 
-**Why is there no ranking for this stage?** It has an alien or starred enemy, a time limit, more than one crown, or a cost limit, its rules allow only cats that have no name in this region's data (they may not be in this version of the game), or <!-- claim:unmodeled-block-pct -->50<!-- /claim --> percent or more of its threat is witch, eva, colossus, behemoth or sage enemies, whose counters are not scored (<!-- claim:blocked-unmodeled-en -->207<!-- /claim --> en stages). The model cannot represent those honestly, so it shows the warning instead.
+**Why is there no ranking for this stage?** It has an alien or starred enemy, a time limit, more than one crown, or a cost limit, its rules allow only cats that have no name in this region's data (they may not be in this version of the game), or <!-- claim:unmodeled-block-pct -->50<!-- /claim --> percent or more of its threat is witch, eva, colossus, behemoth or sage enemies, whose counters are not scored (<!-- claim:blocked-unmodeled-en -->200<!-- /claim --> en stages). The model cannot represent those honestly, so it shows the warning instead.
 
 **What does "over the role limit" mean?** A lineup gives at most `max_same_role` slots to cats whose strongest part of the score is the same (the diversity rule). When every cat left would break that rule, the remaining slots still take the best cats left, and each of those slots says so (docs/HOW_IT_WORKS.md, step 4). Every result also says which cats it assumed: all of them, a typical collection, or your list.
 

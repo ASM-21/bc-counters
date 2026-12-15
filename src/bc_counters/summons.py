@@ -36,9 +36,11 @@ def for_data(region: str, game_version: str, form_costs: dict[tuple[int, int], i
     5b30c99, b584f08 and f48d1eb the two sets are equal). A mismatch, or cost-0 forms
     with no list for this version, stops the build so a person rechecks the list.
     """
-    entry = load()["regions"].get(region)
+    doc = load()
+    entry = doc["regions"].get(region)
     if entry is not None and entry["game_version"] != game_version:
-        entry = None
+        # An earlier version's list, kept when the list moved on (D-82).
+        entry = doc.get("history", {}).get(region, {}).get(game_version)
     listed = {int(k): v for k, v in (entry or {}).get("summoned_by", {}).items()}
     cost0 = {u for (u, _), cost in form_costs.items() if cost == 0}
     present = {u for (u, _) in form_costs}

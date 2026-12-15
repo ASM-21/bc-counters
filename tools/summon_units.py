@@ -24,7 +24,9 @@ the BCU rule's IDs from the older folder are carried over, and units the older
 folder has no file for are listed when battlecatsinfo marks them and every form
 of theirs costs 0 in the release (battlecatsinfo_only; their summoners are
 UNKNOWN). A unit with no file in the older folder that only one of the two
-readings marks stops the tool.
+readings marks stops the tool, unless it is named with --release-only (D-82):
+then it is listed under release_only when every form costs 0 in the release
+and battlecatsinfo gives it no obtain text at all (silence, not a contradiction).
 
 Examples:
   python tools/summon_units.py --bcdata ../BCData --commit ce139aac --folder 14.7.0en \\
@@ -32,6 +34,9 @@ Examples:
   python tools/summon_units.py --bcdata ../BCData --commit ce139aac --folder 14.7.0en \\
       --bcinfo ../battlecatsinfo --bcinfo-commit 4baf8c1b --region en \\
       --data ../bc-dataset-en-15.6.1.zip
+  python tools/summon_units.py --bcdata ../BCData --commit ce139aac --folder 14.7.0en \\
+      --bcinfo ../battlecatsinfo --bcinfo-commit 4baf8c1b --region en \\
+      --data ../bc-dataset-en-16.0.0.zip --release-only 887
   python tools/summon_units.py --help
 
 Exit codes: 0 written, 1 the readings disagree, 2 bad input.
@@ -138,6 +143,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--region", required=True, choices=["en", "jp", "kr", "tw"])
     parser.add_argument("--data", type=Path, help="bc-dataset release (zip or folder) of a "
                         "newer game version to write the list for (D-66)")
+    parser.add_argument("--release-only", type=int, action="append", default=[],
+                        metavar="UNIT", help="a newer unit to list on the release's costs "
+                        "alone, when battlecatsinfo is silent about it (D-82); repeatable")
     args = parser.parse_args(argv)
     try:
         commit = git(args.bcdata, "rev-parse", args.commit).decode().strip()
@@ -157,6 +165,10 @@ def main(argv: list[str] | None = None) -> int:
                         | {u for u in bcu if info.get(u, "") not in ("", SUMMON_TEXT)})
     version = args.folder.rstrip("enjpkrtw")
     info_only: list[int] = []
+    release_only: list[int] = []
+    if args.release_only and release is None:
+        print("summon_units: --release-only needs --data", file=sys.stderr)
+        return 2
     if release is not None:
         region, version, costs = release
         if region != args.region:
@@ -165,6 +177,16 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         all_said = {u for u, text in info.items() if text == SUMMON_TEXT}
         info_only, disagree = newer_units(all_said, costs, unit_files)
+        accepted = set(args.release_only)
+        for unit in sorted(accepted):
+            if (unit < unit_files or unit not in costs or any(c != 0 for c in costs[unit])
+                    or info.get(unit, "") != ""):
+                print(f"summon_units: --release-only {unit} does not qualify: it must be "
+                      "newer than the folder, cost 0 in every form of the release and "
+                      "have no obtain text in battlecatsinfo", file=sys.stderr)
+                return 1
+        release_only = sorted(accepted & set(disagree))
+        disagree = sorted(set(disagree) - accepted)
         contradict = sorted(set(contradict) | set(disagree))
     if contradict:
         print(f"summon_units: readings disagree on unit(s) {contradict}", file=sys.stderr)
@@ -172,8 +194,13 @@ def main(argv: list[str] | None = None) -> int:
     doc = yaml.safe_load(OUT.read_text(encoding="utf-8")) if OUT.is_file() else None
     doc = doc or {"schema_version": SCHEMA_VERSION, "regions": {}}
     doc["schema_version"] = SCHEMA_VERSION  # the writer's schema, also for an existing file
+    old = doc["regions"].get(args.region)
+    if old is not None and old["game_version"] != version:
+        # Keep the earlier version's list: the test fixture can lag the live data (D-82).
+        old.setdefault("release_only", [])
+        doc.setdefault("history", {}).setdefault(args.region, {})[old["game_version"]] = old
     summoned = dict(bcu)
-    summoned.update({u: [] for u in info_only})  # summoners UNKNOWN (D-66)
+    summoned.update({u: [] for u in info_only + release_only})  # summoners UNKNOWN
     doc["regions"][args.region] = {
         "game_version": version,
         "bcdata_commit": commit, "bcdata_folder": args.folder,
@@ -182,6 +209,7 @@ def main(argv: list[str] | None = None) -> int:
         "both_readings": sorted(u for u in bcu if u in said),
         "bcu_rule_only": sorted(u for u in bcu if u not in said),
         "battlecatsinfo_only": info_only,
+        "release_only": release_only,
         "summoned_by": {str(k): v for k, v in sorted(summoned.items())},
     }
     header = ("# Summon-only units: unit IDs another cat summons in battle, which a player\n"
@@ -190,12 +218,17 @@ def main(argv: list[str] | None = None) -> int:
               "# battlecatsinfo's cat.tsv); docs/DECISIONS.md D-40. When game_version is\n"
               "# newer than bcdata_folder, the BCU reading is carried over from that folder\n"
               "# and battlecatsinfo_only lists newer units battlecatsinfo marks that cost 0\n"
-              "# in that version's bc-dataset release (D-66). Do not edit by hand.\n")
+              "# in that version's bc-dataset release (D-66); release_only lists newer\n"
+              "# units named by hand that cost 0 there and that battlecatsinfo is silent\n"
+              "# about (D-82). history keeps each region's earlier lists by game version,\n"
+              "# for data (such as the test fixture) that lags the live release (D-82).\n"
+              "# Do not edit by hand.\n")
     OUT.write_text(header + yaml.safe_dump(doc, sort_keys=True, allow_unicode=True),
                    encoding="utf-8")
     print(f"summon_units: {args.region} {version}: {len(summoned)} summon-only unit(s), "
           f"{len(said & set(bcu))} agreeing with battlecatsinfo (a consistency check), "
           f"{len(info_only)} from battlecatsinfo and the release's costs (D-66), "
+          f"{len(release_only)} on the release's costs alone (D-82), "
           "none contradicted")
     return 0
 
