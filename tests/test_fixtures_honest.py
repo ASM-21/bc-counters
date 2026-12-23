@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 
+from bc_counters import build
 from bc_counters.stage_data import StageData
 from tests.synthetic import write_release
 
@@ -55,13 +56,15 @@ def test_synthetic_release_names_say_synthetic(tmp_path):
     assert data.source["source_name"] == "SYNTHETIC"
 
 
-def test_vendored_bc_calc_wheel_matches_provenance_and_lock():
-    folder = ROOT / "vendor" / "bc-calc"
-    prov = json.loads((folder / "PROVENANCE.json").read_text(encoding="utf-8"))
-    wheel = (folder / prov["file"]).read_bytes()
-    assert hashlib.sha256(wheel).hexdigest() == prov["sha256"]
-    assert f'hash = "sha256:{prov["sha256"]}"' in (ROOT / "uv.lock").read_text()
-    assert prov["tag"] == "v0.1.0"
+def test_bc_calc_comes_from_its_public_tag():
+    """D-83: bc-calc is installed from its public git tag v0.1.0, which is the release/0.1
+    merge commit ceccc84 (D-80); the vendored wheel is gone, and the site says the same."""
+    lock = (ROOT / "uv.lock").read_text(encoding="utf-8")
+    assert ('source = { git = "https://github.com/ASM-21/bc-calc?tag=v0.1.0'
+            '#ceccc84e2e71d7f0d4caef9ee36ca06a13d54a4c" }') in lock
+    assert not (ROOT / "vendor" / "bc-calc").exists()
+    site = json.loads((ROOT / "site" / "data" / "PROVENANCE.json").read_text(encoding="utf-8"))
+    assert build.bc_calc_note() in site["notes"]
     import bc_calc.query
     assert "site-packages" in bc_calc.query.__file__ or ".venv" in bc_calc.query.__file__
 

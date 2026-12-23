@@ -17,10 +17,7 @@ wheels = [
 [[package]]
 name = "bc-calc"
 version = "0.1.0"
-source = { path = "vendor/bc-calc/bc_calc-0.1.0-py3-none-any.whl" }
-wheels = [
-    { filename = "bc_calc-0.1.0-py3-none-any.whl", hash = "sha256:059280493fb10f12e4bb221c3936a14e772eb6f983c71870b581bb460a6ecfe6" },
-]
+source = { git = "https://github.com/ASM-21/bc-calc?tag=v0.1.0#ceccc84e2e71d7f0d4caef9ee36ca06a13d54a4c" }
 
 [[package]]
 name = "bc-counters"
@@ -44,7 +41,7 @@ tools = [
 
 [package.metadata]
 requires-dist = [
-    { name = "bc-calc", path = "vendor/bc-calc/bc_calc-0.1.0-py3-none-any.whl" },
+    { name = "bc-calc", git = "https://github.com/ASM-21/bc-calc?tag=v0.1.0" },
     { name = "pyyaml", specifier = ">=6.0" },
 ]
 
