@@ -6,7 +6,9 @@ Stuck on a Battle Cats stage? bc-counters takes the stage and the cats you own a
 
 ## Use it in 30 seconds
 
-In a browser, once the site is published: open the GitHub Pages site of this repository, search for a stage by name or ID, choose "Assume I own everything" or import the `owned.json` that bc-checklist exports, and press "Suggest lineups".
+In a browser: open <https://asm-21.github.io/bc-counters/>, search for a stage by name or ID, choose "Assume I own everything" or import the `owned.json` that bc-checklist exports, and press "Suggest lineups".
+
+![The site's first suggested lineup for one stage, assuming a typical collection: ten cats with the role each fills, then which cat covers each enemy trait.](docs/img/site-lineup.png)
 
 From a clone, with Python 3.12 or later and [uv](https://docs.astral.sh/uv/), set up once:
 

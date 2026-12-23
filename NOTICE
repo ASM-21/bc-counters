@@ -26,12 +26,11 @@ Third-party components
 |---|---|---|---|---|
 | Aileron Regular font, the copy embedded in Pillow | text in .github/social-preview.png | CC0 1.0 (public domain dedication) | single-source: the font's own name table says "No Rights Reserved." and the designer's page (dotcolon.net/fonts/aileron, read 2026-10-19 through a fetch tool) says "Aileron is No Rights Reserved." with a link to CC0 1.0 | Pillow's ImageFont.load_default; no font file is copied into this repo |
 
-bc-calc 0.1.0 (this suite, Apache-2.0, Copyright 2026 Andrew Morrissey) is
-included as vendor/bc-calc/bc_calc-0.1.0-py3-none-any.whl, a wheel built from
-its local tag v0.1.0 (commit fb48e7f, rebuilt 2026-11-05 after the tag moved); its
-LICENSE and NOTICE are inside the wheel. It was not rebuilt when the bc-dataset
-inputs moved to the live data (2026-11-19): it is rebuilt from bc-calc's final
-tag at launch (docs/DECISIONS.md D-65).
+bc-calc 0.1.0 (this suite, Apache-2.0, Copyright 2026 Andrew Morrissey) is a
+dependency installed from its public tag v0.1.0 (commit ceccc84,
+https://github.com/ASM-21/bc-calc), at the commit uv.lock pins; its LICENSE and
+NOTICE come with the installed package. No copy of it is kept in this repo
+(docs/DECISIONS.md D-83).
 PyYAML is a runtime dependency, installed from PyPI at the version in uv.lock.
 
 Python packages used by tools/ (Pillow, jsonschema, PyYAML and their

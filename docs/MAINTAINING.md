@@ -167,4 +167,4 @@ The summon-only list (config/summon_units.yml, D-40) is rederived for a new game
 
 ### CI and ship-check
 
-CI runs `make verify`, then `make ship-check` (the template demo is gone). Both pass from a fresh clone since M4. CI can only pass once node is on the runner (the parity test) and while the vendored bc-calc wheel is present (until bc-calc is public).
+CI runs `make verify`, then `make ship-check` (the template demo is gone). Both pass from a fresh clone since M4. CI can only pass once node is on the runner (the parity test) and while bc-calc's public tag can be fetched from GitHub (uv.lock pins it, D-83).

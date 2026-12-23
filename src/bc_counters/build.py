@@ -13,7 +13,7 @@ bc_counters.profiles; nothing here computes a game number.
 from __future__ import annotations
 
 import hashlib
-import json
+import re
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -43,18 +43,21 @@ from bc_counters.stage_data import StageData
 
 GENERATED_BY = {"tool": "bc-counters", "version": __version__}
 BC_CALC = {"version": "0.1.0", "tag": "v0.1.0"}
-VENDORED_BC_CALC = Path(__file__).resolve().parents[2] / "vendor" / "bc-calc" / "PROVENANCE.json"
+UV_LOCK = Path(__file__).resolve().parents[2] / "uv.lock"
+BC_CALC_SOURCE = re.compile(r'source = \{ git = "(https://github\.com/ASM-21/bc-calc)\?tag='
+                            r'([^#"]+)#([0-9a-f]{40})" \}')
 
 
 def bc_calc_note() -> str | None:
-    """Where the bc-calc numbers come from while bc-calc is vendored (D-24, D-65)."""
-    if not VENDORED_BC_CALC.is_file():
+    """Where the bc-calc numbers come from: its public git tag, as uv.lock pins it (D-83)."""
+    if not UV_LOCK.is_file():
         return None
-    prov = json.loads(VENDORED_BC_CALC.read_text(encoding="utf-8"))
-    return (f"bc-calc {BC_CALC['version']} is the vendored wheel vendor/bc-calc/{prov['file']} "
-            f"(sha256 {prov['sha256'][:12]}...), built from bc-calc's tag {prov['tag']} at "
-            f"{prov['source_commit'][:7]}. Once bc-calc is public, bc-counters installs that tag "
-            "from GitHub instead (docs/LAUNCH_CHECKLIST.md; docs/DECISIONS.md D-24, D-65).")
+    match = BC_CALC_SOURCE.search(UV_LOCK.read_text(encoding="utf-8"))
+    if not match:
+        return None
+    repo, tag, commit = match.groups()
+    return (f"bc-calc {BC_CALC['version']} is installed from its public tag {tag} at "
+            f"{commit[:7]} ({repo}), as uv.lock pins it (docs/DECISIONS.md D-24, D-83).")
 
 
 def inputs(data: StageData) -> dict[str, Any]:

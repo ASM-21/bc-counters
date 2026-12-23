@@ -9,6 +9,13 @@ Breaking changes to outputs or schemas happen only in major versions.
 
 ### Changed
 
+- bc-calc is installed from its public tag v0.1.0 on GitHub (commit ceccc84,
+  pinned in uv.lock), the same code as the vendored wheel it replaces;
+  `vendor/bc-calc/` is gone and the site's provenance note says where bc-calc
+  comes from (D-83). No counter pick or number changes.
+- The README links the published site and shows one screenshot of it
+  (docs/img/site-lineup.png, D-84).
+
 - The site data now comes from bc-dataset's 16.x releases (en, kr and tw
   16.0.0, jp 16.1.0). The summon-only list gains 876 in en, kr and tw and the
   new unit 887 in every region; 887 rests on its release cost alone until a

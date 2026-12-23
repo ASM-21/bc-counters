@@ -16,7 +16,7 @@ What a human checks after the first real run in GitHub Actions (CLAUDE.md A10). 
 ## This repo
 
 1. CI and node: the parity test (`tests/test_parity.py`) needs `node` and fails in CI without it. Confirm the `ci` run log shows it passed, not skipped. If ubuntu-latest has no node, add actions/setup-node with a verified SHA.
-2. CI and the vendored bc-calc wheel: confirm `uv sync` installed `bc-calc 0.1.0` from `vendor/bc-calc/` (the log line names the file). After bc-calc is public, switch the source to its git tag (docs/LAUNCH_CHECKLIST.md) and confirm the lock still resolves.
+2. CI and bc-calc: confirm `uv sync` installed `bc-calc 0.1.0` from `https://github.com/ASM-21/bc-calc?tag=v0.1.0` (the log line names the git source and commit ceccc84, D-83).
 3. Refresh: run the `refresh` workflow by hand. With no published bc-dataset release it should print "bc-dataset has no published release yet; nothing to do" and make no commit. The LATEST.json URL in `tools/refresh.py` (`https://raw.githubusercontent.com/ASM-21/bc-dataset/main/LATEST.json`) is UNVERIFIED: once bc-dataset is public, open it in a browser; if it is elsewhere, fix `LATEST_URL` and the line in docs/DECISIONS.md D-43.
 4. First refresh with a published release: the run should commit new site/data files as github-actions[bot]. Compare `site/data/PROVENANCE.json` (tag, sha256) with bc-dataset's release page, and the stage and form counts with the region table in the README. If a gate fails, exactly one issue per failure key should open (`refresh:...`), and site/data should not change.
 5. Pages: enable GitHub Pages with "GitHub Actions" as the source, run `pages` by hand, open the site on a phone, search "Rich Cat", press "Suggest lineups", and check that the result matches the README example.

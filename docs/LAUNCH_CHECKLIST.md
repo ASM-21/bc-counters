@@ -18,7 +18,7 @@ Who to coordinate with first: the maintainers of the upstream projects this tool
 Items added during Stage 2 (each is a human task; nothing is posted by an AI session):
 
 1. Done 2026-12-14: `site/data/` is rebuilt from the four published bc-dataset releases. How it was done, for the next time: `python tools/build_site_data.py --dataset <release zip>` for each region, then check that `site/data/PROVENANCE.json` names a tag and has `"partial": false` (docs/MAINTAINING.md, caveat fixture-partial).
-2. Replace the vendored bc-calc wheel with the public tag (the wheel was rebuilt from bc-calc's published tag v0.1.0 on 2026-12-14, D-80; only the source switch remains): in pyproject.toml set `[tool.uv.sources] bc-calc = { git = "https://github.com/ASM-21/bc-calc", tag = "v0.1.0" }`, run `uv lock`, delete `vendor/bc-calc/`, and run `make verify`. This needs bc-calc to be public first (docs/DECISIONS.md D-24).
+2. Done 2026-12-23: bc-calc is installed from its public tag v0.1.0 (commit ceccc84) through `[tool.uv.sources]`, and `vendor/bc-calc/` is gone (docs/DECISIONS.md D-83). For a later bc-calc tag: change `tag` in pyproject.toml and the version in `BC_CALC` (src/bc_counters/build.py), run `uv lock`, then `make verify`.
 3. Open a friendly issue on Ishidad/Battle-Cats-CompaNyan (https://github.com/Ishidad/Battle-Cats-CompaNyan), whose Party Planner also recommends a party for a stage, so the two tools can link to each other (Andrew's decision 2 of 2026-11-02). Draft, to be posted by Andrew only:
 
    > Title: Hello from bc-counters, a lineup helper that shows its reasons
