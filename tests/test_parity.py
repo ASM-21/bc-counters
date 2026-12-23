@@ -80,6 +80,9 @@ def test_python_and_javascript_rankings_are_identical(tmp_path):
     out = subprocess.run([node, str(ROOT / "tests/js/parity_runner.mjs"), str(path)],
                          capture_output=True, text=True, check=True, timeout=600)
     js = json.loads(out.stdout)
+    # site/app/*.js are ES modules; without "type": "module" in package.json,
+    # node warns on every import and parses each file twice.
+    assert "MODULE_TYPELESS_PACKAGE_JSON" not in out.stderr, out.stderr
     assert len(js) == len(cases) >= 100
     ranked = 0
     for case, got in zip(cases, js, strict=True):

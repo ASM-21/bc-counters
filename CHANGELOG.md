@@ -7,6 +7,13 @@ Breaking changes to outputs or schemas happen only in major versions.
 
 ## [Unreleased]
 
+### Fixed
+
+- package.json declares `"type": "module"`, as in bc-changes and
+  bc-checklist. Without it, node warned (MODULE_TYPELESS_PACKAGE_JSON) and
+  parsed `site/app/model.js` twice on every test import. The parity test now
+  fails if that warning comes back.
+
 ### Changed
 
 - bc-calc is installed from its public tag v0.1.0 on GitHub (commit ceccc84,
